@@ -19,5 +19,15 @@ we currently autmate generation of swagger docs, by using the `springdoc-openapi
 
 this scans the backend serv iec for any  `@RestController` and then adds them to the swagger service.
 
+
+## Migrations:
+
+we use flywheel fromthe spring boot framework, it allows us to do stuff like this: 
+
+```sql
+CREATE TABLE user_account (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY
+);
 ```
+
 
