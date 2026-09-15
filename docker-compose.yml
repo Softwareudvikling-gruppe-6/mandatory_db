@@ -1,0 +1,45 @@
+services:
+  mysql:
+    image: mysql:9.7.2
+    container_name: mandatory_db_mysql
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456" #replace in production (or docker compose override)
+      MYSQL_DATABASE: mandatory_db #replace in production (or docker compose override)
+      MYSQL_USER: app #replace in production (or docker compose override)
+      MYSQL_PASSWORD: app #replace in production (or docker compose override)
+    volumes:
+      - mysql_data:/var/lib/mysql # keeps storage across container restarts
+    healthcheck: # ensures mysql is ready before backend starts
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    container_name: mandatory_db_backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db
+      SPRING_DATASOURCE_USERNAME: app
+      SPRING_DATASOURCE_PASSWORD: app
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  swagger:
+    image: swaggerapi/swagger-ui:v5.32.15
+    container_name: mandatory_db_swagger
+    ports:
+      - "8081:8080"
+    environment:
+      URL: http://localhost:8080/v3/api-docs
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+    driver: local
