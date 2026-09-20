@@ -1,7 +1,11 @@
+-- =====================================================
 -- TEST DATA
+-- =====================================================
 
 
+-- =====================================================
 -- USERS
+-- =====================================================
 
 INSERT INTO AppUser (
     username,
@@ -14,7 +18,9 @@ VALUES
     ('bob', 'bob@example.com', 'hashed_password_3');
 
 
+-- =====================================================
 -- COUNTRIES
+-- =====================================================
 
 INSERT INTO Country (
     name,
@@ -27,7 +33,9 @@ VALUES
     ('France', 'FR');
 
 
+-- =====================================================
 -- LANGUAGES
+-- =====================================================
 
 INSERT INTO Language (
     name,
@@ -101,7 +109,6 @@ VALUES
         41700000.00,
         1
     ),
-
     (
         'Blade Runner 2049',
         'Blade Runner 2049',
@@ -113,7 +120,6 @@ VALUES
         267500000.00,
         1
     ),
-
     (
         'The Godfather',
         'The Godfather',
@@ -125,7 +131,6 @@ VALUES
         250000000.00,
         2
     ),
-
     (
         'The Godfather Part II',
         'The Godfather Part II',
@@ -137,7 +142,6 @@ VALUES
         48000000.00,
         2
     ),
-
     (
         'Pulp Fiction',
         'Pulp Fiction',
@@ -168,56 +172,48 @@ VALUES
         '1937-11-30',
         'British film director.'
     ),
-
     (
         'Denis',
         'Villeneuve',
         '1967-10-03',
         'Canadian film director.'
     ),
-
     (
         'Francis Ford',
         'Coppola',
         '1939-04-07',
         'American film director.'
     ),
-
     (
         'Quentin',
         'Tarantino',
         '1963-03-27',
         'American film director and writer.'
     ),
-
     (
         'Harrison',
         'Ford',
         '1942-07-13',
         'American actor.'
     ),
-
     (
         'Ryan',
         'Gosling',
         '1980-11-12',
         'Canadian actor.'
     ),
-
     (
         'Marlon',
         'Brando',
         '1924-04-03',
         'American actor.'
     ),
-
     (
         'Al',
         'Pacino',
         '1940-04-25',
         'American actor.'
     ),
-
     (
         'John',
         'Travolta',
@@ -241,13 +237,11 @@ VALUES
         1923,
         2
     ),
-
     (
         'Paramount Pictures',
         1912,
         2
     ),
-
     (
         'Miramax',
         1979,
@@ -312,22 +306,18 @@ VALUES
         'Rick Deckard',
         'Blade runner tasked with hunting replicants.'
     ),
-
     (
         'Officer K',
         'Blade runner working for the LAPD.'
     ),
-
     (
         'Vito Corleone',
         'Head of the Corleone crime family.'
     ),
-
     (
         'Michael Corleone',
         'Son of Vito Corleone.'
     ),
-
     (
         'Vincent Vega',
         'Hitman working in Los Angeles.'
@@ -458,7 +448,6 @@ VALUES
         'The visual atmosphere and soundtrack are incredible.',
         FALSE
     ),
-
     (
         2,
         3,
@@ -466,7 +455,6 @@ VALUES
         'One of the strongest crime films I have seen.',
         FALSE
     ),
-
     (
         3,
         5,
@@ -493,7 +481,6 @@ VALUES
         'Movies I want to watch soon.',
         TRUE
     ),
-
     (
         2,
         'Favourite movies',
@@ -557,7 +544,6 @@ VALUES
         1973,
         TRUE
     ),
-
     (
         1,
         NULL,
@@ -566,7 +552,6 @@ VALUES
         1973,
         TRUE
     ),
-
     (
         1,
         NULL,
