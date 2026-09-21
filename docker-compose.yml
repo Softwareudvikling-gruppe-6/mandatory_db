@@ -2,13 +2,14 @@ services:
   mysql:
     image: mysql:9.7.2
     container_name: mandatory_db_mysql
+    command: --log-bin-trust-function-creators=1
     ports:
       - "3308:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: "123456" #replace in production (or docker compose override)
-      MYSQL_DATABASE: mandatory_db #replace in production (or docker compose override)
-      MYSQL_USER: app #replace in production (or docker compose override)
-      MYSQL_PASSWORD: app #replace in production (or docker compose override)
+      MYSQL_ROOT_PASSWORD: "123456" # replace in production (or docker compose override)
+      MYSQL_DATABASE: mandatory_db # replace in production (or docker compose override)
+      MYSQL_USER: app # replace in production (or docker compose override)
+      MYSQL_PASSWORD: app # replace in production (or docker compose override)
     volumes:
       - mysql_data:/var/lib/mysql # keeps storage across container restarts
     healthcheck: # ensures mysql is ready before backend starts
