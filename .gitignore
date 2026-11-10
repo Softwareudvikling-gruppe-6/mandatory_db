@@ -1,0 +1,13 @@
+# IntelliJ project files
+.idea/
+*.iml
+
+# Java build outputs
+out/
+build/
+target/
+*.class
+
+# OS junk
+Thumbs.db
+.DS_Store
