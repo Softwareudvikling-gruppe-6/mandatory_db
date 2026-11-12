@@ -1,0 +1,42 @@
+package dk.kea.mandatorydb.model;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
+
+@Entity
+@Table(name = "Review", uniqueConstraints = @UniqueConstraint(name = "uq_review_user_movie", columnNames = {"user_id", "movie_id"}))
+public class Review {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "review_id")
+    private Integer reviewId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "movie_id", nullable = false)
+    private Movie movie;
+
+    @Column(name = "title", length = 150)
+    private String title;
+
+    @Column(name = "review_text", nullable = false, columnDefinition = "TEXT")
+    private String reviewText;
+
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Generated(event = EventType.UPDATE)
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "contains_spoilers", nullable = false)
+    private Boolean containsSpoilers;
+
+    protected Review() {
+    }
+}
