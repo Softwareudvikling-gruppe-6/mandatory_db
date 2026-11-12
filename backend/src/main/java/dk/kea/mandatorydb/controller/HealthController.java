@@ -1,4 +1,4 @@
-package dk.kea.mandatorydb;
+package dk.kea.mandatorydb.controller;
 
 import java.util.Map;
 
