@@ -27,6 +27,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db
       SPRING_DATASOURCE_USERNAME: app
       SPRING_DATASOURCE_PASSWORD: app
+      SPRING_PROFILES_ACTIVE: demo-auth
     depends_on:
       mysql:
         condition: service_healthy
@@ -36,11 +37,59 @@ services:
     container_name: mandatory_db_swagger
     ports:
       - "8081:8080"
-    environment:
-      URL: http://localhost:8080/v3/api-docs
     depends_on:
       - backend
+    configs:
+      - source: swagger_initializer
+        target: /tmp/mandatory-db-swagger.js
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        /docker-entrypoint.sh nginx -t
+        cp /tmp/mandatory-db-swagger.js /usr/share/nginx/html/swagger-initializer.js
+        gzip -c /usr/share/nginx/html/swagger-initializer.js > /usr/share/nginx/html/swagger-initializer.js.gz
+        exec nginx -g 'daemon off;'
 
 volumes:
   mysql_data:
     driver: local
+
+configs:
+  swagger_initializer:
+    content: |
+      window.onload = function () {
+        const apiOrigin = "http://localhost:8080";
+
+        window.ui = SwaggerUIBundle({
+          url: apiOrigin + "/v3/api-docs",
+          dom_id: "#swagger-ui",
+          deepLinking: true,
+          presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+          layout: "StandaloneLayout",
+          requestInterceptor: async function (request) {
+            if (!request.url.startsWith(apiOrigin + "/api/auth/")) {
+              return request;
+            }
+
+            request.credentials = "include";
+
+            if (request.method?.toUpperCase() !== "POST") {
+              return request;
+            }
+
+            const response = await fetch(apiOrigin + "/api/auth/csrf", {
+              credentials: "include",
+              cache: "no-store"
+            });
+
+            if (!response.ok) {
+              throw new Error("Kunne ikke hente CSRF-token: HTTP " + response.status);
+            }
+
+            const { headerName, token } = await response.json();
+            request.headers ??= {};
+            request.headers[headerName] = token;
+            return request;
+          }
+        });
+      };
