@@ -8,6 +8,10 @@ build/
 target/
 *.class
 
+# backups + env for database
+/backups/
+/.env
+
 # OS junk
 Thumbs.db
 .DS_Store
