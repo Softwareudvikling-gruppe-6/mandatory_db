@@ -1,7 +1,9 @@
 package dk.kea.mandatorydb.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "Movie")
@@ -15,6 +17,9 @@ public class Movie {
     @Column(name = "title", nullable = false, length = 200)
     private String title;
 
+    @Column(name = "original_title", length = 200)
+    private String originalTitle;
+
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
@@ -23,6 +28,20 @@ public class Movie {
 
     @Column(name = "runtime_minutes")
     private Integer runtimeMinutes;
+
+    @Column(name = "age_rating", length = 10)
+    private String ageRating;
+
+    @Column(name = "budget", precision = 15, scale = 2)
+    private BigDecimal budget;
+
+    @Column(name = "revenue", precision = 15, scale = 2)
+    private BigDecimal revenue;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @BatchSize(size = 50)
+    @JoinColumn(name = "franchise_id")
+    private Franchise franchise;
 
     protected Movie() {
     }
@@ -44,6 +63,10 @@ public class Movie {
 
     public void setTitle(final String title) {
         this.title = title;
+    }
+
+    public String getOriginalTitle() {
+        return originalTitle;
     }
 
     public String getDescription() {
@@ -69,4 +92,21 @@ public class Movie {
     public void setRuntimeMinutes(final Integer runtimeMinutes) {
         this.runtimeMinutes = runtimeMinutes;
     }
+
+    public String getAgeRating() {
+        return ageRating;
+    }
+
+    public BigDecimal getBudget() {
+        return budget;
+    }
+
+    public BigDecimal getRevenue() {
+        return revenue;
+    }
+
+    public Franchise getFranchise() {
+        return franchise;
+    }
+
 }
