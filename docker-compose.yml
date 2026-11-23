@@ -4,16 +4,14 @@ services:
     container_name: mandatory_db_mysql
     command: --log-bin-trust-function-creators=1
     ports:
-      - "3308:3306"
+      - "127.0.0.1:3308:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: "123456" # replace in production (or docker compose override)
-      MYSQL_DATABASE: mandatory_db # replace in production (or docker compose override)
-      MYSQL_USER: app # replace in production (or docker compose override)
-      MYSQL_PASSWORD: app # replace in production (or docker compose override)
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env and set the passwords}
+      MYSQL_DATABASE: mandatory_db
     volumes:
       - mysql_data:/var/lib/mysql # keeps storage across container restarts
     healthcheck: # ensures mysql is ready before backend starts
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p123456"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -24,13 +22,17 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowMultiQueries=false
       SPRING_DATASOURCE_USERNAME: app
-      SPRING_DATASOURCE_PASSWORD: app
       SPRING_PROFILES_ACTIVE: demo-auth
+      SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      SPRING_FLYWAY_USER: app_migrator
+      SPRING_FLYWAY_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
     depends_on:
       mysql:
         condition: service_healthy
+      db-user-setup:
+        condition: service_completed_successfully
 
   swagger:
     image: swaggerapi/swagger-ui:v5.32.15
@@ -49,6 +51,61 @@ services:
         cp /tmp/mandatory-db-swagger.js /usr/share/nginx/html/swagger-initializer.js
         gzip -c /usr/share/nginx/html/swagger-initializer.js > /usr/share/nginx/html/swagger-initializer.js.gz
         exec nginx -g 'daemon off;'
+
+  db-user-setup:
+    image: mysql:9.7.2
+    entrypoint: ["/bin/bash", "/setup/setup-users.sh"]
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: mandatory_db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_ROOT_CURRENT_PASSWORD: ${MYSQL_ROOT_CURRENT_PASSWORD:-}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
+      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:?set BACKUP_DB_PASSWORD in .env}
+    volumes:
+      - ./docker/mysql/setup-users.sh:/setup/setup-users.sh:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  db-backup-scheduler:
+    image: mandatory-db-backup:local
+    build: ./docker/backup
+    profiles: ["backup"]
+    entrypoint: ["/usr/local/bin/schedule.sh"]
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: mandatory_db
+      MYSQL_USER: app_backup
+      MYSQL_PASSWORD: ${BACKUP_DB_PASSWORD:?set BACKUP_DB_PASSWORD in .env}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      mysql:
+        condition: service_healthy
+      db-user-setup:
+        condition: service_completed_successfully
+
+  db-restore:
+    image: mandatory-db-backup:local
+    profiles: ["backup"]
+    entrypoint: ["/usr/local/bin/restore.sh"]
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: mandatory_db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      mysql:
+        condition: service_healthy
+      db-user-setup:
+        condition: service_completed_successfully
 
 volumes:
   mysql_data:
