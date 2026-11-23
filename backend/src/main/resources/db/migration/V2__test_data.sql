@@ -13,9 +13,9 @@ INSERT INTO AppUser (
     password_hash
 )
 VALUES
-    ('andreas', 'andreas@example.com', 'hashed_password_1'),
-    ('alice', 'alice@example.com', 'hashed_password_2'),
-    ('bob', 'bob@example.com', 'hashed_password_3');
+    ('andreas', 'andreas@example.com', '$2a$10$T4vJk6knU6ifKN5UNCBhyuOjkfNTxRjxQut1sjZUVcocyvCNHQ.CG'),
+    ('alice', 'alice@example.com', '$2a$10$KGRBoeCUt5NsR7W6l.O0h.cqgUBVpHIw8uYEer7ml7r0WWR199uXK'),
+    ('bob', 'bob@example.com', '$2a$10$CxqXraf/jferS0h.EsIPCeTMc66f6DgLr64mnN8BbyzY3xvChU0gO');
 
 
 -- =====================================================
