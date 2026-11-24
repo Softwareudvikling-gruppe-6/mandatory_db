@@ -1,0 +1,129 @@
+# Secrets: SONAR_TOKEN, GEMINI_API_KEY
+# Variables: SONAR_ORGANIZATION, SONAR_PROJECT_KEY
+# SonarQube Cloud is free for a small private repo. Gemini uses the free AI Studio key.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tests and coverage
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/backend:/app" \
+            -w /app \
+            maven:3.9.16-eclipse-temurin-26 \
+            mvn -B org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent verify org.jacoco:jacoco-maven-plugin:0.8.16:report
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-report
+          path: backend/target/site/jacoco/
+          if-no-files-found: ignore
+
+      - name: SonarQube Cloud
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ] || [ -z "$SONAR_ORGANIZATION" ] || [ -z "$SONAR_PROJECT_KEY" ]; then
+            echo "Set the SONAR_TOKEN secret and the SONAR_ORGANIZATION and SONAR_PROJECT_KEY variables."
+            exit 1
+          fi
+          docker run --rm \
+            -e SONAR_TOKEN \
+            -v "$GITHUB_WORKSPACE/backend:/app" \
+            -w /app \
+            maven:3.9.16-eclipse-temurin-26 \
+            mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+              -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+              -Dsonar.organization="$SONAR_ORGANIZATION" \
+              -Dsonar.host.url=https://sonarcloud.io \
+              -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+
+  system:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create env file
+        run: |
+          if [ -f .env.example ]; then
+            sed 's/replace_with_random_value/ci-only-password/g' .env.example > .env
+          fi
+
+      - name: Start application
+        run: docker compose up -d --build
+
+      - name: Wait for health
+        run: |
+          for _ in $(seq 1 36); do
+            if curl -fsS http://localhost:8080/health && curl -fsS -o /dev/null http://localhost:8081; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs
+          exit 1
+
+      - name: UI tests
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE/ui-tests:/work" \
+            -w /work \
+            mcr.microsoft.com/playwright:v1.65.1-noble \
+            bash -c "npm install && npx playwright test"
+
+      - name: Load tests
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE/load-tests:/scripts" \
+            grafana/k6:2.4.0 \
+            run /scripts/api.js
+
+      - name: Stop application
+        if: always()
+        run: docker compose down
+
+  ai-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Review with Gemini
+        uses: google-github-actions/run-gemini-cli@v0.1.22
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: |
+            Compare this branch with origin/${{ github.base_ref }}.
+            Review the diff for bugs and missing tests.
+            Write only a Markdown review to review.md.
+
+      - name: Post review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -s review.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file review.md
