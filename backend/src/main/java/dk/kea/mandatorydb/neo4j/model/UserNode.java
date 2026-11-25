@@ -1,5 +1,6 @@
 package dk.kea.mandatorydb.neo4j.model;
 
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import org.springframework.data.neo4j.core.schema.Id;
@@ -18,6 +19,7 @@ public class UserNode {
     private String passwordHash;
     private String role;
     private Boolean active;
+    private LocalDateTime createdAt;
 
     @Relationship(type = "RATED", direction = Relationship.Direction.OUTGOING)
     private Set<RatingRelationship> ratings = new LinkedHashSet<>();
@@ -39,6 +41,8 @@ public class UserNode {
     public void setRole(String role) { this.role = role; }
     public Boolean getActive() { return active; }
     public void setActive(Boolean active) { this.active = active; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public Set<RatingRelationship> getRatings() { return ratings; }
     public void setRatings(Set<RatingRelationship> ratings) { this.ratings = ratings; }
 }

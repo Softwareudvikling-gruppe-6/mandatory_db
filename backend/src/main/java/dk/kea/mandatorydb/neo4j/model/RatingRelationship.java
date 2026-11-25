@@ -13,16 +13,20 @@ public class RatingRelationship {
     @GeneratedValue
     private Long id;
 
+    // Original SQL rating_id, separate from Neo4j's generated relationship id.
+    private Integer ratingId;
     private Double score;
     private LocalDateTime createdAt;
 
     @TargetNode
     private MovieNode movie;
 
-    protected RatingRelationship() {
+    public RatingRelationship() {
     }
 
     public Long getId() { return id; }
+    public Integer getRatingId() { return ratingId; }
+    public void setRatingId(Integer ratingId) { this.ratingId = ratingId; }
     public Double getScore() { return score; }
     public void setScore(Double score) { this.score = score; }
     public LocalDateTime getCreatedAt() { return createdAt; }

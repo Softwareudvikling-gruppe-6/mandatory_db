@@ -12,10 +12,13 @@ public class FranchiseNode {
     private String name;
     private String description;
 
-    protected FranchiseNode() {
+    public FranchiseNode() {
     }
 
     public Integer getFranchiseId() { return franchiseId; }
+    public void setFranchiseId(Integer franchiseId) { this.franchiseId = franchiseId; }
     public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
     public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 }
