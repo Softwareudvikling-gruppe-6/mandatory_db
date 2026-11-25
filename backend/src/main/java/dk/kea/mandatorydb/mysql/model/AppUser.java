@@ -26,6 +26,9 @@ public class AppUser {
     @Column(name = "is_active", nullable = false)
     private Boolean active;
 
+    @Column(name = "app_role", nullable = false, columnDefinition = "ENUM('USER','ADMIN')")
+    private String role = "USER";
+
     protected AppUser() {
     }
 }

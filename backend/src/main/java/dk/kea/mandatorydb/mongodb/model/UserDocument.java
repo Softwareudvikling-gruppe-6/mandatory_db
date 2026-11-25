@@ -1,5 +1,6 @@
 package dk.kea.mandatorydb.mongodb.model;
 
+import java.time.LocalDateTime;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -25,6 +26,7 @@ public class UserDocument {
     private String passwordHash;
     private String role;
     private Boolean active;
+    private LocalDateTime createdAt;
 
     public UserDocument() {
     }
@@ -37,6 +39,7 @@ public class UserDocument {
     public String getPasswordHash() { return passwordHash; }
     public String getRole() { return role; }
     public Boolean getActive() { return active; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
     public void setUserId(Integer userId) { this.userId = userId; }
     public void setUsername(String username) { this.username = username; }
     public void setEmail(String email) { this.email = email; }
@@ -44,4 +47,5 @@ public class UserDocument {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public void setRole(String role) { this.role = role; }
     public void setActive(Boolean active) { this.active = active; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }
