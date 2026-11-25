@@ -3,13 +3,14 @@ package dk.kea.mandatorydb.controller;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import dk.kea.mandatorydb.repository.UserRepository;
+import dk.kea.mandatorydb.exception.DuplicateUserException;
+import dk.kea.mandatorydb.user.UserData;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Profile;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -31,15 +32,15 @@ import org.springframework.web.server.ResponseStatusException;
 @Profile("demo-auth")
 public class AuthController {
 
-    private final JdbcTemplate jdbc;
+    private final UserRepository userRepository;
     private final HttpSessionSecurityContextRepository repository;
     private final PasswordEncoder passwordEncoder;
 
     public AuthController(
-            JdbcTemplate jdbc,
+            UserRepository userRepository,
             HttpSessionSecurityContextRepository repository,
             PasswordEncoder passwordEncoder) {
-        this.jdbc = jdbc;
+        this.userRepository = userRepository;
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -63,11 +64,8 @@ public class AuthController {
         String passwordHash = passwordEncoder.encode(password);
 
         try {
-            jdbc.update("""
-                    INSERT INTO AppUser (username, email, password_hash, app_role, is_active)
-                    VALUES (?, ?, ?, 'USER', TRUE)
-                    """, username, email, passwordHash);
-        } catch (DuplicateKeyException exception) {
+            userRepository.register(username, email, passwordHash);
+        } catch (DuplicateUserException exception) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "E-mail eller brugernavn er allerede i brug",
@@ -83,25 +81,15 @@ public class AuthController {
         String email = validateEmail(body.email());
         String password = validatePassword(body.password());
 
-        var account = jdbc.query("""
-                SELECT user_id, username, email, app_role, password_hash
-                FROM AppUser
-                WHERE email = ? AND is_active = TRUE
-                """, (rs, rowNum) -> new LoginAccount(
-                new UserResponse(
-                        rs.getInt("user_id"),
-                        rs.getString("username"),
-                        rs.getString("email"),
-                        rs.getString("app_role")),
-                rs.getString("password_hash")
-        ), email).stream().findFirst().orElse(null);
+        UserData userData = userRepository.findActiveByEmail(email).orElse(null);
 
-        if (account == null || !passwordEncoder.matches(password, account.passwordHash())) {
+        if (userData == null || !passwordEncoder.matches(password, userData.passwordHash())) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED, "Forkert e-mail eller password");
         }
 
-        UserResponse user = account.user();
+        UserResponse user = new UserResponse(
+                userData.userId(), userData.username(), userData.email(), userData.role());
 
         if (request.getSession(false) != null) {
             request.changeSessionId();
@@ -133,15 +121,7 @@ public class AuthController {
         String email = validateEmail(body.email());
         UserResponse admin = (UserResponse) authentication.getPrincipal();
 
-        int updated = jdbc.update("""
-                UPDATE AppUser
-                SET is_active = FALSE
-                WHERE email = ?
-                  AND is_active = TRUE
-                  AND user_id <> ?
-                """, email, admin.userId());
-
-        if (updated == 0) {
+        if (!userRepository.deactivateByEmail(email, admin.userId())) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Ingen aktiv konto, som du kan spærre, matcher e-mailen");
         }
@@ -189,5 +169,4 @@ public class AuthController {
 
     public record UserResponse(int userId, String username, String email, String role) {}
 
-    private record LoginAccount(UserResponse user, String passwordHash) {}
 }

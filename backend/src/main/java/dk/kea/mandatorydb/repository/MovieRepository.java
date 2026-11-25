@@ -1,17 +1,31 @@
 package dk.kea.mandatorydb.repository;
 
-import dk.kea.mandatorydb.model.Movie;
+import dk.kea.mandatorydb.dto.MovieRequest;
+import dk.kea.mandatorydb.dto.MovieResponse;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.time.LocalDate;
+/** Persistence operations required by the shared movie service. */
+public interface MovieRepository {
 
-public interface MovieRepository extends JpaRepository<Movie, Integer> {
+    MovieResponse create(MovieRequest request);
 
-    Page<Movie> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+    Optional<MovieResponse> findById(int movieId);
 
-    Page<Movie> findByReleaseDateBetween(LocalDate startDate, LocalDate endDate, Pageable pageable);
+    Page<MovieResponse> findMovies(String title, Integer year, Pageable pageable);
 
-    Page<Movie> findByTitleContainingIgnoreCaseAndReleaseDateBetween(String title, LocalDate startDate, LocalDate endDate, Pageable pageable);
+    Optional<MovieResponse> update(int movieId, MovieRequest request);
+
+    boolean delete(int movieId);
+
+    List<Map<String, Object>> findMoviesByGenre(String genre);
+
+    double averageRating(int movieId);
+
+    List<Map<String, Object>> movieDetails(int movieId);
+
+    List<Map<String, Object>> ratingsOverview();
 }
