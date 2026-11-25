@@ -39,8 +39,8 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: |
           if [ -z "$SONAR_TOKEN" ] || [ -z "$SONAR_ORGANIZATION" ] || [ -z "$SONAR_PROJECT_KEY" ]; then
-            echo "Set the SONAR_TOKEN secret and the SONAR_ORGANIZATION and SONAR_PROJECT_KEY variables."
-            exit 1
+            echo "SonarQube Cloud was not run. Add SONAR_TOKEN, SONAR_ORGANIZATION, and SONAR_PROJECT_KEY to scan."
+            exit 0
           fi
           docker run --rm \
             -e SONAR_TOKEN \
@@ -70,7 +70,7 @@ jobs:
       - name: Wait for health
         run: |
           for _ in $(seq 1 36); do
-            if curl -fsS http://localhost:8080/health && curl -fsS -o /dev/null http://localhost:8081; then
+            if curl -fsS http://127.0.0.1:8080/health && curl -fsS -o /dev/null http://127.0.0.1:8081; then
               exit 0
             fi
             sleep 5
@@ -80,7 +80,7 @@ jobs:
 
       - name: UI tests
         run: |
-          docker run --rm --network host \
+          docker run --rm --network host --ipc=host \
             -v "$GITHUB_WORKSPACE/ui-tests:/work" \
             -w /work \
             mcr.microsoft.com/playwright:v1.65.1-noble \

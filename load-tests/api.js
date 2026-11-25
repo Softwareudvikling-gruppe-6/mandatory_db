@@ -24,6 +24,6 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get("http://localhost:8080/health");
+  const res = http.get("http://127.0.0.1:8080/health");
   check(res, { "health is 200": (r) => r.status === 200 });
 }
