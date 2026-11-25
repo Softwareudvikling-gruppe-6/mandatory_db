@@ -1,3 +1,4 @@
+
 package dk.kea.mandatorydb.service;
 
 import dk.kea.mandatorydb.dto.MovieRequest;
@@ -39,17 +40,7 @@ public class MovieService {
     }
 
     public Page<MovieResponse> getMovies(final int page, final int size, final String title, final Integer year, final String sortBy, final String direction) {
-        if (page < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page must be 0 or greater");
-        } else if (size < 1 || size > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Size must be between 1 and 100");
-        } else if (year != null && (year < 1 || year > 9999)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid release year");
-        } else if (!SORTABLE_FIELDS.contains(sortBy)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sorting field");
-        } else if (!"asc".equalsIgnoreCase(direction) && !"desc".equalsIgnoreCase(direction)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sorting direction must be asc or desc");
-        }
+        validateMovieQuery(page, size, year, sortBy, direction);
 
         final Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(direction), sortBy).and(Sort.by("movieId")));
         final boolean hasTitleFilter = title != null && !title.isBlank();
@@ -89,6 +80,20 @@ public class MovieService {
 
     private Movie findMovie(final int movieId) {
         return movieRepository.findById(movieId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found"));
+    }
+
+    private static void validateMovieQuery(final int page, final int size, final Integer year, final String sortBy, final String direction) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page must be 0 or greater");
+        } else if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Size must be between 1 and 100");
+        } else if (year != null && (year < 1 || year > 9999)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid release year");
+        } else if (!SORTABLE_FIELDS.contains(sortBy)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sorting field");
+        } else if (!"asc".equalsIgnoreCase(direction) && !"desc".equalsIgnoreCase(direction)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sorting direction must be asc or desc");
+        }
     }
 
     private static void validateMovieRequest(final MovieRequest movieRequest) {
