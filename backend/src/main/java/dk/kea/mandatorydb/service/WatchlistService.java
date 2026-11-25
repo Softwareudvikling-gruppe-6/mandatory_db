@@ -3,13 +3,14 @@ package dk.kea.mandatorydb.service;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistMovieResponse;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistRequest;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistResponse;
-import dk.kea.mandatorydb.model.AppUser;
-import dk.kea.mandatorydb.repository.MovieRepository;
-import dk.kea.mandatorydb.model.Watchlist;
+import dk.kea.mandatorydb.mysql.model.AppUser;
+import dk.kea.mandatorydb.mysql.repository.JpaMovieRepository;
+import dk.kea.mandatorydb.mysql.model.Watchlist;
 import dk.kea.mandatorydb.repository.WatchlistMovieRepository;
 import dk.kea.mandatorydb.repository.WatchlistRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,13 +19,14 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
+@Profile("mysql")
 public class WatchlistService {
     private final WatchlistRepository watchlistRepository;
     private final WatchlistMovieRepository watchlistMovieRepository;
-    private final MovieRepository movieRepository;
+    private final JpaMovieRepository movieRepository;
     private final EntityManager entityManager;
 
-    public WatchlistService(WatchlistRepository watchlistRepository, WatchlistMovieRepository watchlistMovieRepository, MovieRepository movieRepository, EntityManager entityManager) {
+    public WatchlistService(WatchlistRepository watchlistRepository, WatchlistMovieRepository watchlistMovieRepository, JpaMovieRepository movieRepository, EntityManager entityManager) {
         this.watchlistRepository = watchlistRepository;
         this.watchlistMovieRepository = watchlistMovieRepository;
         this.movieRepository = movieRepository;
@@ -46,7 +48,7 @@ public class WatchlistService {
         if (!movieRepository.existsById(movieId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found");
         }
-        watchlistMovieRepository.deleteById(new dk.kea.mandatorydb.model.WatchlistMovie.Id(watchlistId, movieId));
+        watchlistMovieRepository.deleteById(new dk.kea.mandatorydb.mysql.model.WatchlistMovie.Id(watchlistId, movieId));
     }
 
     private void requireOwnedWatchlist(int watchlistId, int userId) {

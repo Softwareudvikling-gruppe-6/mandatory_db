@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.repository;
 
-import dk.kea.mandatorydb.model.Review;
+import dk.kea.mandatorydb.mysql.model.Review;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -4,6 +4,7 @@ import dk.kea.mandatorydb.dto.auth.UserResponse;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistRequest;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistResponse;
 import dk.kea.mandatorydb.service.WatchlistService;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@Profile("mysql")
 @RequestMapping("/watchlists")
 public class WatchlistController {
     private final WatchlistService watchlistService;

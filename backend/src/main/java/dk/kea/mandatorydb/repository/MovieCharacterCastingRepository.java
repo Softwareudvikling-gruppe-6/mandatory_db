@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.repository;
 
-import dk.kea.mandatorydb.model.MovieCharacterCasting;
+import dk.kea.mandatorydb.mysql.model.MovieCharacterCasting;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

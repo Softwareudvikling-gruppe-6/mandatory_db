@@ -6,7 +6,7 @@ import dk.kea.mandatorydb.dto.auth.CsrfResponse;
 import dk.kea.mandatorydb.dto.auth.LoginRequest;
 import dk.kea.mandatorydb.dto.auth.RegisterRequest;
 import dk.kea.mandatorydb.dto.auth.UserResponse;
-import dk.kea.mandatorydb.repository.AuthRepository;
+import dk.kea.mandatorydb.repository.UserRepository;
 import dk.kea.mandatorydb.service.AuthService;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
-@ActiveProfiles("demo-auth")
+@ActiveProfiles({"demo-auth", "mysql"})
 @EnabledIfEnvironmentVariable(
         named = "RUN_DB_INTEGRATION_TESTS",
         matches = "true"
@@ -56,7 +56,7 @@ class AuthIntegrationTest {
     AuthService service;
 
     @Autowired
-    AuthRepository repository;
+    UserRepository repository;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -114,7 +114,7 @@ class AuthIntegrationTest {
 
         register();
 
-        var account = repository.findActiveAccountByEmail(email)
+        var account = repository.findActiveByEmail(email)
                 .orElseThrow();
 
         assertThat(account.username()).isEqualTo(username);
@@ -173,7 +173,7 @@ class AuthIntegrationTest {
                 UserResponse.class
         );
 
-        var account = repository.findActiveAccountByEmail(email)
+        var account = repository.findActiveByEmail(email)
                 .orElseThrow();
 
         assertThat(user.userId()).isEqualTo(account.userId());
@@ -198,15 +198,15 @@ class AuthIntegrationTest {
 
         register();
 
-        int id = repository.findActiveAccountByEmail(email)
+        int id = repository.findActiveByEmail(email)
                 .orElseThrow()
                 .userId();
 
-        assertThat(repository.banUser(email, id)).isZero();
+        assertThat(repository.deactivateByEmail(email, id)).isFalse();
 
-        assertThat(repository.banUser(email, -1)).isEqualTo(1);
+        assertThat(repository.deactivateByEmail(email, -1)).isTrue();
 
-        assertThat(repository.findActiveAccountByEmail(email))
+        assertThat(repository.findActiveByEmail(email))
                 .isEmpty();
 
         assertThat(jdbc.queryForObject(
@@ -308,7 +308,7 @@ class AuthIntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(403);
 
-        assertThat(repository.findActiveAccountByEmail(email))
+        assertThat(repository.findActiveByEmail(email))
                 .isEmpty();
     }
 
@@ -358,7 +358,7 @@ class AuthIntegrationTest {
 
         assertThat(banResponse.statusCode()).isEqualTo(204);
 
-        assertThat(repository.findActiveAccountByEmail(email))
+        assertThat(repository.findActiveByEmail(email))
                 .isEmpty();
 
         assertThat(jdbc.queryForObject(
@@ -445,7 +445,7 @@ class AuthIntegrationTest {
                 )
         ).statusCode()).isEqualTo(400);
 
-        assertThat(repository.findActiveAccountByEmail(email))
+        assertThat(repository.findActiveByEmail(email))
                 .isEmpty();
     }
 

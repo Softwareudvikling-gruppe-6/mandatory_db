@@ -3,12 +3,13 @@ package dk.kea.mandatorydb.service;
 import dk.kea.mandatorydb.dto.casting.CastCreditResponse;
 import dk.kea.mandatorydb.dto.casting.CastCreditRequest;
 import dk.kea.mandatorydb.dto.casting.BillingOrderRequest;
-import dk.kea.mandatorydb.model.MovieCharacterCasting;
+import dk.kea.mandatorydb.mysql.model.MovieCharacterCasting;
 import dk.kea.mandatorydb.repository.MovieCharacterRepository;
 import dk.kea.mandatorydb.repository.MovieCharacterCastingRepository;
-import dk.kea.mandatorydb.repository.MovieRepository;
+import dk.kea.mandatorydb.mysql.repository.JpaMovieRepository;
 import dk.kea.mandatorydb.repository.PersonRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,13 +18,14 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
+@Profile("mysql")
 public class CastingService {
     private final MovieCharacterCastingRepository castingRepository;
-    private final MovieRepository movieRepository;
+    private final JpaMovieRepository movieRepository;
     private final MovieCharacterRepository characterRepository;
     private final PersonRepository personRepository;
 
-    public CastingService(MovieCharacterCastingRepository castingRepository, MovieRepository movieRepository,
+    public CastingService(MovieCharacterCastingRepository castingRepository, JpaMovieRepository movieRepository,
                           MovieCharacterRepository characterRepository, PersonRepository personRepository) {
         this.castingRepository = castingRepository;
         this.movieRepository = movieRepository;

@@ -2,11 +2,12 @@ package dk.kea.mandatorydb.service;
 
 import dk.kea.mandatorydb.dto.awardnomination.AwardNominationRequest;
 import dk.kea.mandatorydb.dto.awardnomination.AwardNominationResponse;
-import dk.kea.mandatorydb.model.AwardNomination;
+import dk.kea.mandatorydb.mysql.model.AwardNomination;
 import dk.kea.mandatorydb.repository.AwardNominationRepository;
 import dk.kea.mandatorydb.repository.AwardRepository;
-import dk.kea.mandatorydb.repository.MovieRepository;
+import dk.kea.mandatorydb.mysql.repository.JpaMovieRepository;
 import dk.kea.mandatorydb.repository.PersonRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,14 +16,15 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
+@Profile("mysql")
 public class AwardNominationService {
     private final AwardNominationRepository nominationRepository;
     private final AwardRepository awardRepository;
-    private final MovieRepository movieRepository;
+    private final JpaMovieRepository movieRepository;
     private final PersonRepository personRepository;
 
     public AwardNominationService(AwardNominationRepository nominationRepository, AwardRepository awardRepository,
-                                  MovieRepository movieRepository, PersonRepository personRepository) {
+                                  JpaMovieRepository movieRepository, PersonRepository personRepository) {
         this.nominationRepository = nominationRepository;
         this.awardRepository = awardRepository;
         this.movieRepository = movieRepository;
@@ -96,17 +98,17 @@ public class AwardNominationService {
         }
     }
 
-    private dk.kea.mandatorydb.model.Award findAward(int awardId) {
+    private dk.kea.mandatorydb.mysql.model.Award findAward(int awardId) {
         return awardRepository.findById(awardId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Award not found"));
     }
 
-    private dk.kea.mandatorydb.model.Movie findMovie(Integer movieId) {
+    private dk.kea.mandatorydb.mysql.model.Movie findMovie(Integer movieId) {
         return movieId == null ? null : movieRepository.findById(movieId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found"));
     }
 
-    private dk.kea.mandatorydb.model.Person findPerson(Integer personId) {
+    private dk.kea.mandatorydb.mysql.model.Person findPerson(Integer personId) {
         return personId == null ? null : personRepository.findById(personId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Person not found"));
     }

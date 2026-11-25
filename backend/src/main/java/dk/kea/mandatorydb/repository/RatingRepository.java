@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.repository;
 
-import dk.kea.mandatorydb.model.Rating;
+import dk.kea.mandatorydb.mysql.model.Rating;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

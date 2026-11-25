@@ -2,13 +2,14 @@ package dk.kea.mandatorydb.service;
 
 import dk.kea.mandatorydb.dto.rating.RatingRequest;
 import dk.kea.mandatorydb.dto.rating.RatingResponse;
-import dk.kea.mandatorydb.model.AppUser;
-import dk.kea.mandatorydb.model.Movie;
-import dk.kea.mandatorydb.model.Rating;
-import dk.kea.mandatorydb.repository.MovieRepository;
+import dk.kea.mandatorydb.mysql.model.AppUser;
+import dk.kea.mandatorydb.mysql.model.Movie;
+import dk.kea.mandatorydb.mysql.model.Rating;
+import dk.kea.mandatorydb.mysql.repository.JpaMovieRepository;
 import dk.kea.mandatorydb.repository.RatingRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,15 +19,16 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 @Service
+@Profile("mysql")
 public class RatingService {
     private static final BigDecimal MIN_SCORE = BigDecimal.ONE;
     private static final BigDecimal MAX_SCORE = BigDecimal.TEN;
 
     private final RatingRepository ratingRepository;
-    private final MovieRepository movieRepository;
+    private final JpaMovieRepository movieRepository;
     private final EntityManager entityManager;
 
-    public RatingService(RatingRepository ratingRepository, MovieRepository movieRepository, EntityManager entityManager) {
+    public RatingService(RatingRepository ratingRepository, JpaMovieRepository movieRepository, EntityManager entityManager) {
         this.ratingRepository = ratingRepository;
         this.movieRepository = movieRepository;
         this.entityManager = entityManager;

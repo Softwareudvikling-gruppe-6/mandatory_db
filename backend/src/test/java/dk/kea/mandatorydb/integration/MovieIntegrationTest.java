@@ -2,8 +2,8 @@ package dk.kea.mandatorydb.integration;
 
 import dk.kea.mandatorydb.dto.movie.MovieRequest;
 import dk.kea.mandatorydb.dto.movie.MovieResponse;
-import dk.kea.mandatorydb.model.Movie;
-import dk.kea.mandatorydb.repository.MovieRepository;
+import dk.kea.mandatorydb.mysql.model.Movie;
+import dk.kea.mandatorydb.mysql.repository.JpaMovieRepository;
 import dk.kea.mandatorydb.service.MovieService;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -38,7 +38,7 @@ class MovieIntegrationTest {
     MovieService service;
 
     @Autowired
-    MovieRepository repository;
+    JpaMovieRepository repository;
 
     @Autowired
     JdbcTemplate jdbc;

@@ -2,13 +2,14 @@ package dk.kea.mandatorydb.service;
 
 import dk.kea.mandatorydb.dto.review.ReviewRequest;
 import dk.kea.mandatorydb.dto.review.ReviewResponse;
-import dk.kea.mandatorydb.model.AppUser;
-import dk.kea.mandatorydb.model.Movie;
-import dk.kea.mandatorydb.model.Review;
-import dk.kea.mandatorydb.repository.MovieRepository;
+import dk.kea.mandatorydb.mysql.model.AppUser;
+import dk.kea.mandatorydb.mysql.model.Movie;
+import dk.kea.mandatorydb.mysql.model.Review;
+import dk.kea.mandatorydb.mysql.repository.JpaMovieRepository;
 import dk.kea.mandatorydb.repository.ReviewRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,12 +18,13 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
+@Profile("mysql")
 public class ReviewService {
     private final ReviewRepository reviewRepository;
-    private final MovieRepository movieRepository;
+    private final JpaMovieRepository movieRepository;
     private final EntityManager entityManager;
 
-    public ReviewService(ReviewRepository reviewRepository, MovieRepository movieRepository, EntityManager entityManager) {
+    public ReviewService(ReviewRepository reviewRepository, JpaMovieRepository movieRepository, EntityManager entityManager) {
         this.reviewRepository = reviewRepository;
         this.movieRepository = movieRepository;
         this.entityManager = entityManager;

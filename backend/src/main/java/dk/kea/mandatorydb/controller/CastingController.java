@@ -4,6 +4,7 @@ import dk.kea.mandatorydb.dto.casting.CastCreditResponse;
 import dk.kea.mandatorydb.dto.casting.CastCreditRequest;
 import dk.kea.mandatorydb.dto.casting.BillingOrderRequest;
 import dk.kea.mandatorydb.service.CastingService;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@Profile("mysql")
 public class CastingController {
     private final CastingService castingService;
 
