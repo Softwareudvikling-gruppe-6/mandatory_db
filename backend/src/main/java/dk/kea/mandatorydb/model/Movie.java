@@ -3,7 +3,6 @@ package dk.kea.mandatorydb.model;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "Movie")
@@ -39,7 +38,6 @@ public class Movie {
     private BigDecimal revenue;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @BatchSize(size = 50)
     @JoinColumn(name = "franchise_id")
     private Franchise franchise;
 
@@ -108,5 +106,4 @@ public class Movie {
     public Franchise getFranchise() {
         return franchise;
     }
-
 }
