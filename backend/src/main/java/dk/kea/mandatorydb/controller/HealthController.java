@@ -1,25 +1,21 @@
 package dk.kea.mandatorydb.controller;
 
-import java.util.Map;
-
-import org.springframework.jdbc.core.JdbcTemplate;
+import dk.kea.mandatorydb.dto.HealthResponse;
+import dk.kea.mandatorydb.service.HealthService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class HealthController {
 
-    private final JdbcTemplate jdbc;
+    private final HealthService healthService;
 
-    public HealthController(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+    public HealthController(final HealthService healthService) {
+        this.healthService = healthService;
     }
 
     @GetMapping("/health")
-    public Map<String, Object> health() {
-        return Map.of(
-            "status", "ok",
-            "db", jdbc.queryForObject("SELECT 1", Integer.class)
-        );
+    public HealthResponse health() {
+        return healthService.health();
     }
 }
