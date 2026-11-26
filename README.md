@@ -55,3 +55,35 @@ to restore a backup, confirm that you intend to replace the database contents.
 .\scripts\restore-db.ps1 -BackupFile mandatory_db_YYYYMMDDTHHMMSSZ.sql.gz -Confirm
 ```
 
+## Backend tests
+
+With Java 26 and Maven installed, compile production and test sources with:
+
+```sh
+mvn -B -ntp -f backend/pom.xml test-compile
+```
+
+Run database-free authentication service regression tests with:
+
+```sh
+mvn -B -ntp -f backend/pom.xml -Dtest=AuthServiceTest test
+```
+
+The nine MySQL integration tests cover movie persistence, filtering, sorting,
+pagination, the runtime constraint, registration, password hashing, duplicates,
+login and account banning. They explicitly select the `mysql` profile, with
+`demo-auth` also enabled for authentication tests. They run only when
+`RUN_DB_INTEGRATION_TESTS=true`; otherwise Maven reports them as skipped.
+
+Run them against the dedicated disposable MySQL database with Docker running:
+
+```sh
+docker compose -p mandatory-db-integration -f docker-compose.integration.yml run --rm integration-tests
+docker compose -p mandatory-db-integration -f docker-compose.integration.yml down
+```
+
+This configuration enables the test flag, uses a temporary database without
+published ports, and leaves the development database volumes untouched. These
+tests do not establish MongoDB/Neo4j persistence equivalence; see the remaining
+work in [the domain-model documentation](docs/nosql-data-models.md).
+

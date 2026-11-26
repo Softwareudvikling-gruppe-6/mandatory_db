@@ -557,11 +557,11 @@ health. They do not expose complete management of every domain entity.
 | Workstream | Existing support | Remaining work |
 | --- | --- | --- |
 | Repository/backend | Database-specific adapters; movie/user ID allocation; targeted MongoDB/Neo4j movie updates | CRUD/queries and association writes for the completed models; preserve source IDs/nulls/timestamps, hydrate complete aggregates, enforce identities, and implement cascades. Model-only completion does not require a repository redesign. |
-| Authentication/user persistence | USER role and active status set during NoSQL registration | Populate creation time for new users and preserve imported time; verify deactivation does not erase partially loaded relationships. No authentication logic was changed by the model work. |
+| Authentication/user persistence | USER role and active status set during NoSQL registration; upstream controller/service separation reconciled so AuthService uses the shared UserRepository for every database profile | Populate creation time for new users and preserve imported time; verify deactivation does not erase partially loaded relationships. No authentication logic was changed by the original model work. |
 | Import/migration | Models can represent original IDs and all source columns | Implement opt-in, repeatable import/upsert and full export comparison; preserve all associations and standalone entities; reconcile old genre names and missing rating IDs/timestamps; advance ID sequences. |
 | Schema/integrity owners | MongoDB index annotations and a partial Neo4j constraint runner | Complete constraints/validation, inspect applied indexes, reconcile string matching, and test concurrent duplicate writes. Coordinate privileges needed for schema and data operations with the security owner. |
 | Lifecycle owner | SQL review trigger and watchlist event | Implement/verify NoSQL timestamp maintenance, daily cleanup, and all delete/nullification rules. |
-| Integration-test owner | No committed backend test sources in the audited tree | Add database-backed fixtures, import/export comparisons, CRUD/cascade/cardinality/constraint/concurrency tests, timezone/DST tests and precision/aggregate comparisons across all profiles. |
+| Integration-test owner | Committed MySQL movie/authentication integration tests from upstream, reconciled with the shared repositories and explicit MySQL profiles; database-free authentication service regression tests | Extend coverage with import/export comparisons, association/cascade/cardinality/constraint/concurrency tests, timezone/DST tests and precision/aggregate comparisons across all profiles. MySQL test availability does not establish NoSQL equivalence. |
 
 The existing MongoDB/Neo4j movie update paths modify only the four editable
 scalar fields; their statements do not replace relationships. This source
@@ -605,7 +605,10 @@ Spring Data Neo4j warns that these internal numeric IDs are deprecated. They
 remain separate from domain IDs; changing that convention is outside this
 documentation phase.
 
-Verification harnesses ran from a temporary directory and were not added to
-the repository. Compilation and database-free mapping checks establish source
+The original model verification harnesses ran from a temporary directory and
+were not added to the repository. The subsequently integrated backend tests
+are committed source files; see the integration-test handoff above. The
+historical Phase D results in this section describe the pre-merge audit.
+Compilation and database-free mapping checks establish source
 coverage and converter behavior, not equality of persisted databases. Full
 equivalence requires the outstanding integration work and evidence above.
