@@ -2,13 +2,21 @@
 
 Java backend, Swagger UI, and MySQL via Docker Compose.
 
+Copy `.env.example` to `.env` and replace all password placeholders with distinct random hexadecimal strings of at least 32 characters before starting. On Windows, the verification script can generate these automatically and start the development environment in a separate Compose project:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-07-08.ps1 -Start
+```
+
+For a regular development startup after configuring `.env`:
+
 ```sh
 docker compose up -d --build
 ```
 
 - API: http://localhost:8080
 - Swagger UI: http://localhost:8081
-  MySQL: `localhost:3308` (root / `123456`, app / `app`, database `mandatory_db`)
+  MySQL: `localhost:3308` (credentials in `.env`, database `mandatory_db`)
 
 
 

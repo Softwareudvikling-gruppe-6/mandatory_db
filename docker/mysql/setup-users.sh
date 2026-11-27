@@ -5,6 +5,9 @@ set -euo pipefail
 : "${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}"
 : "${MIGRATION_DB_PASSWORD:?MIGRATION_DB_PASSWORD is required}"
 : "${BACKUP_DB_PASSWORD:?BACKUP_DB_PASSWORD is required}"
+: "${ADMIN_DB_PASSWORD:?ADMIN_DB_PASSWORD is required}"
+: "${READONLY_DB_PASSWORD:?READONLY_DB_PASSWORD is required}"
+: "${RESTRICTED_DB_PASSWORD:?RESTRICTED_DB_PASSWORD is required}"
 : "${MYSQL_HOST:=mysql}"
 
 validate_secret() {
@@ -23,6 +26,9 @@ fi
 validate_secret APP_DB_PASSWORD "$APP_DB_PASSWORD"
 validate_secret MIGRATION_DB_PASSWORD "$MIGRATION_DB_PASSWORD"
 validate_secret BACKUP_DB_PASSWORD "$BACKUP_DB_PASSWORD"
+validate_secret ADMIN_DB_PASSWORD "$ADMIN_DB_PASSWORD"
+validate_secret READONLY_DB_PASSWORD "$READONLY_DB_PASSWORD"
+validate_secret RESTRICTED_DB_PASSWORD "$RESTRICTED_DB_PASSWORD"
 
 root_connection_password=
 for candidate in "${MYSQL_ROOT_CURRENT_PASSWORD:-}" "$MYSQL_ROOT_PASSWORD"; do
@@ -38,6 +44,13 @@ if [[ -z "$root_connection_password" ]]; then
     exit 1
 fi
 
+# Object-level grants require the tables, views and routines created by Flyway.
+if [[ "${1:-accounts}" == "privileges" ]]; then
+    MYSQL_PWD="$root_connection_password" mysql --host="$MYSQL_HOST" --user=root --database=mandatory_db < /setup/grant-runtime.sql
+    printf 'database object privileges configured\n'
+    exit 0
+fi
+
 MYSQL_PWD="$root_connection_password" mysql \
     --host="$MYSQL_HOST" \
     --user=root \
@@ -45,7 +58,20 @@ MYSQL_PWD="$root_connection_password" mysql \
 CREATE USER IF NOT EXISTS 'app'@'%' IDENTIFIED BY '${APP_DB_PASSWORD}';
 ALTER USER 'app'@'%' IDENTIFIED BY '${APP_DB_PASSWORD}';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'app'@'%';
-GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON mandatory_db.* TO 'app'@'%';
+-- Runtime object privileges are assigned by the post-migration service.
+CREATE USER IF NOT EXISTS 'database_admin'@'%' IDENTIFIED BY '${ADMIN_DB_PASSWORD}';
+ALTER USER 'database_admin'@'%' IDENTIFIED BY '${ADMIN_DB_PASSWORD}';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_admin'@'%';
+GRANT ALL PRIVILEGES ON mandatory_db.* TO 'database_admin'@'%' WITH GRANT OPTION;
+
+CREATE USER IF NOT EXISTS 'database_readonly'@'%' IDENTIFIED BY '${READONLY_DB_PASSWORD}';
+ALTER USER 'database_readonly'@'%' IDENTIFIED BY '${READONLY_DB_PASSWORD}';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_readonly'@'%';
+GRANT SELECT ON mandatory_db.* TO 'database_readonly'@'%';
+
+CREATE USER IF NOT EXISTS 'database_restricted'@'%' IDENTIFIED BY '${RESTRICTED_DB_PASSWORD}';
+ALTER USER 'database_restricted'@'%' IDENTIFIED BY '${RESTRICTED_DB_PASSWORD}';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_restricted'@'%';
 
 CREATE USER IF NOT EXISTS 'app_migrator'@'%' IDENTIFIED BY '${MIGRATION_DB_PASSWORD}';
 ALTER USER 'app_migrator'@'%' IDENTIFIED BY '${MIGRATION_DB_PASSWORD}';
@@ -64,4 +90,4 @@ ALTER USER 'root'@'localhost' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
 ALTER USER 'root'@'%' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
 SQL
 
-printf 'database users configured with separate application, migration, and backup privileges\n'
+printf 'database accounts configured; object privileges follow migrations\n'

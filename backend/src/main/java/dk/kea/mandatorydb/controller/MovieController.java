@@ -44,13 +44,13 @@ public final class MovieController {
     }
 
     @GetMapping("/genre/{genre}")
-    public List<MovieGenreResponse> getMoviesByGenre(@PathVariable final String genre) {
-        return movieService.getMoviesByGenre(genre);
+    public List<MovieGenreResponse> getMoviesByGenre(@PathVariable final String genre, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
+        return movieService.getMoviesByGenre(genre, page, size);
     }
 
     @GetMapping("/ratings")
-    public List<MovieRatingResponse> getMovieRatings() {
-        return movieService.getMovieRatings();
+    public List<MovieRatingResponse> getMovieRatings(@RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
+        return movieService.getMovieRatings(page, size);
     }
 
     @GetMapping

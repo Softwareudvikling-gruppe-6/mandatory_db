@@ -37,19 +37,24 @@ public class MovieService {
     }
 
     public AverageRatingResponse getAverageRating(final int movieId) {
+        validateMovieId(movieId);
         return new AverageRatingResponse(movieQueryRepository.getAverageRating(movieId));
     }
 
     public List<MovieDetailsResponse> getMovieDetails(final int movieId) {
+        validateMovieId(movieId);
         return movieQueryRepository.getMovieDetails(movieId);
     }
 
-    public List<MovieGenreResponse> getMoviesByGenre(final String genre) {
-        return movieQueryRepository.getMoviesByGenre(genre);
+    public List<MovieGenreResponse> getMoviesByGenre(final String genre, final int page, final int size) {
+        if (genre == null || genre.isBlank() || genre.trim().length() > 50) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Genre must contain between 1 and 50 characters");
+        }
+        return movieQueryRepository.getMoviesByGenre(genre.trim(), size, getPageOffset(page, size));
     }
 
-    public List<MovieRatingResponse> getMovieRatings() {
-        return movieQueryRepository.getMovieRatings();
+    public List<MovieRatingResponse> getMovieRatings(final int page, final int size) {
+        return movieQueryRepository.getMovieRatings(size, getPageOffset(page, size));
     }
 
     @Transactional
@@ -103,20 +108,37 @@ public class MovieService {
     }
 
     private Movie findMovie(final int movieId) {
+        validateMovieId(movieId);
         return movieRepository.findById(movieId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found"));
     }
 
     private static void validateMovieQuery(final int page, final int size, final Integer year, final String sortBy, final String direction) {
-        if (page < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page must be 0 or greater");
-        } else if (size < 1 || size > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Size must be between 1 and 100");
-        } else if (year != null && (year < 1 || year > 9999)) {
+        getPageOffset(page, size);
+        if (year != null && (year < 1 || year > 9999)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid release year");
         } else if (!SORTABLE_FIELDS.contains(sortBy)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sorting field");
         } else if (!"asc".equalsIgnoreCase(direction) && !"desc".equalsIgnoreCase(direction)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sorting direction must be asc or desc");
+        }
+    }
+
+    private static long getPageOffset(final int page, final int size) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page must be 0 or greater");
+        }
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Size must be between 1 and 100");
+        }
+        if ((long) page * size > Integer.MAX_VALUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page offset is too large");
+        }
+        return (long) page * size;
+    }
+
+    private static void validateMovieId(final int movieId) {
+        if (movieId <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Movie ID must be positive");
         }
     }
 

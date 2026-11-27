@@ -22,16 +22,14 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowMultiQueries=false
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true
       SPRING_DATASOURCE_USERNAME: app
       SPRING_PROFILES_ACTIVE: demo-auth
       SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
-      SPRING_FLYWAY_USER: app_migrator
-      SPRING_FLYWAY_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
     depends_on:
       mysql:
         condition: service_healthy
-      db-user-setup:
+      db-privileges:
         condition: service_completed_successfully
 
   swagger:
@@ -55,7 +53,7 @@ services:
   db-user-setup:
     image: mysql:9.7.2
     entrypoint: ["/bin/bash", "/setup/setup-users.sh"]
-    environment:
+    environment: &database_setup_environment
       MYSQL_HOST: mysql
       MYSQL_DATABASE: mandatory_db
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
@@ -63,11 +61,39 @@ services:
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
       MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
       BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:?set BACKUP_DB_PASSWORD in .env}
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?set ADMIN_DB_PASSWORD in .env}
+      READONLY_DB_PASSWORD: ${READONLY_DB_PASSWORD:?set READONLY_DB_PASSWORD in .env}
+      RESTRICTED_DB_PASSWORD: ${RESTRICTED_DB_PASSWORD:?set RESTRICTED_DB_PASSWORD in .env}
     volumes:
       - ./docker/mysql/setup-users.sh:/setup/setup-users.sh:ro
     depends_on:
       mysql:
         condition: service_healthy
+
+  migrations:
+    image: flyway/flyway:12.4.0-alpine
+    environment:
+      FLYWAY_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true
+      FLYWAY_USER: app_migrator
+      FLYWAY_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
+      FLYWAY_CONNECT_RETRIES: '30'
+    command: ["migrate"]
+    volumes:
+      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+    depends_on:
+      db-user-setup:
+        condition: service_completed_successfully
+
+  db-privileges:
+    image: mysql:9.7.2
+    entrypoint: ["/bin/bash", "/setup/setup-users.sh", "privileges"]
+    environment: *database_setup_environment
+    volumes:
+      - ./docker/mysql/setup-users.sh:/setup/setup-users.sh:ro
+      - ./docker/mysql/grant-runtime.sql:/setup/grant-runtime.sql:ro
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
 
   db-backup-scheduler:
     image: mandatory-db-backup:local
@@ -87,7 +113,7 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      db-user-setup:
+      db-privileges:
         condition: service_completed_successfully
 
   db-restore:
@@ -104,7 +130,7 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      db-user-setup:
+      db-privileges:
         condition: service_completed_successfully
 
 volumes:

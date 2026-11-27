@@ -16,17 +16,45 @@ services:
   db-user-setup:
     image: mysql:9.7.2
     entrypoint: ['/bin/bash', '/setup/setup-users.sh']
-    environment:
+    environment: &database_setup_environment
       MYSQL_HOST: mysql
       MYSQL_ROOT_PASSWORD: '123456'
       APP_DB_PASSWORD: '11111111111111111111111111111111'
       MIGRATION_DB_PASSWORD: '22222222222222222222222222222222'
       BACKUP_DB_PASSWORD: '33333333333333333333333333333333'
+      ADMIN_DB_PASSWORD: '44444444444444444444444444444444'
+      READONLY_DB_PASSWORD: '55555555555555555555555555555555'
+      RESTRICTED_DB_PASSWORD: '66666666666666666666666666666666'
     volumes:
       - ./docker/mysql/setup-users.sh:/setup/setup-users.sh:ro
     depends_on:
       mysql:
         condition: service_healthy
+  migrations:
+    image: flyway/flyway:12.4.0-alpine
+    environment:
+      FLYWAY_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true
+      FLYWAY_USER: app_migrator
+      FLYWAY_PASSWORD: '22222222222222222222222222222222'
+      FLYWAY_CONNECT_RETRIES: '30'
+    command: ["migrate"]
+    volumes:
+      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+    depends_on:
+      db-user-setup:
+        condition: service_completed_successfully
+
+  db-privileges:
+    image: mysql:9.7.2
+    entrypoint: ["/bin/bash", "/setup/setup-users.sh", "privileges"]
+    environment: *database_setup_environment
+    volumes:
+      - ./docker/mysql/setup-users.sh:/setup/setup-users.sh:ro
+      - ./docker/mysql/grant-runtime.sql:/setup/grant-runtime.sql:ro
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+
   integration-tests:
     image: maven:3.9.16-eclipse-temurin-26
     working_dir: /workspace
@@ -35,12 +63,11 @@ services:
       - maven_cache:/root/.m2
     environment:
       RUN_DB_INTEGRATION_TESTS: 'true'
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowMultiQueries=false
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true
       APP_DB_PASSWORD: '11111111111111111111111111111111'
-      MIGRATION_DB_PASSWORD: '22222222222222222222222222222222'
     command: ['sh', '-ec', 'mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B -Dtest=MovieIntegrationTest,AuthIntegrationTest test']
     depends_on:
-      db-user-setup:
+      db-privileges:
         condition: service_completed_successfully
 volumes:
   maven_cache:
