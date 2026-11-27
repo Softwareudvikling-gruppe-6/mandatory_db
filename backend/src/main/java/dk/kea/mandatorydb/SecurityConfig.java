@@ -1,4 +1,4 @@
-package dk.kea.mandatorydb;
+Ja Ventpackage dk.kea.mandatorydb;
 
 import java.util.List;
 
@@ -37,23 +37,19 @@ public class SecurityConfig {
 
         var swaggerCors = new CorsConfiguration();
         swaggerCors.setAllowedOrigins(List.of("http://localhost:8081"));
-        swaggerCors.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        swaggerCors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         swaggerCors.setAllowedHeaders(List.of("Accept", "Content-Type", "X-XSRF-TOKEN"));
         swaggerCors.setAllowCredentials(true);
 
         var corsSource = new UrlBasedCorsConfigurationSource();
-        corsSource.registerCorsConfiguration("/api/auth/**", swaggerCors);
+        corsSource.registerCorsConfiguration("/**", swaggerCors);
         corsSource.registerCorsConfiguration(API_DOCS_PATTERN, swaggerCors);
 
         var csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
 
         return http
-                .securityMatcher(
-                        "/api/auth/**",
-                        "/swagger-ui.html",
-                        "/swagger-ui/**",
-                        API_DOCS_PATTERN)
+                .securityMatcher("/**")
                 .cors(cors -> cors.configurationSource(corsSource))
                 .securityContext(context -> context.securityContextRepository(repository))
                 .csrf(csrf -> csrf
@@ -67,6 +63,8 @@ public class SecurityConfig {
                                 "/swagger-ui.html", "/swagger-ui/**", API_DOCS_PATTERN)
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/movies/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/movies/*/reviews", "/reviews/*").permitAll()
                         .requestMatchers(
                                 HttpMethod.POST, "/api/auth/register", "/api/auth/login")
                         .permitAll()

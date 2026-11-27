@@ -39,4 +39,27 @@ public class Review {
 
     protected Review() {
     }
+
+    public Review(AppUser user, Movie movie, String title, String reviewText, boolean containsSpoilers) {
+        this.user = user;
+        this.movie = movie;
+        this.title = title;
+        this.reviewText = reviewText;
+        this.containsSpoilers = containsSpoilers;
+    }
+
+    public Integer getReviewId() { return reviewId; }
+    public AppUser getUser() { return user; }
+    public Movie getMovie() { return movie; }
+    public String getTitle() { return title; }
+    public String getReviewText() { return reviewText; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public Boolean getContainsSpoilers() { return containsSpoilers; }
+
+    public void update(String title, String reviewText, boolean containsSpoilers) {
+        this.title = title;
+        this.reviewText = reviewText;
+        this.containsSpoilers = containsSpoilers;
+    }
 }
