@@ -1,4 +1,3 @@
-
 -- =====================================================
 -- TRIGGER: Review updated_at
 -- Opdaterer tidspunktet, når en eksisterende anmeldelse ændres.
