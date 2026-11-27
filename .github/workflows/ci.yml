@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkstyle
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/backend:/app" \
+            -w /app \
+            maven:3.9.16-eclipse-temurin-26 \
+            mvn -B checkstyle:check
+
+      - name: SQLFluff
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/backend/src/main/resources/db/migration:/sql" \
+            -w /sql \
+            sqlfluff/sqlfluff:4.5.0 \
+            lint --dialect mysql .
