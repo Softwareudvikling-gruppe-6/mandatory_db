@@ -1,10 +1,15 @@
-
 package dk.kea.mandatorydb.service;
 
-import dk.kea.mandatorydb.dto.movie.MovieRequest;
-import dk.kea.mandatorydb.dto.movie.MovieResponse;
+import dk.kea.mandatorydb.dto.AverageRatingResponse;
+import dk.kea.mandatorydb.dto.MovieDetailsResponse;
+import dk.kea.mandatorydb.dto.MovieGenreResponse;
+import dk.kea.mandatorydb.dto.MovieRatingResponse;
+import dk.kea.mandatorydb.dto.MovieRequest;
+import dk.kea.mandatorydb.dto.MovieResponse;
 import dk.kea.mandatorydb.model.Movie;
 import dk.kea.mandatorydb.repository.MovieRepository;
+import dk.kea.mandatorydb.repository.MovieQueryRepository;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -23,9 +29,27 @@ public class MovieService {
     private static final Set<String> SORTABLE_FIELDS = Set.of("movieId", "title", "releaseDate", "runtimeMinutes");
 
     private final MovieRepository movieRepository;
+    private final MovieQueryRepository movieQueryRepository;
 
-    public MovieService(final MovieRepository movieRepository) {
+    public MovieService(final MovieRepository movieRepository, final MovieQueryRepository movieQueryRepository) {
         this.movieRepository = movieRepository;
+        this.movieQueryRepository = movieQueryRepository;
+    }
+
+    public AverageRatingResponse getAverageRating(final int movieId) {
+        return new AverageRatingResponse(movieQueryRepository.getAverageRating(movieId));
+    }
+
+    public List<MovieDetailsResponse> getMovieDetails(final int movieId) {
+        return movieQueryRepository.getMovieDetails(movieId);
+    }
+
+    public List<MovieGenreResponse> getMoviesByGenre(final String genre) {
+        return movieQueryRepository.getMoviesByGenre(genre);
+    }
+
+    public List<MovieRatingResponse> getMovieRatings() {
+        return movieQueryRepository.getMovieRatings();
     }
 
     @Transactional

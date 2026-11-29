@@ -128,7 +128,7 @@ BEGIN
     FROM Rating
     WHERE movie_id = p_movie_id;
 
-    RETURN IFNULL(avg_rating, 0.0);
+    RETURN COALESCE(avg_rating, 0.0);
 END //
 
 DELIMITER ;

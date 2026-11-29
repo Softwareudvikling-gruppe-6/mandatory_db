@@ -1,15 +1,17 @@
-
 package dk.kea.mandatorydb.controller;
 
-import dk.kea.mandatorydb.dto.movie.MovieRequest;
-import dk.kea.mandatorydb.dto.movie.MovieResponse;
+import dk.kea.mandatorydb.dto.AverageRatingResponse;
+import dk.kea.mandatorydb.dto.MovieDetailsResponse;
+import dk.kea.mandatorydb.dto.MovieGenreResponse;
+import dk.kea.mandatorydb.dto.MovieRatingResponse;
+import dk.kea.mandatorydb.dto.MovieRequest;
+import dk.kea.mandatorydb.dto.MovieResponse;
 import dk.kea.mandatorydb.service.MovieService;
+
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,44 +27,30 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/movies")
 public final class MovieController {
 
-    private final JdbcTemplate jdbc;
     private final MovieService movieService;
 
-    public MovieController(final JdbcTemplate jdbc, final MovieService movieService) {
-        this.jdbc = jdbc;
+    public MovieController(final MovieService movieService) {
         this.movieService = movieService;
     }
 
     @GetMapping("/{id}/average-rating")
-    public Double getAverageRating(@PathVariable int id) {
-        return jdbc.queryForObject(
-                "SELECT GetAverageRating(?)",
-                Double.class,
-                id
-        );
+    public AverageRatingResponse getAverageRating(@PathVariable final int id) {
+        return movieService.getAverageRating(id);
     }
 
     @GetMapping("/{id}/details")
-    public List<Map<String, Object>> getMovieDetails(@PathVariable int id) {
-        return jdbc.queryForList(
-                "CALL GetMovieDetails(?)",
-                id
-        );
+    public List<MovieDetailsResponse> getMovieDetails(@PathVariable final int id) {
+        return movieService.getMovieDetails(id);
     }
 
     @GetMapping("/genre/{genre}")
-    public List<Map<String, Object>> getMoviesByGenre(@PathVariable String genre) {
-        return jdbc.queryForList(
-                "CALL GetMoviesByGenre(?)",
-                genre
-        );
+    public List<MovieGenreResponse> getMoviesByGenre(@PathVariable final String genre) {
+        return movieService.getMoviesByGenre(genre);
     }
 
     @GetMapping("/ratings")
-    public List<Map<String, Object>> getMovieRatings() {
-        return jdbc.queryForList(
-                "SELECT * FROM MovieRatings"
-        );
+    public List<MovieRatingResponse> getMovieRatings() {
+        return movieService.getMovieRatings();
     }
 
     @GetMapping

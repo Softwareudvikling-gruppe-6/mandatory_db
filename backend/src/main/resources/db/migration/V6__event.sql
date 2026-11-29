@@ -3,8 +3,8 @@ ON SCHEDULE EVERY 1 DAY
 DO
     DELETE wm
     FROM WatchlistMovie wm
-    JOIN Watchlist w 
+    INNER JOIN Watchlist w
         ON wm.watchlist_id = w.watchlist_id
-    JOIN Rating r
-        ON r.user_id = w.user_id
-       AND r.movie_id = wm.movie_id;
+    INNER JOIN Rating r
+        ON w.user_id = r.user_id
+        AND wm.movie_id = r.movie_id;
