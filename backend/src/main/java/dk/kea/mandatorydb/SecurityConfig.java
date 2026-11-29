@@ -77,6 +77,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/movies/*/cast").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/movies/*/cast/*/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/movies/*/cast/*/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/movies/*").hasRole("ADMIN")
                         .requestMatchers(
                                 HttpMethod.POST, "/api/auth/register", "/api/auth/login")
                         .permitAll()
