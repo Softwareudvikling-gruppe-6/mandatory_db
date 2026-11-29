@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.service;
 
-import dk.kea.mandatorydb.dto.HealthResponse;
+import dk.kea.mandatorydb.dto.health.HealthResponse;
 import dk.kea.mandatorydb.repository.HealthRepository;
 import org.springframework.stereotype.Service;
 

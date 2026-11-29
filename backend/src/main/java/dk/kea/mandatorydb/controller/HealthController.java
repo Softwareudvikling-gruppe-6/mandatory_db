@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.controller;
 
-import dk.kea.mandatorydb.dto.HealthResponse;
+import dk.kea.mandatorydb.dto.health.HealthResponse;
 import dk.kea.mandatorydb.service.HealthService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;

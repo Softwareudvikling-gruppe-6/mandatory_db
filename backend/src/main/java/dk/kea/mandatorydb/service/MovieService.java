@@ -1,11 +1,11 @@
 package dk.kea.mandatorydb.service;
 
-import dk.kea.mandatorydb.dto.AverageRatingResponse;
-import dk.kea.mandatorydb.dto.MovieDetailsResponse;
-import dk.kea.mandatorydb.dto.MovieGenreResponse;
-import dk.kea.mandatorydb.dto.MovieRatingResponse;
-import dk.kea.mandatorydb.dto.MovieRequest;
-import dk.kea.mandatorydb.dto.MovieResponse;
+import dk.kea.mandatorydb.dto.movie.MovieDetailsResponse;
+import dk.kea.mandatorydb.dto.movie.MovieGenreResponse;
+import dk.kea.mandatorydb.dto.movie.MovieRequest;
+import dk.kea.mandatorydb.dto.movie.MovieResponse;
+import dk.kea.mandatorydb.dto.rating.AverageRatingResponse;
+import dk.kea.mandatorydb.dto.rating.MovieRatingResponse;
 import dk.kea.mandatorydb.model.Movie;
 import dk.kea.mandatorydb.repository.MovieRepository;
 import dk.kea.mandatorydb.repository.MovieQueryRepository;
