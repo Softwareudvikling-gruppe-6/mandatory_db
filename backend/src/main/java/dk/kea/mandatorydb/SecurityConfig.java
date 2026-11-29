@@ -37,23 +37,19 @@ public class SecurityConfig {
 
         var swaggerCors = new CorsConfiguration();
         swaggerCors.setAllowedOrigins(List.of("http://localhost:8081"));
-        swaggerCors.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        swaggerCors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         swaggerCors.setAllowedHeaders(List.of("Accept", "Content-Type", "X-XSRF-TOKEN"));
         swaggerCors.setAllowCredentials(true);
 
         var corsSource = new UrlBasedCorsConfigurationSource();
-        corsSource.registerCorsConfiguration("/api/auth/**", swaggerCors);
+        corsSource.registerCorsConfiguration("/**", swaggerCors);
         corsSource.registerCorsConfiguration(API_DOCS_PATTERN, swaggerCors);
 
         var csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
 
         return http
-                .securityMatcher(
-                        "/api/auth/**",
-                        "/swagger-ui.html",
-                        "/swagger-ui/**",
-                        API_DOCS_PATTERN)
+                .securityMatcher("/**")
                 .cors(cors -> cors.configurationSource(corsSource))
                 .securityContext(context -> context.securityContextRepository(repository))
                 .csrf(csrf -> csrf
@@ -67,6 +63,20 @@ public class SecurityConfig {
                                 "/swagger-ui.html", "/swagger-ui/**", API_DOCS_PATTERN)
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/watchlists").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/watchlists/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/movies/*/my-rating").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/movies/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/reviews").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/reviews/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/award-nominations/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/awards/*/nominations").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/award-nominations").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/award-nominations/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/award-nominations/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/movies/*/cast").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/movies/*/cast/*/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/movies/*/cast/*/*").hasRole("ADMIN")
                         .requestMatchers(
                                 HttpMethod.POST, "/api/auth/register", "/api/auth/login")
                         .permitAll()

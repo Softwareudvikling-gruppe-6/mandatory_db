@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.service;
 
-import dk.kea.mandatorydb.dto.*;
+import dk.kea.mandatorydb.dto.auth.*;
 import dk.kea.mandatorydb.model.LoginAccount;
 import dk.kea.mandatorydb.repository.AuthRepository;
 

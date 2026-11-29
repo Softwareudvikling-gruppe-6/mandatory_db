@@ -22,4 +22,7 @@ public class Award {
 
     protected Award() {
     }
+
+    public Integer getAwardId() { return awardId; }
+    public String getName() { return name; }
 }

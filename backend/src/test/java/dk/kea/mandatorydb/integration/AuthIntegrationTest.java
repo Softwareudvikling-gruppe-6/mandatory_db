@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.integration;
 
-import dk.kea.mandatorydb.dto.*;
+import dk.kea.mandatorydb.dto.auth.*;
 import dk.kea.mandatorydb.repository.AuthRepository;
 import dk.kea.mandatorydb.service.AuthService;
 import org.junit.jupiter.api.*;

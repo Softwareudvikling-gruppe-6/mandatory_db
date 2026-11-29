@@ -33,4 +33,30 @@ public class AwardNomination {
 
     protected AwardNomination() {
     }
+
+    public AwardNomination(Award award, Movie movie, Person person, String category, Integer awardYear, boolean winner) {
+        this.award = award;
+        this.movie = movie;
+        this.person = person;
+        this.category = category;
+        this.awardYear = awardYear;
+        this.winner = winner;
+    }
+
+    public Integer getNominationId() { return nominationId; }
+    public Award getAward() { return award; }
+    public Movie getMovie() { return movie; }
+    public Person getPerson() { return person; }
+    public String getCategory() { return category; }
+    public Integer getAwardYear() { return awardYear; }
+    public Boolean getWinner() { return winner; }
+
+    public void update(Award award, Movie movie, Person person, String category, Integer awardYear, boolean winner) {
+        this.award = award;
+        this.movie = movie;
+        this.person = person;
+        this.category = category;
+        this.awardYear = awardYear;
+        this.winner = winner;
+    }
 }

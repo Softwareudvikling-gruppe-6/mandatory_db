@@ -1,8 +1,8 @@
 package dk.kea.mandatorydb.repository;
 
-import dk.kea.mandatorydb.dto.MovieDetailsResponse;
-import dk.kea.mandatorydb.dto.MovieGenreResponse;
-import dk.kea.mandatorydb.dto.MovieRatingResponse;
+import dk.kea.mandatorydb.dto.movie.MovieDetailsResponse;
+import dk.kea.mandatorydb.dto.movie.MovieGenreResponse;
+import dk.kea.mandatorydb.dto.rating.MovieRatingResponse;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;

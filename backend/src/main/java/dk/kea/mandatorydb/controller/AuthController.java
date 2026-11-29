@@ -1,10 +1,10 @@
 package dk.kea.mandatorydb.controller;
 
-import dk.kea.mandatorydb.dto.BanRequest;
-import dk.kea.mandatorydb.dto.CsrfResponse;
-import dk.kea.mandatorydb.dto.LoginRequest;
-import dk.kea.mandatorydb.dto.RegisterRequest;
-import dk.kea.mandatorydb.dto.UserResponse;
+import dk.kea.mandatorydb.dto.auth.BanRequest;
+import dk.kea.mandatorydb.dto.auth.CsrfResponse;
+import dk.kea.mandatorydb.dto.auth.LoginRequest;
+import dk.kea.mandatorydb.dto.auth.RegisterRequest;
+import dk.kea.mandatorydb.dto.auth.UserResponse;
 import dk.kea.mandatorydb.service.AuthService;
 
 import jakarta.servlet.http.HttpServletRequest;

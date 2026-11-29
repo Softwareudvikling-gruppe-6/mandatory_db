@@ -3,12 +3,17 @@
 Java backend, Swagger UI, and MySQL via Docker Compose.
 
 ```sh
+cp .env.example .env
 docker compose up -d --build
 ```
 
 - API: http://localhost:8080
 - Swagger UI: http://localhost:8081
-  MySQL: `localhost:3308` (root / `123456`, app / `app`, database `mandatory_db`)
+- MySQL: `127.0.0.1:3308`, database `mandatory_db`
+  - Admin: username `root`, password from `MYSQL_ROOT_PASSWORD` in `.env` (the example uses `123456`)
+  - Application: username `app`, password from `APP_DB_PASSWORD` in `.env` (not `app`)
+
+Replace the placeholder passwords in `.env` before starting Compose. The application, migration, and backup passwords must each be at least 32 hexadecimal characters.
 
 
 

@@ -28,4 +28,20 @@ public class Rating {
 
     protected Rating() {
     }
+
+    public Rating(AppUser user, Movie movie, BigDecimal score) {
+        this.user = user;
+        this.movie = movie;
+        this.score = score;
+    }
+
+    public Integer getRatingId() { return ratingId; }
+    public AppUser getUser() { return user; }
+    public Movie getMovie() { return movie; }
+    public BigDecimal getScore() { return score; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+
+    public void updateScore(BigDecimal score) {
+        this.score = score;
+    }
 }
