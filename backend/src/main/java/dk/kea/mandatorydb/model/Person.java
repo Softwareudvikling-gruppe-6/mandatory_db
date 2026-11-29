@@ -28,4 +28,8 @@ public class Person {
 
     protected Person() {
     }
+
+    public Integer getPersonId() { return personId; }
+    public String getFirstName() { return firstName; }
+    public String getLastName() { return lastName; }
 }

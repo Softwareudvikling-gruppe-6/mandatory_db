@@ -1,8 +1,8 @@
 
 package dk.kea.mandatorydb.service;
 
-import dk.kea.mandatorydb.dto.MovieRequest;
-import dk.kea.mandatorydb.dto.MovieResponse;
+import dk.kea.mandatorydb.dto.movie.MovieRequest;
+import dk.kea.mandatorydb.dto.movie.MovieResponse;
 import dk.kea.mandatorydb.model.Movie;
 import dk.kea.mandatorydb.repository.MovieRepository;
 import org.springframework.data.domain.Page;

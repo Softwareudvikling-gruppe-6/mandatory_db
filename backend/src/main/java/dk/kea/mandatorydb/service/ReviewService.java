@@ -1,7 +1,7 @@
 package dk.kea.mandatorydb.service;
 
-import dk.kea.mandatorydb.dto.ReviewRequest;
-import dk.kea.mandatorydb.dto.ReviewResponse;
+import dk.kea.mandatorydb.dto.review.ReviewRequest;
+import dk.kea.mandatorydb.dto.review.ReviewResponse;
 import dk.kea.mandatorydb.model.AppUser;
 import dk.kea.mandatorydb.model.Movie;
 import dk.kea.mandatorydb.model.Review;
@@ -52,6 +52,12 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found");
         }
         return reviewRepository.findByMovieMovieIdOrderByCreatedAtDesc(movieId).stream()
+                .map(ReviewService::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReviewResponse> getMyReviews(int userId) {
+        return reviewRepository.findByUserUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(ReviewService::toResponse).toList();
     }
 

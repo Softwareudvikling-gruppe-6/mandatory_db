@@ -18,4 +18,7 @@ public class MovieCharacter {
 
     protected MovieCharacter() {
     }
+
+    public Integer getCharacterId() { return characterId; }
+    public String getName() { return name; }
 }

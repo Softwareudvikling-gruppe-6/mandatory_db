@@ -1,4 +1,4 @@
-package dk.kea.mandatorydb.dto;
+package dk.kea.mandatorydb.dto.movie;
 
 import java.time.LocalDate;
 

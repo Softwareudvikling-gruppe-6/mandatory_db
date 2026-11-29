@@ -1,8 +1,8 @@
 package dk.kea.mandatorydb.controller;
 
-import dk.kea.mandatorydb.dto.ReviewRequest;
-import dk.kea.mandatorydb.dto.ReviewResponse;
-import dk.kea.mandatorydb.dto.UserResponse;
+import dk.kea.mandatorydb.dto.review.ReviewRequest;
+import dk.kea.mandatorydb.dto.review.ReviewResponse;
+import dk.kea.mandatorydb.dto.auth.UserResponse;
 import dk.kea.mandatorydb.service.ReviewService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -28,6 +28,12 @@ public class ReviewController {
     @GetMapping("/movies/{movieId}/reviews")
     public List<ReviewResponse> getMovieReviews(@PathVariable int movieId) {
         return reviewService.getMovieReviews(movieId);
+    }
+
+    @GetMapping("/reviews")
+    public List<ReviewResponse> getMyReviews(Authentication authentication) {
+        UserResponse user = (UserResponse) authentication.getPrincipal();
+        return reviewService.getMyReviews(user.userId());
     }
 
     @GetMapping("/reviews/{reviewId}")

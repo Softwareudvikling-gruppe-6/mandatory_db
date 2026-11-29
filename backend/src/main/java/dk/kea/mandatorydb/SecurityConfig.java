@@ -1,4 +1,4 @@
-Ja Ventpackage dk.kea.mandatorydb;
+package dk.kea.mandatorydb;
 
 import java.util.List;
 
@@ -63,8 +63,20 @@ public class SecurityConfig {
                                 "/swagger-ui.html", "/swagger-ui/**", API_DOCS_PATTERN)
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/watchlists").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/watchlists/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/movies/*/my-rating").authenticated()
                         .requestMatchers(HttpMethod.GET, "/movies/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/movies/*/reviews", "/reviews/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/reviews").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/reviews/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/award-nominations/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/awards/*/nominations").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/award-nominations").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/award-nominations/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/award-nominations/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/movies/*/cast").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/movies/*/cast/*/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/movies/*/cast/*/*").hasRole("ADMIN")
                         .requestMatchers(
                                 HttpMethod.POST, "/api/auth/register", "/api/auth/login")
                         .permitAll()

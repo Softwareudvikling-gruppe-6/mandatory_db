@@ -1,8 +1,8 @@
 
 package dk.kea.mandatorydb.controller;
 
-import dk.kea.mandatorydb.dto.MovieRequest;
-import dk.kea.mandatorydb.dto.MovieResponse;
+import dk.kea.mandatorydb.dto.movie.MovieRequest;
+import dk.kea.mandatorydb.dto.movie.MovieResponse;
 import dk.kea.mandatorydb.service.MovieService;
 import java.util.List;
 import java.util.Map;
