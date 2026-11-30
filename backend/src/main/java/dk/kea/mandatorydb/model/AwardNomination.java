@@ -33,4 +33,13 @@ public class AwardNomination {
 
     protected AwardNomination() {
     }
+
+    public AwardNomination(Award award, Movie movie, Person person, String category, Integer awardYear, boolean winner) {
+        this.award = award;
+        this.movie = movie;
+        this.person = person;
+        this.category = category;
+        this.awardYear = awardYear;
+        this.winner = winner;
+    }
 }
