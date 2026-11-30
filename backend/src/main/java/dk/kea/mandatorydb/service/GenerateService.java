@@ -20,18 +20,16 @@ import java.time.LocalDate;
 @Service
 public class GenerateService {
     private final OpenRouter openRouter;
-    private final ObjectMapper mapper;
     private final EntityManager entityManager;
 
-    public GenerateService(OpenRouter openRouter, ObjectMapper mapper, EntityManager entityManager) {
+    public GenerateService(OpenRouter openRouter, EntityManager entityManager) {
         this.openRouter = openRouter;
-        this.mapper = mapper;
         this.entityManager = entityManager;
     }
 
     @Transactional
     public void generate(String prompt) throws Exception {
-        JsonNode doc = mapper.readTree(openRouter.movieDocuments(prompt));
+        JsonNode doc = new ObjectMapper().readTree(openRouter.movieDocuments(prompt));
         Movie movie = new Movie(
                 text(doc.path("movies"), "title"),
                 text(doc.path("movies"), "description"),
