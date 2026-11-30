@@ -28,8 +28,8 @@ public class GenerateService {
     }
 
     @Transactional
-    public void generate(String prompt) throws Exception {
-        JsonNode doc = new ObjectMapper().readTree(openRouter.movieDocuments(prompt));
+    public void generate() throws Exception {
+        JsonNode doc = new ObjectMapper().readTree(openRouter.movieDocuments());
         Movie movie = new Movie(
                 text(doc.path("movies"), "title"),
                 text(doc.path("movies"), "description"),

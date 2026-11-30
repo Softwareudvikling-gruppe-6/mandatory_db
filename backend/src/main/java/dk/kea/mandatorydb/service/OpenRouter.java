@@ -7,10 +7,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class OpenRouter {
-    public String movieDocuments(String prompt) throws Exception {
+    public String movieDocuments() throws Exception {
         var mapper = new ObjectMapper();
         var body = mapper.createObjectNode().put("model", "openai/gpt-4o-mini");
-        body.putArray("messages").addObject().put("role", "user").put("content", prompt);
+        body.putArray("messages").addObject().put("role", "user").put("content", " ");
         body.putObject("response_format").put("type", "json_schema").putObject("json_schema")
                 .put("name", "movie_documents").put("strict", true)
                 .set("schema", mapper.readTree(getClass().getResourceAsStream("/mongo-documents.schema.json")));

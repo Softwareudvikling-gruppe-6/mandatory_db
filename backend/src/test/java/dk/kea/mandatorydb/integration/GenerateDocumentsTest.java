@@ -25,36 +25,42 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GenerateDocumentsTest {
     @LocalServerPort int port;
     @Autowired JdbcTemplate jdbc;
-    private final String mark = "gen-" + UUID.randomUUID();
+    private final String login = "login-" + UUID.randomUUID().toString().substring(0, 12);
+    private Integer movieId;
 
     @AfterEach
     void cleanup() {
-        jdbc.update("DELETE FROM Movie WHERE title = ?", mark);
+        if (movieId != null) {
+            jdbc.update("DELETE FROM Movie WHERE movie_id = ?", movieId);
+        }
     }
 
     @Test
-    void postingThePromptStoresOneOfEachDocumentAndTheLinks() throws Exception {
+    void postingGenerateStoresOneOfEachDocumentAndTheLinks() throws Exception {
         var http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
         var csrf = new ObjectMapper().readTree(send(http, "GET", "/api/auth/csrf", null, null, null, null).body());
         String header = csrf.get("headerName").asText();
         String token = csrf.get("token").asText();
-        String login = "login-" + mark.substring(4, 16);
-        String generatedEmail = mark + "@generated.test";
         assertThat(send(http, "POST", "/api/auth/register", "application/json",
                 "{\"username\":\"" + login + "\",\"email\":\"" + login + "@example.test\",\"password\":\"secret\"}",
                 header, token).statusCode()).isEqualTo(201);
         assertThat(send(http, "POST", "/api/auth/login", "application/json",
                 "{\"email\":\"" + login + "@example.test\",\"password\":\"secret\"}",
                 header, token).statusCode()).isEqualTo(200);
-        assertThat(send(http, "POST", "/generate", "text/plain", """
-                Use these exact values: movie title %s, username %s, email %s, award name %s, first name %s.
-                Include one watchlist, one nomination, and one credit.
-                """.formatted(mark, mark, generatedEmail, mark, mark), header, token).statusCode()).isEqualTo(200);
-
-        Integer movieId = jdbc.queryForObject("SELECT movie_id FROM Movie WHERE title = ?", Integer.class, mark);
-        Integer userId = jdbc.queryForObject("SELECT user_id FROM AppUser WHERE email = ?", Integer.class, generatedEmail);
-        Integer personId = jdbc.queryForObject("SELECT person_id FROM Person WHERE first_name = ?", Integer.class, mark);
-        Integer awardId = jdbc.queryForObject("SELECT award_id FROM Award WHERE name = ?", Integer.class, mark);
+        Integer before = jdbc.queryForObject("SELECT COALESCE(MAX(movie_id), 0) FROM Movie", Integer.class);
+        assertThat(send(http, "POST", "/generate", null, null, header, token).statusCode()).isEqualTo(200);
+        movieId = jdbc.queryForObject("SELECT MAX(movie_id) FROM Movie", Integer.class);
+        assertThat(movieId).isGreaterThan(before);
+        Integer userId = jdbc.queryForObject("""
+                SELECT w.user_id FROM Watchlist w
+                JOIN WatchlistMovie wm ON wm.watchlist_id = w.watchlist_id
+                WHERE wm.movie_id = ?
+                """, Integer.class, movieId);
+        Integer personId = jdbc.queryForObject(
+                "SELECT person_id FROM MoviePerson WHERE movie_id = ?", Integer.class, movieId);
+        Integer awardId = jdbc.queryForObject(
+                "SELECT award_id FROM AwardNomination WHERE movie_id = ? AND person_id = ?",
+                Integer.class, movieId, personId);
         assertThat(count("""
                 SELECT COUNT(*) FROM Watchlist w
                 JOIN WatchlistMovie wm ON wm.watchlist_id = w.watchlist_id
