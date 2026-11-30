@@ -3,7 +3,9 @@ package dk.kea.mandatorydb.service;
 import com.fasterxml.jackson.databind.*;
 import java.net.URI;
 import java.net.http.*;
+import org.springframework.stereotype.Component;
 
+@Component
 public class OpenRouter {
     public String movieDocuments(String apiKey, String prompt) throws Exception {
         var mapper = new ObjectMapper();
