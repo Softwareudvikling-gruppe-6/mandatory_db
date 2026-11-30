@@ -2,7 +2,6 @@ package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dk.kea.mandatorydb.dto.generate.GenerateRequest;
 import dk.kea.mandatorydb.model.AppUser;
 import dk.kea.mandatorydb.model.Award;
 import dk.kea.mandatorydb.model.AwardNomination;
@@ -54,8 +53,8 @@ public class GenerateService {
     }
 
     @Transactional
-    public void generate(GenerateRequest request) throws Exception {
-        JsonNode doc = mapper.readTree(openRouter.movieDocuments(request.prompt()));
+    public void generate(String prompt) throws Exception {
+        JsonNode doc = mapper.readTree(openRouter.movieDocuments(prompt));
         Movie movie = movies.save(new Movie(
                 text(doc.path("movies"), "title"),
                 text(doc.path("movies"), "description"),

@@ -1,7 +1,6 @@
 package dk.kea.mandatorydb.integration;
 
 import dk.kea.mandatorydb.controller.GenerateController;
-import dk.kea.mandatorydb.dto.generate.GenerateRequest;
 import dk.kea.mandatorydb.service.OpenRouter;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -40,7 +39,7 @@ class GenerateDocumentsTest {
                 "people":{"first_name":"%s","last_name":"Lovelace","credits":[{"role_type":"DIRECTOR"}]}}
                 """.formatted(mark, mark, mark, mark, mark));
 
-        generate.generate(new GenerateRequest("a film"));
+        generate.generate("a film");
 
         Integer movieId = jdbc.queryForObject("SELECT movie_id FROM Movie WHERE title = ?", Integer.class, mark);
         Integer userId = jdbc.queryForObject("SELECT user_id FROM AppUser WHERE email = ?", Integer.class, mark + "@example.test");
