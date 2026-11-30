@@ -3,7 +3,6 @@ package dk.kea.mandatorydb.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dk.kea.mandatorydb.dto.generate.GenerateRequest;
-import dk.kea.mandatorydb.dto.generate.GenerateResponse;
 import dk.kea.mandatorydb.model.AppUser;
 import dk.kea.mandatorydb.model.Award;
 import dk.kea.mandatorydb.model.AwardNomination;
@@ -20,10 +19,8 @@ import dk.kea.mandatorydb.repository.MovieRepository;
 import dk.kea.mandatorydb.repository.PersonRepository;
 import dk.kea.mandatorydb.repository.WatchlistMovieRepository;
 import dk.kea.mandatorydb.repository.WatchlistRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 
@@ -57,10 +54,7 @@ public class GenerateService {
     }
 
     @Transactional
-    public GenerateResponse generate(GenerateRequest request) throws Exception {
-        if (request == null || request.prompt() == null || request.prompt().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "prompt");
-        }
+    public void generate(GenerateRequest request) throws Exception {
         JsonNode doc = mapper.readTree(openRouter.movieDocuments(request.prompt()));
         Movie movie = movies.save(new Movie(
                 text(doc.path("movies"), "title"),
@@ -82,11 +76,9 @@ public class GenerateService {
         linkWatchlist(doc.path("users").path("watchlists"), user, movie);
         linkNomination(doc.path("awards").path("nominations"), award, movie, person);
         linkCredit(doc.path("people").path("credits"), movie, person);
-        return new GenerateResponse(movie.getMovieId(), user.getUserId(), person.getPersonId(), award.getAwardId());
     }
 
     private void linkWatchlist(JsonNode lists, AppUser user, Movie movie) {
-        if (!lists.isArray() || lists.isEmpty()) return;
         JsonNode list = lists.get(0);
         Watchlist watchlist = watchlists.save(new Watchlist(
                 user, text(list, "name"), text(list, "description"), list.path("is_public").asBoolean()));
@@ -94,7 +86,6 @@ public class GenerateService {
     }
 
     private void linkNomination(JsonNode nodes, Award award, Movie movie, Person person) {
-        if (!nodes.isArray() || nodes.isEmpty()) return;
         JsonNode nomination = nodes.get(0);
         nominations.save(new AwardNomination(
                 award, movie, person, text(nomination, "category"),
@@ -102,7 +93,6 @@ public class GenerateService {
     }
 
     private void linkCredit(JsonNode nodes, Movie movie, Person person) {
-        if (!nodes.isArray() || nodes.isEmpty()) return;
         credits.save(new MoviePerson(movie, person, MoviePersonRole.valueOf(text(nodes.get(0), "role_type"))));
     }
 

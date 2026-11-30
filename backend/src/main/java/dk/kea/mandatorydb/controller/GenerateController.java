@@ -1,7 +1,6 @@
 package dk.kea.mandatorydb.controller;
 
 import dk.kea.mandatorydb.dto.generate.GenerateRequest;
-import dk.kea.mandatorydb.dto.generate.GenerateResponse;
 import dk.kea.mandatorydb.service.GenerateService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,7 +15,7 @@ public class GenerateController {
     }
 
     @PostMapping("/generate")
-    public GenerateResponse generate(@RequestBody GenerateRequest request) throws Exception {
-        return generateService.generate(request);
+    public void generate(@RequestBody GenerateRequest request) throws Exception {
+        generateService.generate(request);
     }
 }
