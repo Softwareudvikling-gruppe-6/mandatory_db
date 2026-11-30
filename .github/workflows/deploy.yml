@@ -9,12 +9,23 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
     steps:
-      - name: Deploy latest
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Apply
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: eu-north-1
+          TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
         run: |
-          aws ecs update-service --cluster mandatory-db --service backend --force-new-deployment
-          aws ecs update-service --cluster mandatory-db --service swagger --force-new-deployment
+          terraform init
+          terraform apply -auto-approve
