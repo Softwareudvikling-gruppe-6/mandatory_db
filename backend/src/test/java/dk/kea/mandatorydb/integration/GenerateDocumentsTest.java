@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.integration;
 
-import dk.kea.mandatorydb.controller.GenerateController;
+import dk.kea.mandatorydb.service.GenerateService;
 import dk.kea.mandatorydb.service.OpenRouter;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.when;
 @EnabledIfEnvironmentVariable(named = "RUN_DB_INTEGRATION_TESTS", matches = "true")
 class GenerateDocumentsTest {
     @MockitoBean OpenRouter openRouter;
-    @Autowired GenerateController generate;
+    @Autowired GenerateService generate;
     @Autowired JdbcTemplate jdbc;
 
     private final String mark = "gen-" + UUID.randomUUID();
