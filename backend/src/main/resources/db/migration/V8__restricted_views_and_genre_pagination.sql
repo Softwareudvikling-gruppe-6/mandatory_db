@@ -1,10 +1,22 @@
 -- Public projections exclude account credentials and movie financial information.
 CREATE SQL SECURITY DEFINER VIEW PublicAppUsers AS
-SELECT user_id, username, created_at, is_active
+SELECT
+    user_id,
+    username,
+    created_at,
+    is_active
 FROM AppUser;
 
 CREATE SQL SECURITY DEFINER VIEW PublicMovieCatalog AS
-SELECT movie_id, title, original_title, description, release_date, runtime_minutes, age_rating, franchise_id
+SELECT
+    movie_id,
+    title,
+    original_title,
+    description,
+    release_date,
+    runtime_minutes,
+    age_rating,
+    franchise_id
 FROM Movie;
 
 -- Retain GetMoviesByGenre for compatibility; the API uses this bounded procedure instead.

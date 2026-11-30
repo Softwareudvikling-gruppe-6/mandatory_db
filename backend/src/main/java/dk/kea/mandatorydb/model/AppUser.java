@@ -28,4 +28,12 @@ public class AppUser {
 
     protected AppUser() {
     }
+
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
 }

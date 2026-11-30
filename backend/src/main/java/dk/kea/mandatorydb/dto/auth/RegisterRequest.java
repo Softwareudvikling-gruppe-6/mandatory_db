@@ -1,4 +1,4 @@
-package dk.kea.mandatorydb.dto;
+package dk.kea.mandatorydb.dto.auth;
 
 public record RegisterRequest(
         String username,

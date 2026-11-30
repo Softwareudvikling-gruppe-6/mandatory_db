@@ -1,7 +1,7 @@
 package dk.kea.mandatorydb.integration;
 
-import dk.kea.mandatorydb.dto.MovieRequest;
-import dk.kea.mandatorydb.dto.MovieResponse;
+import dk.kea.mandatorydb.dto.movie.MovieRequest;
+import dk.kea.mandatorydb.dto.movie.MovieResponse;
 import dk.kea.mandatorydb.service.MovieService;
 import dk.kea.mandatorydb.repository.MovieRepository;
 import dk.kea.mandatorydb.model.Movie;

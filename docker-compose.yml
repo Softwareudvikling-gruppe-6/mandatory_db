@@ -150,13 +150,13 @@ configs:
           presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
           layout: "StandaloneLayout",
           requestInterceptor: async function (request) {
-            if (!request.url.startsWith(apiOrigin + "/api/auth/")) {
+            if (!request.url.startsWith(apiOrigin + "/")) {
               return request;
             }
 
             request.credentials = "include";
 
-            if (request.method?.toUpperCase() !== "POST") {
+            if (!["POST", "PUT", "PATCH", "DELETE"].includes(request.method?.toUpperCase())) {
               return request;
             }
 

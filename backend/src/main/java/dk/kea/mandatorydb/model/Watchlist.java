@@ -29,4 +29,24 @@ public class Watchlist {
 
     protected Watchlist() {
     }
+
+    public Watchlist(AppUser user, String name, String description, boolean isPublic) {
+        this.user = user;
+        this.name = name;
+        this.description = description;
+        this.isPublic = isPublic;
+    }
+
+    public Integer getWatchlistId() { return watchlistId; }
+    public AppUser getUser() { return user; }
+    public String getName() { return name; }
+    public String getDescription() { return description; }
+    public Boolean getIsPublic() { return isPublic; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+
+    public void update(String name, String description, Boolean isPublic) {
+        this.name = name;
+        this.description = description;
+        if (isPublic != null) this.isPublic = isPublic;
+    }
 }

@@ -3,7 +3,7 @@
 ## user and privileges
 the project uses separate mysql accounts:
 
-- `app` is used by the backend. It has CRUD privileges on `Movie`, selected column privileges on `AppUser` for registration, login and banning, read access to `MovieRatings`, and execute access to the three routines used by the API. It cannot directly read or modify the audit log or change account roles.
+- `app` is used by the backend. It has CRUD privileges on `Movie`, `Rating`, `Review`, `Watchlist`, `MovieCharacterCasting` and `AwardNomination`; read/insert/delete and membership-key update privileges on `WatchlistMovie`; read access to `Person`, `MovieCharacter`, `Award` and `MovieRatings`; and execute access to the three routines used by the API. Selected `AppUser` columns support authentication and ORM reads. Registration uses the database default USER role; only account status can be updated by the runtime account. It cannot directly read or modify the audit log or change account roles.
 - `database_admin` has full privileges on `mandatory_db`, including the grant option for that schema.
 - `database_readonly` can read all tables and views in `mandatory_db` but cannot write.
 - `database_restricted` can only read public views and selected catalog tables; it cannot read account emails, password hashes, movie financial fields or audit records.

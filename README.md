@@ -11,12 +11,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-07-08.ps1 -
 For a regular development startup after configuring `.env`:
 
 ```sh
+cp .env.example .env
 docker compose up -d --build
 ```
 
 - API: http://localhost:8080
 - Swagger UI: http://localhost:8081
-  MySQL: `localhost:3308` (credentials in `.env`, database `mandatory_db`)
+- MySQL: `127.0.0.1:3308`, database `mandatory_db`
+  - Administrator: `database_admin`, password from `ADMIN_DB_PASSWORD` in `.env`
+  - Application: `app`, password from `APP_DB_PASSWORD` in `.env`
+
+Replace the placeholder passwords in `.env` before starting Compose. The application, migration, backup, administrator, read-only and restricted passwords must each be at least 32 hexadecimal characters.
 
 
 
@@ -63,3 +68,7 @@ to restore a backup, confirm that you intend to replace the database contents.
 .\scripts\restore-db.ps1 -BackupFile mandatory_db_YYYYMMDDTHHMMSSZ.sql.gz -Confirm
 ```
 
+
+## Pagination
+
+Movie collections, movie reviews, personal reviews, cast credits, award nominations and personal watchlists accept `page` (default 0) and `size` (default 10, maximum 100). Watchlist responses include the first 10 movies as a preview; `GET /watchlists/{watchlistId}?page=1&size=10` pages through the movies in that watchlist.
