@@ -5,6 +5,13 @@ terraform {
       version = "6.74.0"
     }
   }
+
+  backend "s3" {
+    bucket       = "mandatory-db-tfstate-635891305585"
+    key          = "terraform.tfstate"
+    region       = "eu-north-1"
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
