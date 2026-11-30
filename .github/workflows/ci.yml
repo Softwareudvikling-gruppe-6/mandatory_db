@@ -24,3 +24,25 @@ jobs:
             -w /sql \
             sqlfluff/sqlfluff:4.5.0 \
             lint --dialect mysql .
+
+  publish:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/terraform_mdbs'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Publish images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -t "ghcr.io/$owner/mandatory-backend:latest" backend
+          docker push "ghcr.io/$owner/mandatory-backend:latest"
+          docker build -t "ghcr.io/$owner/mandatory-swagger:latest" docker/swagger
+          docker push "ghcr.io/$owner/mandatory-swagger:latest"
+          gh api --method PATCH "/orgs/$owner/packages/container/mandatory-backend" -f visibility=public
+          gh api --method PATCH "/orgs/$owner/packages/container/mandatory-swagger" -f visibility=public
