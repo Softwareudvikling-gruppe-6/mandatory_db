@@ -28,6 +28,17 @@ public class WatchlistMovie {
     protected WatchlistMovie() {
     }
 
+    public WatchlistMovie(Watchlist watchlist, Movie movie) {
+        this.watchlist = watchlist;
+        this.movie = movie;
+        this.id = new Id(watchlist.getWatchlistId(), movie.getMovieId());
+    }
+
+    public Id getId() { return id; }
+    public Watchlist getWatchlist() { return watchlist; }
+    public Movie getMovie() { return movie; }
+    public LocalDateTime getAddedAt() { return addedAt; }
+
     @Embeddable
     public static class Id implements Serializable {
         @Column(name = "watchlist_id")
