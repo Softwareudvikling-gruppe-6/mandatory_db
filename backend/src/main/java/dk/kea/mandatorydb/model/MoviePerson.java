@@ -24,6 +24,12 @@ public class MoviePerson {
     protected MoviePerson() {
     }
 
+    public MoviePerson(Movie movie, Person person, MoviePersonRole role) {
+        this.movie = movie;
+        this.person = person;
+        this.id = new Id(movie.getMovieId(), person.getPersonId(), role);
+    }
+
     @Embeddable
     public static class Id implements Serializable {
         @Column(name = "movie_id")

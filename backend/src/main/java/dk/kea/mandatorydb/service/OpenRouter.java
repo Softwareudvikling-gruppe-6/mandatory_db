@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class OpenRouter {
-    public String movieDocuments(String apiKey, String prompt) throws Exception {
+    public String movieDocuments(String prompt) throws Exception {
         var mapper = new ObjectMapper();
         var body = mapper.createObjectNode().put("model", "openai/gpt-4o-mini");
         body.putArray("messages").addObject().put("role", "user").put("content", prompt);
@@ -16,7 +16,8 @@ public class OpenRouter {
                 .set("schema", mapper.readTree(getClass().getResourceAsStream("/mongo-documents.schema.json")));
         var response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
                 URI.create("https://openrouter.ai/api/v1/chat/completions"))
-                .header("Authorization", "Bearer " + apiKey).header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + System.getenv("OPENROUTER_API_KEY"))
+                .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body))).build(),
                 HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) throw new IllegalStateException(response.body());

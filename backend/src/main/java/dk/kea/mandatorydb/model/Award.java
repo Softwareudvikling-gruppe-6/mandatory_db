@@ -22,4 +22,12 @@ public class Award {
 
     protected Award() {
     }
+
+    public Award(String name, String organization) {
+        this.name = name;
+        this.organization = organization;
+    }
+
+    public Integer getAwardId() { return awardId; }
+    public String getName() { return name; }
 }
