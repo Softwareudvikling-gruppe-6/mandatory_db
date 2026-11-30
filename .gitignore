@@ -15,3 +15,6 @@ target/
 # OS junk
 Thumbs.db
 .DS_Store
+
+# Seed test data
+/backend/src/main/resources/db/migration/V10__extended_test_data.sql
