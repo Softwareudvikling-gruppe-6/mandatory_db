@@ -26,14 +26,14 @@ public class ReviewController {
     }
 
     @GetMapping("/movies/{movieId}/reviews")
-    public List<ReviewResponse> getMovieReviews(@PathVariable int movieId) {
-        return reviewService.getMovieReviews(movieId);
+    public List<ReviewResponse> getMovieReviews(@PathVariable final int movieId, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
+        return reviewService.getMovieReviews(movieId, page, size);
     }
 
     @GetMapping("/reviews")
-    public List<ReviewResponse> getMyReviews(Authentication authentication) {
+    public List<ReviewResponse> getMyReviews(final Authentication authentication, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
         UserResponse user = (UserResponse) authentication.getPrincipal();
-        return reviewService.getMyReviews(user.userId());
+        return reviewService.getMyReviews(user.userId(), page, size);
     }
 
     @GetMapping("/reviews/{reviewId}")

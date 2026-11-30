@@ -25,8 +25,8 @@ public class AuthRepository {
 
         jdbc.update("""
                 INSERT INTO AppUser
-                    (username, email, password_hash, app_role, is_active)
-                VALUES (?, ?, ?, 'USER', TRUE)
+                    (username, email, password_hash, is_active)
+                VALUES (?, ?, ?, TRUE)
                 """, username, email, passwordHash);
     }
 

@@ -67,11 +67,11 @@ public class CastingService {
     }
 
     @Transactional(readOnly = true)
-    public List<CastCreditResponse> getCast(int movieId) {
+    public List<CastCreditResponse> getCast(final int movieId, final int page, final int size) {
         if (!movieRepository.existsById(movieId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found");
         }
-        return castingRepository.findCastByMovieId(movieId).stream()
+        return castingRepository.findCastByMovieId(movieId, Pagination.of(page, size)).stream()
                 .map(credit -> new CastCreditResponse(credit.getPersonId(), credit.getFirstName(), credit.getLastName(),
                         credit.getCharacterId(), credit.getCharacterName(), credit.getBillingOrder()))
                 .toList();

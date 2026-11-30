@@ -1,6 +1,7 @@
 package dk.kea.mandatorydb.repository;
 
 import dk.kea.mandatorydb.model.WatchlistMovie;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,8 +15,8 @@ public interface WatchlistMovieRepository extends JpaRepository<WatchlistMovie, 
         String getTitle();
     }
 
-    @Query("select m.movieId as movieId, m.title as title from WatchlistMovie wm join wm.movie m where wm.watchlist.watchlistId = :watchlistId order by m.title")
-    List<MovieSummary> findMovieSummariesByWatchlistId(@Param("watchlistId") Integer watchlistId);
+    @Query("select m.movieId as movieId, m.title as title from WatchlistMovie wm join wm.movie m where wm.watchlist.watchlistId = :watchlistId order by m.title, m.movieId")
+    List<MovieSummary> findMovieSummariesByWatchlistId(@Param("watchlistId") Integer watchlistId, Pageable pageable);
 
     @Modifying
     @Query(value = "INSERT INTO WatchlistMovie (watchlist_id, movie_id) VALUES (:watchlistId, :movieId) ON DUPLICATE KEY UPDATE movie_id = VALUES(movie_id)", nativeQuery = true)

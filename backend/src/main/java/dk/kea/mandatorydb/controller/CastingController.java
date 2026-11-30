@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,8 +26,8 @@ public class CastingController {
     }
 
     @GetMapping("/movies/{movieId}/cast")
-    public List<CastCreditResponse> getCast(@PathVariable int movieId) {
-        return castingService.getCast(movieId);
+    public List<CastCreditResponse> getCast(@PathVariable final int movieId, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
+        return castingService.getCast(movieId, page, size);
     }
 
     @PostMapping("/movies/{movieId}/cast")

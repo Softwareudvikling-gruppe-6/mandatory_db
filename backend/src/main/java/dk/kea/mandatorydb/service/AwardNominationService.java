@@ -64,12 +64,12 @@ public class AwardNominationService {
     }
 
     @Transactional(readOnly = true)
-    public List<AwardNominationResponse> getAwardNominations(int awardId, int year) {
+    public List<AwardNominationResponse> getAwardNominations(final int awardId, final int year, final int page, final int size) {
         validateYear(year);
         if (!awardRepository.existsById(awardId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Award not found");
         }
-        return nominationRepository.findByAwardAwardIdAndAwardYearOrderByCategoryAscNominationIdAsc(awardId, year)
+        return nominationRepository.findByAwardAwardIdAndAwardYearOrderByCategoryAscNominationIdAsc(awardId, year, Pagination.of(page, size))
                 .stream().map(AwardNominationService::toResponse).toList();
     }
 

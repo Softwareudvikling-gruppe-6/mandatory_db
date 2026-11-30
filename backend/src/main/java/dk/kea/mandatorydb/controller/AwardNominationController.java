@@ -39,7 +39,7 @@ public class AwardNominationController {
     }
 
     @GetMapping("/awards/{awardId}/nominations")
-    public List<AwardNominationResponse> getAwardNominations(@PathVariable int awardId, @RequestParam int year) {
-        return nominationService.getAwardNominations(awardId, year);
+    public List<AwardNominationResponse> getAwardNominations(@PathVariable final int awardId, @RequestParam final int year, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
+        return nominationService.getAwardNominations(awardId, year, page, size);
     }
 }

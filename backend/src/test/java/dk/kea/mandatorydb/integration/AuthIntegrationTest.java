@@ -8,6 +8,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -19,6 +20,7 @@ import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("demo-auth")
+@Transactional
 @EnabledIfEnvironmentVariable(named = "RUN_DB_INTEGRATION_TESTS", matches = "true")
 class AuthIntegrationTest {
     @Autowired AuthService service;
@@ -32,7 +34,7 @@ class AuthIntegrationTest {
     private void register() { service.register(new RegisterRequest(username, email, password)); }
     @AfterEach void cleanup() {
         SecurityContextHolder.clearContext();
-        jdbc.update("DELETE FROM AppUser WHERE email = ?", email);
+        // Spring rolls back each test transaction; the runtime account cannot delete users.
     }
 
     @Test void registrationPersistsUserAndHashedPassword() {

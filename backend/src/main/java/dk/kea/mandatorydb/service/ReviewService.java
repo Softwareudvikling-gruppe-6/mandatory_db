@@ -47,17 +47,17 @@ public class ReviewService {
     }
 
     @Transactional(readOnly = true)
-    public List<ReviewResponse> getMovieReviews(int movieId) {
+    public List<ReviewResponse> getMovieReviews(final int movieId, final int page, final int size) {
         if (!movieRepository.existsById(movieId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found");
         }
-        return reviewRepository.findByMovieMovieIdOrderByCreatedAtDesc(movieId).stream()
+        return reviewRepository.findByMovieMovieIdOrderByCreatedAtDescReviewIdDesc(movieId, Pagination.of(page, size)).stream()
                 .map(ReviewService::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<ReviewResponse> getMyReviews(int userId) {
-        return reviewRepository.findByUserUserIdOrderByCreatedAtDesc(userId).stream()
+    public List<ReviewResponse> getMyReviews(final int userId, final int page, final int size) {
+        return reviewRepository.findByUserUserIdOrderByCreatedAtDescReviewIdDesc(userId, Pagination.of(page, size)).stream()
                 .map(ReviewService::toResponse).toList();
     }
 

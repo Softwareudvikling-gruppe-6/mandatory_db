@@ -71,20 +71,20 @@ public class WatchlistService {
     }
 
     @Transactional(readOnly = true)
-    public List<WatchlistResponse> getMyWatchlists(int userId) {
-        return watchlistRepository.findByUserUserIdOrderByCreatedAtDesc(userId).stream()
+    public List<WatchlistResponse> getMyWatchlists(final int userId, final int page, final int size) {
+        return watchlistRepository.findByUserUserIdOrderByCreatedAtDescWatchlistIdDesc(userId, Pagination.of(page, size)).stream()
                 .map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public WatchlistResponse getWatchlist(int watchlistId, Integer userId) {
+    public WatchlistResponse getWatchlist(final int watchlistId, final Integer userId, final int page, final int size) {
         Watchlist watchlist = watchlistRepository.findById(watchlistId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Watchlist not found"));
         if (!Boolean.TRUE.equals(watchlist.getIsPublic())
                 && (userId == null || !watchlist.getUser().getUserId().equals(userId))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Watchlist not found");
         }
-        return toResponse(watchlist);
+        return toResponse(watchlist, page, size);
     }
 
     @Transactional
@@ -110,9 +110,13 @@ public class WatchlistService {
         }
     }
 
-    private WatchlistResponse toResponse(Watchlist watchlist) {
+    private WatchlistResponse toResponse(final Watchlist watchlist) {
+        return toResponse(watchlist, 0, 10);
+    }
+
+    private WatchlistResponse toResponse(final Watchlist watchlist, final int page, final int size) {
         List<WatchlistMovieResponse> movies = watchlistMovieRepository
-                .findMovieSummariesByWatchlistId(watchlist.getWatchlistId()).stream()
+                .findMovieSummariesByWatchlistId(watchlist.getWatchlistId(), Pagination.of(page, size)).stream()
                 .map(movie -> new WatchlistMovieResponse(movie.getMovieId(), movie.getTitle())).toList();
         return new WatchlistResponse(watchlist.getWatchlistId(), watchlist.getName(), watchlist.getDescription(),
                 watchlist.getIsPublic(), watchlist.getCreatedAt(), movies);

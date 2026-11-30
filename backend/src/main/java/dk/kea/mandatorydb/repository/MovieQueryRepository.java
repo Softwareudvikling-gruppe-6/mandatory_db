@@ -2,7 +2,7 @@ package dk.kea.mandatorydb.repository;
 
 import dk.kea.mandatorydb.dto.movie.MovieDetailsResponse;
 import dk.kea.mandatorydb.dto.movie.MovieGenreResponse;
-import dk.kea.mandatorydb.dto.rating.MovieRatingResponse;
+import dk.kea.mandatorydb.dto.movie.MovieRatingResponse;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -50,28 +50,29 @@ public class MovieQueryRepository {
         );
     }
 
-    public List<MovieGenreResponse> getMoviesByGenre(final String genre) {
+    public List<MovieGenreResponse> getMoviesByGenre(final String genre, final int size, final long offset) {
         return jdbc.query(
-                "CALL GetMoviesByGenre(?)",
+                "CALL GetMoviesByGenrePage(?, ?, ?)",
                 (rs, rowNum) -> new MovieGenreResponse(
                         rs.getObject(MOVIE_ID, Integer.class),
                         rs.getString(TITLE),
                         rs.getObject("release_date", LocalDate.class),
                         rs.getString("genre")
                 ),
-                genre
+                genre, size, offset
         );
     }
 
-    public List<MovieRatingResponse> getMovieRatings() {
+    public List<MovieRatingResponse> getMovieRatings(final int size, final long offset) {
         return jdbc.query(
-                "SELECT * FROM MovieRatings",
+                "SELECT movie_id, title, average_rating, number_of_ratings FROM MovieRatings ORDER BY movie_id LIMIT ? OFFSET ?",
                 (rs, rowNum) -> new MovieRatingResponse(
                         rs.getObject(MOVIE_ID, Integer.class),
                         rs.getString(TITLE),
                         rs.getBigDecimal("average_rating"),
                         rs.getLong("number_of_ratings")
-                )
+                ),
+                size, offset
         );
     }
 }

@@ -27,16 +27,16 @@ public class WatchlistController {
     }
 
     @GetMapping
-    public List<WatchlistResponse> getMyWatchlists(Authentication authentication) {
+    public List<WatchlistResponse> getMyWatchlists(final Authentication authentication, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
         UserResponse user = (UserResponse) authentication.getPrincipal();
-        return watchlistService.getMyWatchlists(user.userId());
+        return watchlistService.getMyWatchlists(user.userId(), page, size);
     }
 
     @GetMapping("/{watchlistId}")
-    public WatchlistResponse getWatchlist(@PathVariable int watchlistId, Authentication authentication) {
+    public WatchlistResponse getWatchlist(@PathVariable final int watchlistId, final Authentication authentication, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
         Integer userId = authentication != null && authentication.getPrincipal() instanceof UserResponse user
                 ? user.userId() : null;
-        return watchlistService.getWatchlist(watchlistId, userId);
+        return watchlistService.getWatchlist(watchlistId, userId, page, size);
     }
 
     @PutMapping("/{watchlistId}")
