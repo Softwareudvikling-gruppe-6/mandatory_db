@@ -39,5 +39,3 @@ jobs:
         run: |
           terraform init
           terraform apply -auto-approve
-          aws ecs update-service --cluster mandatory-db --service backend --force-new-deployment
-          aws ecs update-service --cluster mandatory-db --service swagger --force-new-deployment
