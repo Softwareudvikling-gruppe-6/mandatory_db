@@ -39,12 +39,4 @@ public class Review {
 
     protected Review() {
     }
-
-    public Review(AppUser user, Movie movie, String title, String reviewText, boolean containsSpoilers) {
-        this.user = user;
-        this.movie = movie;
-        this.title = title;
-        this.reviewText = reviewText;
-        this.containsSpoilers = containsSpoilers;
-    }
 }

@@ -24,12 +24,6 @@ public class MovieGenre {
     protected MovieGenre() {
     }
 
-    public MovieGenre(Movie movie, Genre genre) {
-        this.movie = movie;
-        this.genre = genre;
-        this.id = new Id(movie.getMovieId(), genre.getGenreId());
-    }
-
     @Embeddable
     public static class Id implements Serializable {
         @Column(name = "movie_id")

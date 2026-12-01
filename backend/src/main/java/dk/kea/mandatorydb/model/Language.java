@@ -18,13 +18,4 @@ public class Language {
 
     protected Language() {
     }
-
-    public Language(String name, String languageCode) {
-        this.name = name;
-        this.languageCode = languageCode;
-    }
-
-    public Integer getLanguageId() {
-        return languageId;
-    }
 }

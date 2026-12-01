@@ -24,12 +24,6 @@ public class MovieProductionCompany {
     protected MovieProductionCompany() {
     }
 
-    public MovieProductionCompany(Movie movie, ProductionCompany company) {
-        this.movie = movie;
-        this.company = company;
-        this.id = new Id(movie.getMovieId(), company.getCompanyId());
-    }
-
     @Embeddable
     public static class Id implements Serializable {
         @Column(name = "movie_id")

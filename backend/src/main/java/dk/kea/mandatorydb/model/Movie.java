@@ -51,14 +51,6 @@ public class Movie {
         this.runtimeMinutes = runtimeMinutes;
     }
 
-    public void setReleaseFacts(String originalTitle, String ageRating, BigDecimal budget, BigDecimal revenue, Franchise franchise) {
-        this.originalTitle = originalTitle;
-        this.ageRating = ageRating;
-        this.budget = budget;
-        this.revenue = revenue;
-        this.franchise = franchise;
-    }
-
     public Integer getMovieId() {
         return movieId;
     }

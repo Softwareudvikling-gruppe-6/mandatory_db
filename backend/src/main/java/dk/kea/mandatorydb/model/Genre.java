@@ -25,11 +25,6 @@ public class Genre {
     protected Genre() {
     }
 
-    public Genre(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
-
     public Integer getGenreId() {
         return genreId;
     }

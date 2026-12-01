@@ -22,14 +22,4 @@ public class ProductionCompany {
 
     protected ProductionCompany() {
     }
-
-    public ProductionCompany(String name, Integer foundedYear, Country country) {
-        this.name = name;
-        this.foundedYear = foundedYear;
-        this.country = country;
-    }
-
-    public Integer getCompanyId() {
-        return companyId;
-    }
 }

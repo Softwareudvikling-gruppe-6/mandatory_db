@@ -25,11 +25,6 @@ public class Franchise {
     protected Franchise() {
     }
 
-    public Franchise(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
-
     public Integer getFranchiseId() {
         return franchiseId;
     }

@@ -28,10 +28,6 @@ public class Award {
         this.organization = organization;
     }
 
-    public void setCountry(Country country) {
-        this.country = country;
-    }
-
     public Integer getAwardId() { return awardId; }
     public String getName() { return name; }
 }

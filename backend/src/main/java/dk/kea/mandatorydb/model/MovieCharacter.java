@@ -18,13 +18,4 @@ public class MovieCharacter {
 
     protected MovieCharacter() {
     }
-
-    public MovieCharacter(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
-
-    public Integer getCharacterId() {
-        return characterId;
-    }
 }

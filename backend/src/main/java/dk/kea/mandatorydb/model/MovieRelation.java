@@ -24,12 +24,6 @@ public class MovieRelation {
     protected MovieRelation() {
     }
 
-    public MovieRelation(Movie movie, Movie relatedMovie, MovieRelationType relationType) {
-        this.movie = movie;
-        this.relatedMovie = relatedMovie;
-        this.id = new Id(movie.getMovieId(), relatedMovie.getMovieId(), relationType);
-    }
-
     @Embeddable
     public static class Id implements Serializable {
         @Column(name = "movie_id")
