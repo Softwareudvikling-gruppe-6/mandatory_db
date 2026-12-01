@@ -12,6 +12,13 @@ target/
 /backups/
 /.env
 
+# Terraform local state and secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
 # OS junk
 Thumbs.db
 .DS_Store
