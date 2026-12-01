@@ -33,7 +33,7 @@ public class GenerateService {
         Movie movie = new Movie(
                 text(doc.path("movies"), "title"),
                 text(doc.path("movies"), "description"),
-                LocalDate.of(doc.path("movies").path("release_year").asInt(), 1, 1),
+                LocalDate.parse(text(doc.path("movies"), "release_date")),
                 doc.path("movies").path("runtime_minutes").asInt());
         AppUser user = new AppUser(
                 text(doc.path("users"), "username"),
