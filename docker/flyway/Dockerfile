@@ -6,4 +6,10 @@ RUN mvn -B dependency:copy \
 
 FROM flyway/flyway:12.4.0-alpine
 
+USER root
+
+RUN addgroup -S flyway && adduser -S -G flyway flyway
+
 COPY --from=driver /drivers/mysql-connector-j-9.7.0.jar /flyway/drivers/
+
+USER flyway
