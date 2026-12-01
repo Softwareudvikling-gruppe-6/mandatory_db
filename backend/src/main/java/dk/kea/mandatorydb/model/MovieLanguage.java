@@ -27,6 +27,13 @@ public class MovieLanguage {
     protected MovieLanguage() {
     }
 
+    public MovieLanguage(Movie movie, Language language, boolean originalLanguage) {
+        this.movie = movie;
+        this.language = language;
+        this.originalLanguage = originalLanguage;
+        this.id = new Id(movie.getMovieId(), language.getLanguageId());
+    }
+
     @Embeddable
     public static class Id implements Serializable {
         @Column(name = "movie_id")

@@ -24,6 +24,12 @@ public class MovieCountry {
     protected MovieCountry() {
     }
 
+    public MovieCountry(Movie movie, Country country) {
+        this.movie = movie;
+        this.country = country;
+        this.id = new Id(movie.getMovieId(), country.getCountryId());
+    }
+
     @Embeddable
     public static class Id implements Serializable {
         @Column(name = "movie_id")

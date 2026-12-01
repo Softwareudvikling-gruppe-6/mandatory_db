@@ -28,4 +28,10 @@ public class Rating {
 
     protected Rating() {
     }
+
+    public Rating(AppUser user, Movie movie, BigDecimal score) {
+        this.user = user;
+        this.movie = movie;
+        this.score = score;
+    }
 }

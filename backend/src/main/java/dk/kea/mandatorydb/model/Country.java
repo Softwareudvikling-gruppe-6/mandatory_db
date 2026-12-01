@@ -18,4 +18,13 @@ public class Country {
 
     protected Country() {
     }
+
+    public Country(String name, String countryCode) {
+        this.name = name;
+        this.countryCode = countryCode;
+    }
+
+    public Integer getCountryId() {
+        return countryId;
+    }
 }
