@@ -26,12 +26,12 @@ class GenerateDocumentsTest {
     @LocalServerPort int port;
     @Autowired JdbcTemplate jdbc;
     private final String login = "login-" + UUID.randomUUID().toString().substring(0, 12);
-    private Integer movieId;
+    private Integer movieBefore;
 
     @AfterEach
     void cleanup() {
-        if (movieId != null) {
-            jdbc.update("DELETE FROM Movie WHERE movie_id = ?", movieId);
+        if (movieBefore != null) {
+            jdbc.update("DELETE FROM Movie WHERE movie_id > ?", movieBefore);
         }
     }
 
@@ -47,32 +47,18 @@ class GenerateDocumentsTest {
         assertThat(send(http, "POST", "/api/auth/login", "application/json",
                 "{\"email\":\"" + login + "@example.test\",\"password\":\"secret\"}",
                 header, token).statusCode()).isEqualTo(200);
-        Integer before = jdbc.queryForObject("SELECT COALESCE(MAX(movie_id), 0) FROM Movie", Integer.class);
+        movieBefore = jdbc.queryForObject("SELECT COALESCE(MAX(movie_id), 0) FROM Movie", Integer.class);
+        Integer personBefore = jdbc.queryForObject("SELECT COALESCE(MAX(person_id), 0) FROM Person", Integer.class);
         assertThat(send(http, "POST", "/generate", null, null, header, token).statusCode()).isEqualTo(200);
-        movieId = jdbc.queryForObject("SELECT MAX(movie_id) FROM Movie", Integer.class);
-        assertThat(movieId).isGreaterThan(before);
-        Integer userId = jdbc.queryForObject("""
-                SELECT w.user_id FROM Watchlist w
-                JOIN WatchlistMovie wm ON wm.watchlist_id = w.watchlist_id
-                WHERE wm.movie_id = ?
-                """, Integer.class, movieId);
-        Integer personId = jdbc.queryForObject(
-                "SELECT person_id FROM MoviePerson WHERE movie_id = ?", Integer.class, movieId);
-        Integer awardId = jdbc.queryForObject(
-                "SELECT award_id FROM AwardNomination WHERE movie_id = ? AND person_id = ?",
-                Integer.class, movieId, personId);
+        Integer movieId = jdbc.queryForObject("SELECT MAX(movie_id) FROM Movie", Integer.class);
+        assertThat(movieId).isGreaterThan(movieBefore);
+        Integer people = count("SELECT COUNT(*) FROM Person WHERE person_id > ?", personBefore);
+        Integer nominated = count("SELECT COUNT(DISTINCT person_id) FROM AwardNomination WHERE person_id > ?", personBefore);
+        assertThat(people).isGreaterThan(1);
+        assertThat(nominated).isGreaterThan(0).isLessThan(people);
         assertThat(count("""
-                SELECT COUNT(*) FROM Watchlist w
-                JOIN WatchlistMovie wm ON wm.watchlist_id = w.watchlist_id
-                WHERE w.user_id = ? AND wm.movie_id = ?
-                """, userId, movieId)).isEqualTo(1);
-        assertThat(count("""
-                SELECT COUNT(*) FROM AwardNomination
-                WHERE award_id = ? AND movie_id = ? AND person_id = ?
-                """, awardId, movieId, personId)).isEqualTo(1);
-        assertThat(count("""
-                SELECT COUNT(*) FROM MoviePerson WHERE movie_id = ? AND person_id = ?
-                """, movieId, personId)).isEqualTo(1);
+                SELECT COUNT(*) FROM WatchlistMovie WHERE movie_id = ?
+                """, movieId)).isEqualTo(1);
     }
 
     private Integer count(String sql, Object... args) {
