@@ -28,6 +28,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
       SPRING_FLYWAY_USER: app_migrator
       SPRING_FLYWAY_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
     depends_on:
       mysql:
         condition: service_healthy

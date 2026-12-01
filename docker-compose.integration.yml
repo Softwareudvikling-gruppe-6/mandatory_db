@@ -35,10 +35,11 @@ services:
       - maven_cache:/root/.m2
     environment:
       RUN_DB_INTEGRATION_TESTS: 'true'
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowMultiQueries=false
       APP_DB_PASSWORD: '11111111111111111111111111111111'
       MIGRATION_DB_PASSWORD: '22222222222222222222222222222222'
-    command: ['sh', '-ec', 'mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B -Dtest=MovieIntegrationTest,AuthIntegrationTest test']
+    command: ['sh', '-ec', 'mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B -Dtest=MovieIntegrationTest,AuthIntegrationTest,GenerateDocumentsTest test']
     depends_on:
       db-user-setup:
         condition: service_completed_successfully
