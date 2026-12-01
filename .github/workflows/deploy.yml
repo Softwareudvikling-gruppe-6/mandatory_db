@@ -16,8 +16,10 @@ jobs:
 
       - name: Publish images
         working-directory: ${{ github.workspace }}
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u emilnorsker --password-stdin
+          echo "$DOCKERHUB_TOKEN" | docker login -u emilnorsker --password-stdin
           docker build -t emilnorsker/mandatory-backend:latest backend
           docker push emilnorsker/mandatory-backend:latest
           docker build -t emilnorsker/mandatory-swagger:latest docker/swagger
