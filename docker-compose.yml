@@ -26,6 +26,7 @@ services:
       SPRING_DATASOURCE_USERNAME: app
       SPRING_PROFILES_ACTIVE: demo-auth
       SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
     depends_on:
       mysql:
         condition: service_healthy

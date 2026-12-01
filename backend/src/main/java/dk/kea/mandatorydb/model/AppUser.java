@@ -29,6 +29,13 @@ public class AppUser {
     protected AppUser() {
     }
 
+    public AppUser(String username, String email, String passwordHash, boolean active) {
+        this.username = username;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.active = active;
+    }
+
     public Integer getUserId() {
         return userId;
     }
