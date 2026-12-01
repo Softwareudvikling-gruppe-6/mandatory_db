@@ -2,7 +2,7 @@
 services:
   mysql:
     image: mysql:9.7.2
-    command: --log-bin-trust-function-creators=1
+    command: --log-bin-trust-function-creators=1 --local-infile=1
     environment:
       MYSQL_ROOT_PASSWORD: '123456'
       MYSQL_DATABASE: mandatory_db
@@ -13,6 +13,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+
   db-user-setup:
     image: mysql:9.7.2
     entrypoint: ['/bin/bash', '/setup/setup-users.sh']
@@ -30,16 +31,20 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+
   migrations:
-    image: flyway/flyway:12.4.0-alpine
+    image: mandatory-db-flyway:local
+    build: ./docker/flyway
     environment:
-      FLYWAY_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true
+      FLYWAY_DRIVER: com.mysql.cj.jdbc.Driver
+      FLYWAY_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowLoadLocalInfile=false&allowLoadLocalInfileInPath=/flyway/fixtures/v10
       FLYWAY_USER: app_migrator
       FLYWAY_PASSWORD: '22222222222222222222222222222222'
       FLYWAY_CONNECT_RETRIES: '30'
     command: ["migrate"]
     volumes:
       - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+      - ./backend/src/main/resources/db/fixtures:/flyway/fixtures:ro
     depends_on:
       db-user-setup:
         condition: service_completed_successfully
@@ -69,5 +74,6 @@ services:
     depends_on:
       db-privileges:
         condition: service_completed_successfully
+
 volumes:
   maven_cache:
