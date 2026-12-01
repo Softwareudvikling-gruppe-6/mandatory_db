@@ -30,29 +30,29 @@ public class GenerateService {
     @Transactional
     public void generate() throws Exception {
         JsonNode doc = new ObjectMapper().readTree(openRouter.movieDocuments());
-        Movie movie = new Movie(
-                text(doc.path("movies"), "title"),
-                text(doc.path("movies"), "description"),
-                LocalDate.parse(text(doc.path("movies"), "release_date")),
-                doc.path("movies").path("runtime_minutes").asInt());
-        AppUser user = new AppUser(
-                text(doc.path("users"), "username"),
-                text(doc.path("users"), "email"),
-                text(doc.path("users"), "password_hash"),
-                doc.path("users").path("is_active").asBoolean());
-        Person person = new Person(
-                text(doc.path("people"), "first_name"),
-                text(doc.path("people"), "last_name"),
-                text(doc.path("people"), "biography"));
+        Movie movie = null;
+        for (JsonNode node : doc.path("movies")) {
+            movie = new Movie(text(node, "title"), text(node, "description"),
+                    LocalDate.parse(text(node, "release_date")), node.path("runtime_minutes").asInt());
+            entityManager.persist(movie);
+        }
+        AppUser user = null;
+        for (JsonNode node : doc.path("users")) {
+            user = new AppUser(text(node, "username"), text(node, "email"),
+                    text(node, "password_hash"), node.path("is_active").asBoolean());
+            entityManager.persist(user);
+        }
+        Person person = null;
+        for (JsonNode node : doc.path("people")) {
+            person = new Person(text(node, "first_name"), text(node, "last_name"), text(node, "biography"));
+            entityManager.persist(person);
+        }
         Award award = new Award(
                 text(doc.path("awards"), "name"),
                 text(doc.path("awards"), "organization"));
-        entityManager.persist(movie);
-        entityManager.persist(user);
-        entityManager.persist(person);
         entityManager.persist(award);
         entityManager.flush();
-        JsonNode list = doc.path("users").path("watchlists").get(0);
+        JsonNode list = doc.path("users").get(doc.path("users").size() - 1).path("watchlists").get(0);
         Watchlist watchlist = new Watchlist(
                 user, text(list, "name"), text(list, "description"), list.path("is_public").asBoolean());
         entityManager.persist(watchlist);
@@ -62,7 +62,7 @@ public class GenerateService {
         entityManager.persist(new AwardNomination(
                 award, movie, person, text(nomination, "category"),
                 nomination.path("award_year").asInt(), nomination.path("is_winner").asBoolean()));
-        JsonNode credit = doc.path("people").path("credits").get(0);
+        JsonNode credit = doc.path("people").get(doc.path("people").size() - 1).path("credits").get(0);
         entityManager.persist(new MoviePerson(movie, person, MoviePersonRole.valueOf(text(credit, "role_type"))));
     }
 

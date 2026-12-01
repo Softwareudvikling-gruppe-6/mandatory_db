@@ -10,7 +10,7 @@ public class OpenRouter {
     public String movieDocuments() throws Exception {
         var mapper = new ObjectMapper();
         var body = mapper.createObjectNode().put("model", "openai/gpt-4o-mini");
-        body.putArray("messages").addObject().put("role", "user").put("content", "One real film with its actual release date, its real director, a specific viewer with a personal username and email, and the specific prize that film was nominated for. Reuse the same ids and the film title in the watchlist, nomination, and credit.");
+        body.putArray("messages").addObject().put("role", "user").put("content", "Several real films, viewers, and people. Reuse the same ids and titles wherever they refer to each other.");
         body.putObject("response_format").put("type", "json_schema").putObject("json_schema")
                 .put("name", "movie_documents").put("strict", true)
                 .set("schema", mapper.readTree(getClass().getResourceAsStream("/mongo-documents.schema.json")));
