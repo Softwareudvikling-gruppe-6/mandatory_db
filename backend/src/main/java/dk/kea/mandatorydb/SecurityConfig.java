@@ -1,3 +1,4 @@
+
 package dk.kea.mandatorydb;
 
 import java.util.List;
@@ -19,6 +20,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     private static final String API_DOCS_PATTERN = "/v3/api-docs/**";
+    private static final String AWARD_NOMINATIONS_PATTERN = "/award-nominations/*";
+    private static final String ADMIN_ROLE = "ADMIN";
 
     @Bean
     public HttpSessionSecurityContextRepository securityContextRepository() {
@@ -69,19 +72,19 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/movies/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/reviews").authenticated()
                         .requestMatchers(HttpMethod.GET, "/reviews/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/award-nominations/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, AWARD_NOMINATIONS_PATTERN).permitAll()
                         .requestMatchers(HttpMethod.GET, "/awards/*/nominations").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/award-nominations").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/award-nominations/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/award-nominations/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/movies/*/cast").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/movies/*/cast/*/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/movies/*/cast/*/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/award-nominations").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.PUT, AWARD_NOMINATIONS_PATTERN).hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.DELETE, AWARD_NOMINATIONS_PATTERN).hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.POST, "/movies/*/cast").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.PUT, "/movies/*/cast/*/*").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.DELETE, "/movies/*/cast/*/*").hasRole(ADMIN_ROLE)
                         .requestMatchers(
                                 HttpMethod.POST, "/api/auth/register", "/api/auth/login")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/auth/admin").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/auth/admin/ban").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/auth/admin").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.POST, "/api/auth/admin/ban").hasRole(ADMIN_ROLE)
                         .anyRequest().authenticated())
                 .build();
     }

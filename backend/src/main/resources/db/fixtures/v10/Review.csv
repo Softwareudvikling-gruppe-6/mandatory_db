@@ -1,0 +1,301 @@
+user_id,movie_id,title,review_text,contains_spoilers
+4,16,Not quite there,The ending felt rushed despite a promising setup.,0
+4,86,Memorable atmosphere,The cinematography and score worked particularly well.,0
+4,85,Strong performances,The performances made the central conflict convincing.,0
+5,75,Not quite there,The ending felt rushed despite a promising setup.,0
+5,37,Not quite there,The ending felt rushed despite a promising setup.,0
+5,100,Memorable atmosphere,The cinematography and score worked particularly well.,0
+6,27,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+6,192,Memorable atmosphere,The cinematography and score worked particularly well.,0
+6,114,Memorable atmosphere,The cinematography and score worked particularly well.,0
+7,160,Not quite there,The ending felt rushed despite a promising setup.,0
+7,189,Memorable atmosphere,The cinematography and score worked particularly well.,0
+7,115,Not quite there,The ending felt rushed despite a promising setup.,0
+8,25,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+8,177,Strong performances,The performances made the central conflict convincing.,0
+8,169,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+9,99,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+9,98,Not quite there,The ending felt rushed despite a promising setup.,0
+9,104,Memorable atmosphere,The cinematography and score worked particularly well.,0
+10,99,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+10,107,Strong performances,The performances made the central conflict convincing.,0
+10,86,Strong performances,The performances made the central conflict convincing.,0
+11,204,Memorable atmosphere,The cinematography and score worked particularly well.,0
+11,72,Not quite there,The ending felt rushed despite a promising setup.,0
+11,186,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+12,28,Strong performances,The performances made the central conflict convincing.,0
+12,180,Memorable atmosphere,The cinematography and score worked particularly well.,0
+12,87,Memorable atmosphere,The cinematography and score worked particularly well.,0
+13,41,Memorable atmosphere,The cinematography and score worked particularly well.,0
+13,66,Not quite there,The ending felt rushed despite a promising setup.,0
+13,132,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+14,140,Strong performances,The performances made the central conflict convincing.,0
+14,111,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+14,202,Memorable atmosphere,The cinematography and score worked particularly well.,0
+15,205,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+15,147,Not quite there,The ending felt rushed despite a promising setup.,0
+15,169,Strong performances,The performances made the central conflict convincing.,0
+16,63,Memorable atmosphere,The cinematography and score worked particularly well.,0
+16,94,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+16,138,Memorable atmosphere,The cinematography and score worked particularly well.,0
+17,49,Memorable atmosphere,The cinematography and score worked particularly well.,0
+17,157,Strong performances,The performances made the central conflict convincing.,0
+17,154,Strong performances,The performances made the central conflict convincing.,0
+18,59,Strong performances,The performances made the central conflict convincing.,0
+18,202,Not quite there,The ending felt rushed despite a promising setup.,0
+18,152,Memorable atmosphere,The cinematography and score worked particularly well.,0
+19,24,Not quite there,The ending felt rushed despite a promising setup.,0
+19,182,Not quite there,The ending felt rushed despite a promising setup.,0
+19,21,Not quite there,The ending felt rushed despite a promising setup.,0
+20,193,Memorable atmosphere,The cinematography and score worked particularly well.,0
+20,94,Strong performances,The performances made the central conflict convincing.,0
+20,108,Memorable atmosphere,The cinematography and score worked particularly well.,0
+21,30,Not quite there,The ending felt rushed despite a promising setup.,0
+21,18,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+21,80,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+22,125,Not quite there,The ending felt rushed despite a promising setup.,0
+22,133,Not quite there,The ending felt rushed despite a promising setup.,0
+22,84,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+23,178,Strong performances,The performances made the central conflict convincing.,0
+23,126,Not quite there,The ending felt rushed despite a promising setup.,0
+23,79,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+24,19,Memorable atmosphere,The cinematography and score worked particularly well.,0
+24,151,Strong performances,The performances made the central conflict convincing.,0
+24,149,Not quite there,The ending felt rushed despite a promising setup.,0
+25,30,Memorable atmosphere,The cinematography and score worked particularly well.,0
+25,106,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+25,101,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+26,127,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+26,138,Memorable atmosphere,The cinematography and score worked particularly well.,0
+26,122,Memorable atmosphere,The cinematography and score worked particularly well.,0
+27,135,Memorable atmosphere,The cinematography and score worked particularly well.,0
+27,136,Not quite there,The ending felt rushed despite a promising setup.,0
+27,142,Strong performances,The performances made the central conflict convincing.,0
+28,191,Not quite there,The ending felt rushed despite a promising setup.,0
+28,182,Memorable atmosphere,The cinematography and score worked particularly well.,0
+28,167,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+29,204,Strong performances,The performances made the central conflict convincing.,0
+29,103,Strong performances,The performances made the central conflict convincing.,0
+29,43,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+30,58,Not quite there,The ending felt rushed despite a promising setup.,0
+30,111,Strong performances,The performances made the central conflict convincing.,0
+30,134,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+31,50,Memorable atmosphere,The cinematography and score worked particularly well.,0
+31,123,Memorable atmosphere,The cinematography and score worked particularly well.,0
+31,142,Not quite there,The ending felt rushed despite a promising setup.,0
+32,79,Memorable atmosphere,The cinematography and score worked particularly well.,0
+32,186,Not quite there,The ending felt rushed despite a promising setup.,0
+32,59,Memorable atmosphere,The cinematography and score worked particularly well.,0
+33,107,Strong performances,The performances made the central conflict convincing.,0
+33,94,Memorable atmosphere,The cinematography and score worked particularly well.,0
+33,203,Strong performances,The performances made the central conflict convincing.,0
+34,57,Memorable atmosphere,The cinematography and score worked particularly well.,0
+34,143,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+34,75,Strong performances,The performances made the central conflict convincing.,0
+35,65,Not quite there,The ending felt rushed despite a promising setup.,0
+35,19,Strong performances,The performances made the central conflict convincing.,0
+35,31,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+36,57,Strong performances,The performances made the central conflict convincing.,0
+36,199,Strong performances,The performances made the central conflict convincing.,0
+36,79,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+37,53,Memorable atmosphere,The cinematography and score worked particularly well.,0
+37,197,Strong performances,The performances made the central conflict convincing.,0
+37,80,Memorable atmosphere,The cinematography and score worked particularly well.,0
+38,135,Memorable atmosphere,The cinematography and score worked particularly well.,0
+38,125,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+38,75,Not quite there,The ending felt rushed despite a promising setup.,0
+39,178,Not quite there,The ending felt rushed despite a promising setup.,0
+39,199,Not quite there,The ending felt rushed despite a promising setup.,0
+39,55,Memorable atmosphere,The cinematography and score worked particularly well.,0
+40,88,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+40,69,Not quite there,The ending felt rushed despite a promising setup.,0
+40,7,Memorable atmosphere,The cinematography and score worked particularly well.,0
+41,173,Strong performances,The performances made the central conflict convincing.,0
+41,98,Not quite there,The ending felt rushed despite a promising setup.,0
+41,183,Memorable atmosphere,The cinematography and score worked particularly well.,0
+42,182,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+42,36,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+42,169,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+43,185,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+43,146,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+43,126,Strong performances,The performances made the central conflict convincing.,0
+44,135,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+44,57,Memorable atmosphere,The cinematography and score worked particularly well.,0
+44,152,Not quite there,The ending felt rushed despite a promising setup.,0
+45,120,Not quite there,The ending felt rushed despite a promising setup.,0
+45,20,Not quite there,The ending felt rushed despite a promising setup.,0
+45,122,Strong performances,The performances made the central conflict convincing.,0
+46,196,Not quite there,The ending felt rushed despite a promising setup.,0
+46,61,Memorable atmosphere,The cinematography and score worked particularly well.,0
+46,154,Strong performances,The performances made the central conflict convincing.,0
+47,202,Not quite there,The ending felt rushed despite a promising setup.,0
+47,40,Memorable atmosphere,The cinematography and score worked particularly well.,0
+47,170,Not quite there,The ending felt rushed despite a promising setup.,0
+48,40,Not quite there,The ending felt rushed despite a promising setup.,0
+48,173,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+48,95,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+49,114,Not quite there,The ending felt rushed despite a promising setup.,0
+49,142,Memorable atmosphere,The cinematography and score worked particularly well.,0
+49,103,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+50,113,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+50,163,Strong performances,The performances made the central conflict convincing.,0
+50,202,Strong performances,The performances made the central conflict convincing.,0
+51,195,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+51,17,Strong performances,The performances made the central conflict convincing.,0
+51,108,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+52,178,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+52,88,Not quite there,The ending felt rushed despite a promising setup.,0
+52,66,Memorable atmosphere,The cinematography and score worked particularly well.,0
+53,179,Memorable atmosphere,The cinematography and score worked particularly well.,0
+53,115,Not quite there,The ending felt rushed despite a promising setup.,0
+53,148,Memorable atmosphere,The cinematography and score worked particularly well.,0
+54,143,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+54,127,Not quite there,The ending felt rushed despite a promising setup.,0
+54,67,Strong performances,The performances made the central conflict convincing.,0
+55,71,Not quite there,The ending felt rushed despite a promising setup.,0
+55,58,Memorable atmosphere,The cinematography and score worked particularly well.,0
+55,90,Strong performances,The performances made the central conflict convincing.,0
+56,24,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+56,54,Not quite there,The ending felt rushed despite a promising setup.,0
+56,200,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+57,197,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+57,199,Not quite there,The ending felt rushed despite a promising setup.,0
+57,128,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+58,84,Not quite there,The ending felt rushed despite a promising setup.,0
+58,72,Strong performances,The performances made the central conflict convincing.,0
+58,98,Not quite there,The ending felt rushed despite a promising setup.,0
+59,62,Not quite there,The ending felt rushed despite a promising setup.,0
+59,195,Memorable atmosphere,The cinematography and score worked particularly well.,0
+59,43,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+60,146,Not quite there,The ending felt rushed despite a promising setup.,0
+60,173,Not quite there,The ending felt rushed despite a promising setup.,0
+60,181,Not quite there,The ending felt rushed despite a promising setup.,0
+61,53,Strong performances,The performances made the central conflict convincing.,0
+61,144,Strong performances,The performances made the central conflict convincing.,0
+61,170,Strong performances,The performances made the central conflict convincing.,0
+62,44,Memorable atmosphere,The cinematography and score worked particularly well.,0
+62,8,Strong performances,The performances made the central conflict convincing.,0
+62,61,Not quite there,The ending felt rushed despite a promising setup.,0
+63,10,Memorable atmosphere,The cinematography and score worked particularly well.,0
+63,141,Strong performances,The performances made the central conflict convincing.,0
+63,190,Not quite there,The ending felt rushed despite a promising setup.,0
+64,164,Not quite there,The ending felt rushed despite a promising setup.,0
+64,140,Strong performances,The performances made the central conflict convincing.,0
+64,70,Memorable atmosphere,The cinematography and score worked particularly well.,0
+65,181,Strong performances,The performances made the central conflict convincing.,0
+65,26,Strong performances,The performances made the central conflict convincing.,0
+65,173,Not quite there,The ending felt rushed despite a promising setup.,0
+66,185,Memorable atmosphere,The cinematography and score worked particularly well.,0
+66,49,Strong performances,The performances made the central conflict convincing.,0
+66,27,Strong performances,The performances made the central conflict convincing.,0
+67,25,Strong performances,The performances made the central conflict convincing.,0
+67,181,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+67,77,Memorable atmosphere,The cinematography and score worked particularly well.,0
+68,25,Not quite there,The ending felt rushed despite a promising setup.,0
+68,82,Memorable atmosphere,The cinematography and score worked particularly well.,0
+68,47,Not quite there,The ending felt rushed despite a promising setup.,0
+69,117,Not quite there,The ending felt rushed despite a promising setup.,0
+69,65,Memorable atmosphere,The cinematography and score worked particularly well.,0
+69,25,Strong performances,The performances made the central conflict convincing.,0
+70,116,Not quite there,The ending felt rushed despite a promising setup.,0
+70,53,Strong performances,The performances made the central conflict convincing.,0
+70,180,Memorable atmosphere,The cinematography and score worked particularly well.,0
+71,168,Memorable atmosphere,The cinematography and score worked particularly well.,0
+71,45,Strong performances,The performances made the central conflict convincing.,0
+71,195,Strong performances,The performances made the central conflict convincing.,0
+72,39,Not quite there,The ending felt rushed despite a promising setup.,0
+72,28,Strong performances,The performances made the central conflict convincing.,0
+72,53,Strong performances,The performances made the central conflict convincing.,0
+73,104,Strong performances,The performances made the central conflict convincing.,0
+73,9,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+73,80,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+74,22,Memorable atmosphere,The cinematography and score worked particularly well.,0
+74,48,Not quite there,The ending felt rushed despite a promising setup.,0
+74,117,Strong performances,The performances made the central conflict convincing.,0
+75,163,Memorable atmosphere,The cinematography and score worked particularly well.,0
+75,56,Strong performances,The performances made the central conflict convincing.,0
+75,123,Not quite there,The ending felt rushed despite a promising setup.,0
+76,158,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+76,40,Not quite there,The ending felt rushed despite a promising setup.,0
+76,82,Memorable atmosphere,The cinematography and score worked particularly well.,0
+77,131,Memorable atmosphere,The cinematography and score worked particularly well.,0
+77,153,Not quite there,The ending felt rushed despite a promising setup.,0
+77,68,Memorable atmosphere,The cinematography and score worked particularly well.,0
+78,146,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+78,12,Not quite there,The ending felt rushed despite a promising setup.,0
+78,192,Memorable atmosphere,The cinematography and score worked particularly well.,0
+79,67,Not quite there,The ending felt rushed despite a promising setup.,0
+79,70,Not quite there,The ending felt rushed despite a promising setup.,0
+79,174,Strong performances,The performances made the central conflict convincing.,0
+80,113,Strong performances,The performances made the central conflict convincing.,0
+80,145,Strong performances,The performances made the central conflict convincing.,0
+80,15,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+81,171,Strong performances,The performances made the central conflict convincing.,0
+81,108,Strong performances,The performances made the central conflict convincing.,0
+81,198,Strong performances,The performances made the central conflict convincing.,0
+82,182,Not quite there,The ending felt rushed despite a promising setup.,0
+82,153,Not quite there,The ending felt rushed despite a promising setup.,0
+82,62,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+83,35,Memorable atmosphere,The cinematography and score worked particularly well.,0
+83,192,Not quite there,The ending felt rushed despite a promising setup.,0
+83,42,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+84,121,Strong performances,The performances made the central conflict convincing.,0
+84,87,Strong performances,The performances made the central conflict convincing.,0
+84,23,Memorable atmosphere,The cinematography and score worked particularly well.,0
+85,46,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+85,90,Not quite there,The ending felt rushed despite a promising setup.,0
+85,149,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+86,121,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+86,157,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+86,115,Memorable atmosphere,The cinematography and score worked particularly well.,0
+87,123,Memorable atmosphere,The cinematography and score worked particularly well.,0
+87,35,Not quite there,The ending felt rushed despite a promising setup.,0
+87,73,Not quite there,The ending felt rushed despite a promising setup.,0
+88,186,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+88,82,Memorable atmosphere,The cinematography and score worked particularly well.,0
+88,163,Strong performances,The performances made the central conflict convincing.,0
+89,136,Not quite there,The ending felt rushed despite a promising setup.,0
+89,105,Not quite there,The ending felt rushed despite a promising setup.,0
+89,113,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+90,53,Memorable atmosphere,The cinematography and score worked particularly well.,0
+90,86,Strong performances,The performances made the central conflict convincing.,0
+90,121,Not quite there,The ending felt rushed despite a promising setup.,0
+91,110,Not quite there,The ending felt rushed despite a promising setup.,0
+91,181,Not quite there,The ending felt rushed despite a promising setup.,0
+91,131,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+92,63,Not quite there,The ending felt rushed despite a promising setup.,0
+92,143,Not quite there,The ending felt rushed despite a promising setup.,0
+92,79,Strong performances,The performances made the central conflict convincing.,0
+93,16,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+93,200,Not quite there,The ending felt rushed despite a promising setup.,0
+93,190,Strong performances,The performances made the central conflict convincing.,0
+94,118,Memorable atmosphere,The cinematography and score worked particularly well.,0
+94,36,Not quite there,The ending felt rushed despite a promising setup.,0
+94,204,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+95,77,Memorable atmosphere,The cinematography and score worked particularly well.,0
+95,158,Memorable atmosphere,The cinematography and score worked particularly well.,0
+95,143,Memorable atmosphere,The cinematography and score worked particularly well.,0
+96,38,Memorable atmosphere,The cinematography and score worked particularly well.,0
+96,185,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+96,39,Not quite there,The ending felt rushed despite a promising setup.,0
+97,102,Strong performances,The performances made the central conflict convincing.,0
+97,121,Not quite there,The ending felt rushed despite a promising setup.,0
+97,25,Memorable atmosphere,The cinematography and score worked particularly well.,0
+98,193,Memorable atmosphere,The cinematography and score worked particularly well.,0
+98,29,Strong performances,The performances made the central conflict convincing.,0
+98,123,Not quite there,The ending felt rushed despite a promising setup.,0
+99,92,Not quite there,The ending felt rushed despite a promising setup.,0
+99,146,Memorable atmosphere,The cinematography and score worked particularly well.,0
+99,153,Strong performances,The performances made the central conflict convincing.,0
+100,118,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+100,122,Memorable atmosphere,The cinematography and score worked particularly well.,0
+100,6,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+101,176,Memorable atmosphere,The cinematography and score worked particularly well.,0
+101,172,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0
+101,48,Not quite there,The ending felt rushed despite a promising setup.,0
+102,157,Strong performances,The performances made the central conflict convincing.,0
+102,63,Strong performances,The performances made the central conflict convincing.,0
+102,138,Memorable atmosphere,The cinematography and score worked particularly well.,0
+103,104,Memorable atmosphere,The cinematography and score worked particularly well.,0
+103,28,Memorable atmosphere,The cinematography and score worked particularly well.,0
+103,193,Mixed feelings,"The premise was interesting, but the pacing felt uneven.",0

@@ -9,6 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Verify CSV fixture checksums
+        run: python3 scripts/verify_fixtures.py
+
       - name: Checkstyle
         run: |
           docker run --rm \
@@ -19,11 +22,13 @@ jobs:
 
       - name: SQLFluff
         run: |
+          printf '[sqlfluff]\nlarge_file_skip_byte_limit = 0\n' > /tmp/sqlfluff-fixtures.cfg
           docker run --rm \
             -v "$GITHUB_WORKSPACE/backend/src/main/resources/db/migration:/sql" \
+            -v "/tmp/sqlfluff-fixtures.cfg:/tmp/sqlfluff.cfg:ro" \
             -w /sql \
             sqlfluff/sqlfluff:4.5.0 \
-            lint --dialect mysql .
+            lint --dialect mysql --config /tmp/sqlfluff.cfg .
 
   publish:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/terraform_mdbs'

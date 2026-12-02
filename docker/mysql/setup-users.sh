@@ -23,6 +23,7 @@ validate_secret() {
 if [[ "$MYSQL_ROOT_PASSWORD" != "123456" ]]; then
     validate_secret MYSQL_ROOT_PASSWORD "$MYSQL_ROOT_PASSWORD"
 fi
+
 validate_secret APP_DB_PASSWORD "$APP_DB_PASSWORD"
 validate_secret MIGRATION_DB_PASSWORD "$MIGRATION_DB_PASSWORD"
 validate_secret BACKUP_DB_PASSWORD "$BACKUP_DB_PASSWORD"
@@ -31,8 +32,10 @@ validate_secret READONLY_DB_PASSWORD "$READONLY_DB_PASSWORD"
 validate_secret RESTRICTED_DB_PASSWORD "$RESTRICTED_DB_PASSWORD"
 
 root_connection_password=
+
 for candidate in "${MYSQL_ROOT_CURRENT_PASSWORD:-}" "$MYSQL_ROOT_PASSWORD"; do
     [[ -n "$candidate" ]] || continue
+
     if MYSQL_PWD="$candidate" mysql --host="$MYSQL_HOST" --user=root --execute='SELECT 1' >/dev/null 2>&1; then
         root_connection_password=$candidate
         break
@@ -55,10 +58,13 @@ MYSQL_PWD="$root_connection_password" mysql \
     --host="$MYSQL_HOST" \
     --user=root \
     --database=mandatory_db <<SQL
+
 CREATE USER IF NOT EXISTS 'app'@'%' IDENTIFIED BY '${APP_DB_PASSWORD}';
 ALTER USER 'app'@'%' IDENTIFIED BY '${APP_DB_PASSWORD}';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'app'@'%';
+
 -- Runtime object privileges are assigned by the post-migration service.
+
 CREATE USER IF NOT EXISTS 'database_admin'@'%' IDENTIFIED BY '${ADMIN_DB_PASSWORD}';
 ALTER USER 'database_admin'@'%' IDENTIFIED BY '${ADMIN_DB_PASSWORD}';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_admin'@'%';
@@ -76,8 +82,10 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_restricted'@'%';
 CREATE USER IF NOT EXISTS 'app_migrator'@'%' IDENTIFIED BY '${MIGRATION_DB_PASSWORD}';
 ALTER USER 'app_migrator'@'%' IDENTIFIED BY '${MIGRATION_DB_PASSWORD}';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'app_migrator'@'%';
+
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER,
-    CREATE VIEW, SHOW VIEW, TRIGGER, CREATE ROUTINE, ALTER ROUTINE, EXECUTE, EVENT
+    CREATE VIEW, SHOW VIEW, TRIGGER, CREATE ROUTINE, ALTER ROUTINE, EXECUTE, EVENT,
+    CREATE TEMPORARY TABLES
     ON mandatory_db.* TO 'app_migrator'@'%';
 
 CREATE USER IF NOT EXISTS 'app_backup'@'%' IDENTIFIED BY '${BACKUP_DB_PASSWORD}';
@@ -88,6 +96,7 @@ GRANT SHOW VIEW, TRIGGER, EVENT ON mandatory_db.* TO 'app_backup'@'%';
 
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
 ALTER USER 'root'@'%' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
+
 SQL
 
 printf 'database accounts configured; object privileges follow migrations\n'
