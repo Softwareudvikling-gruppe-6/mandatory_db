@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class GenerateService {
@@ -32,6 +33,7 @@ public class GenerateService {
     @Transactional
     public void generate() throws Exception {
         JsonNode doc = new ObjectMapper().readTree(openRouter.movieDocuments());
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
         Map<Integer, Movie> movies = new HashMap<>();
         for (JsonNode node : doc.path("movies")) {
             Movie movie = new Movie(text(node, "title"), text(node, "description"),
@@ -41,7 +43,7 @@ public class GenerateService {
         }
         AppUser user = null;
         for (JsonNode node : doc.path("users")) {
-            user = new AppUser(text(node, "username"), text(node, "email"),
+            user = new AppUser(text(node, "username") + suffix, suffix + "." + text(node, "email"),
                     text(node, "password_hash"), node.path("is_active").asBoolean());
             entityManager.persist(user);
         }
@@ -52,7 +54,7 @@ public class GenerateService {
             people.put(node.path("_id").asInt(), person);
         }
         Award award = new Award(
-                text(doc.path("awards"), "name"),
+                text(doc.path("awards"), "name") + " " + suffix,
                 text(doc.path("awards"), "organization"));
         entityManager.persist(award);
         entityManager.flush();
@@ -65,24 +67,25 @@ public class GenerateService {
         for (JsonNode nomination : doc.path("awards").path("nominations")) {
             Movie film = linked(movies, nomination, "movie_id");
             Person nominee = linked(people, nomination, "person_id");
-            if (film == null && nominee == null) throw new IllegalStateException("A nomination needs a movie or a person");
+            if (film == null && nominee == null) continue;
             entityManager.persist(new AwardNomination(award, film, nominee, text(nomination, "category"),
                     nomination.path("award_year").asInt(), nomination.path("is_winner").asBoolean()));
         }
         for (JsonNode node : doc.path("people")) {
             Person person = people.get(node.path("_id").asInt());
             for (JsonNode credit : node.path("credits")) {
-                entityManager.persist(new MoviePerson(linked(movies, credit, "movie_id"), person,
-                        MoviePersonRole.valueOf(text(credit, "role_type"))));
+                Movie film = linked(movies, credit, "movie_id");
+                if (film == null) continue;
+                entityManager.persist(new MoviePerson(film, person, MoviePersonRole.valueOf(text(credit, "role_type"))));
             }
         }
     }
 
-    private static <T> T linked(Map<Integer, T> rows, JsonNode node, String field) {
+    static <T> T linked(Map<Integer, T> rows, JsonNode node, String field) {
         JsonNode value = node.path(field);
         if (value.isNull() || value.isMissingNode()) return null;
         T found = rows.get(value.asInt());
-        if (found == null) throw new IllegalStateException(field + " " + value.asInt() + " is not in this set");
+        if (found == null) return null;
         return found;
     }
 
