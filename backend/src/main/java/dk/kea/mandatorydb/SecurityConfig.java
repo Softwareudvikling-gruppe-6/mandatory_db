@@ -36,7 +36,7 @@ public class SecurityConfig {
             HttpSessionSecurityContextRepository repository) {
 
         var swaggerCors = new CorsConfiguration();
-        swaggerCors.setAllowedOrigins(List.of("http://localhost:8081"));
+        swaggerCors.setAllowedOriginPatterns(List.of("http://*:8081"));
         swaggerCors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         swaggerCors.setAllowedHeaders(List.of("Accept", "Content-Type", "X-XSRF-TOKEN"));
         swaggerCors.setAllowCredentials(true);

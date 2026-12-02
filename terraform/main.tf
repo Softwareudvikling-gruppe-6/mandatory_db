@@ -54,11 +54,11 @@ resource "aws_instance" "app" {
     dnf install -y docker
     systemctl enable --now docker
     docker run -d --restart unless-stopped -p 8080:8080 \
-      -e SPRING_DATASOURCE_URL=jdbc:mysql://${module.mysql.address}:3306/mandatory_db \
+      -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true" \
       -e SPRING_DATASOURCE_USERNAME=mandatory \
-      -e SPRING_DATASOURCE_PASSWORD=${var.db_password} \
+      -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
       -e SPRING_FLYWAY_USER=mandatory \
-      -e SPRING_FLYWAY_PASSWORD=${var.db_password} \
+      -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
       -e SPRING_PROFILES_ACTIVE=demo-auth \
       emilnorsker/mandatory-backend:latest
     docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:latest
