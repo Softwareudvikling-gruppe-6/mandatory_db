@@ -29,6 +29,12 @@ public class Person {
     protected Person() {
     }
 
+    public Person(String firstName, String lastName, String biography) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.biography = biography;
+    }
+
     public Integer getPersonId() { return personId; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }

@@ -42,7 +42,6 @@ public class AwardNomination {
         this.awardYear = awardYear;
         this.winner = winner;
     }
-
     public Integer getNominationId() { return nominationId; }
     public Award getAward() { return award; }
     public Movie getMovie() { return movie; }

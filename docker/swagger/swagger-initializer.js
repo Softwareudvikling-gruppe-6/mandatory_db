@@ -8,13 +8,13 @@ window.onload = function () {
     presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
     layout: "StandaloneLayout",
     requestInterceptor: async function (request) {
-      if (!request.url.startsWith(apiOrigin + "/api/auth/")) {
+      if (!request.url.startsWith(apiOrigin)) {
         return request;
       }
 
       request.credentials = "include";
-
-      if (request.method?.toUpperCase() !== "POST") {
+      const method = request.method?.toUpperCase();
+      if (method === "GET" || method === "HEAD") {
         return request;
       }
 

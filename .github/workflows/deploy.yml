@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - cursor/ec2-elastic-ip-e3cf
 
 jobs:
   deploy:
@@ -18,12 +19,13 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
           echo "$DOCKERHUB_TOKEN" | docker login -u emilnorsker --password-stdin
-          docker build -t emilnorsker/mandatory-backend:latest backend
-          docker push emilnorsker/mandatory-backend:latest
-          docker build -t emilnorsker/mandatory-swagger:latest docker/swagger
-          docker push emilnorsker/mandatory-swagger:latest
+          docker build -t emilnorsker/mandatory-backend:$IMAGE_TAG backend
+          docker push emilnorsker/mandatory-backend:$IMAGE_TAG
+          docker build -t emilnorsker/mandatory-swagger:$IMAGE_TAG docker/swagger
+          docker push emilnorsker/mandatory-swagger:$IMAGE_TAG
 
       - uses: hashicorp/setup-terraform@v4
         with:
@@ -36,6 +38,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: eu-north-1
           TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
+          TF_VAR_image_tag: ${{ github.sha }}
         run: |
           terraform init
           terraform apply -auto-approve
