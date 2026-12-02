@@ -67,24 +67,25 @@ public class GenerateService {
         for (JsonNode nomination : doc.path("awards").path("nominations")) {
             Movie film = linked(movies, nomination, "movie_id");
             Person nominee = linked(people, nomination, "person_id");
-            if (film == null && nominee == null) throw new IllegalStateException("A nomination needs a movie or a person");
+            if (film == null && nominee == null) continue;
             entityManager.persist(new AwardNomination(award, film, nominee, text(nomination, "category"),
                     nomination.path("award_year").asInt(), nomination.path("is_winner").asBoolean()));
         }
         for (JsonNode node : doc.path("people")) {
             Person person = people.get(node.path("_id").asInt());
             for (JsonNode credit : node.path("credits")) {
-                entityManager.persist(new MoviePerson(linked(movies, credit, "movie_id"), person,
-                        MoviePersonRole.valueOf(text(credit, "role_type"))));
+                Movie film = linked(movies, credit, "movie_id");
+                if (film == null) continue;
+                entityManager.persist(new MoviePerson(film, person, MoviePersonRole.valueOf(text(credit, "role_type"))));
             }
         }
     }
 
-    private static <T> T linked(Map<Integer, T> rows, JsonNode node, String field) {
+    static <T> T linked(Map<Integer, T> rows, JsonNode node, String field) {
         JsonNode value = node.path(field);
         if (value.isNull() || value.isMissingNode()) return null;
         T found = rows.get(value.asInt());
-        if (found == null) throw new IllegalStateException(field + " " + value.asInt() + " is not in this set");
+        if (found == null) return null;
         return found;
     }
 
