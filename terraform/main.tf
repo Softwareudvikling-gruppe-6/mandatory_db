@@ -23,6 +23,11 @@ variable "db_password" {
   sensitive = true
 }
 
+variable "image_revision" {
+  type    = string
+  default = "local"
+}
+
 module "vpc" {
   source = "./vpc"
 }
@@ -32,76 +37,55 @@ module "access" {
   vpc_id = module.vpc.id
 }
 
-resource "aws_ecs_cluster" "this" {
-  name = "mandatory-db"
-}
+data "aws_ami" "al2023" {
+  most_recent = true
+  owners      = ["amazon"]
 
-resource "aws_ecs_task_definition" "backend" {
-  family                   = "backend"
-  network_mode             = "awsvpc"
-  requires_compatibilities = ["FARGATE"]
-  cpu                      = "256"
-  memory                   = "512"
-  execution_role_arn       = module.access.execution_role_arn
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023.*-kernel-*-x86_64"]
+  }
 
-  container_definitions = jsonencode([{
-    name         = "backend"
-    image        = "emilnorsker/mandatory-backend:latest"
-    essential    = true
-    portMappings = [{ containerPort = 8080 }]
-    environment = [
-      { name = "SPRING_DATASOURCE_URL", value = "jdbc:mysql://${module.mysql.address}:3306/mandatory_db" },
-      { name = "SPRING_DATASOURCE_USERNAME", value = "mandatory" },
-      { name = "SPRING_DATASOURCE_PASSWORD", value = var.db_password },
-      { name = "SPRING_FLYWAY_USER", value = "mandatory" },
-      { name = "SPRING_FLYWAY_PASSWORD", value = var.db_password },
-      { name = "SPRING_PROFILES_ACTIVE", value = "demo-auth" }
-    ]
-  }])
-}
-
-resource "aws_ecs_task_definition" "swagger" {
-  family                   = "swagger"
-  network_mode             = "awsvpc"
-  requires_compatibilities = ["FARGATE"]
-  cpu                      = "256"
-  memory                   = "512"
-  execution_role_arn       = module.access.execution_role_arn
-
-  container_definitions = jsonencode([{
-    name         = "swagger"
-    image        = "emilnorsker/mandatory-swagger:latest"
-    essential    = true
-    portMappings = [{ containerPort = 8080 }]
-  }])
-}
-
-resource "aws_ecs_service" "backend" {
-  name            = "backend"
-  cluster         = aws_ecs_cluster.this.id
-  task_definition = aws_ecs_task_definition.backend.arn
-  desired_count   = 1
-  launch_type     = "FARGATE"
-
-  network_configuration {
-    subnets          = module.vpc.subnet_ids
-    security_groups  = [module.access.security_group_id]
-    assign_public_ip = true
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
   }
 }
 
-resource "aws_ecs_service" "swagger" {
-  name            = "swagger"
-  cluster         = aws_ecs_cluster.this.id
-  task_definition = aws_ecs_task_definition.swagger.arn
-  desired_count   = 1
-  launch_type     = "FARGATE"
+resource "aws_instance" "app" {
+  ami                         = data.aws_ami.al2023.id
+  instance_type               = "t3.micro"
+  subnet_id                   = sort(module.vpc.subnet_ids)[0]
+  vpc_security_group_ids      = [module.access.security_group_id]
+  user_data_replace_on_change = true
+  user_data = templatefile("${path.module}/user-data.sh.tftpl", {
+    backend_env = join("\n", [
+      "SPRING_DATASOURCE_URL=jdbc:mysql://${module.mysql.address}:3306/mandatory_db",
+      "SPRING_DATASOURCE_USERNAME=mandatory",
+      "SPRING_DATASOURCE_PASSWORD=${var.db_password}",
+      "SPRING_FLYWAY_USER=mandatory",
+      "SPRING_FLYWAY_PASSWORD=${var.db_password}",
+      "SPRING_PROFILES_ACTIVE=demo-auth",
+    ])
+    image_revision = var.image_revision
+  })
 
-  network_configuration {
-    subnets          = module.vpc.subnet_ids
-    security_groups  = [module.access.security_group_id]
-    assign_public_ip = true
+  tags = {
+    Name = "mandatory-db"
   }
+}
+
+resource "aws_eip" "app" {
+  domain = "vpc"
+}
+
+resource "aws_eip_association" "app" {
+  instance_id   = aws_instance.app.id
+  allocation_id = aws_eip.app.id
+}
+
+output "address" {
+  value = aws_eip.app.public_ip
 }
 
 module "mysql" {
