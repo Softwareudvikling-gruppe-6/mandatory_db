@@ -23,6 +23,10 @@ variable "db_password" {
   sensitive = true
 }
 
+variable "image_tag" {
+  type = string
+}
+
 module "vpc" {
   source = "./vpc"
 }
@@ -60,8 +64,8 @@ resource "aws_instance" "app" {
       -e SPRING_FLYWAY_USER=mandatory \
       -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
       -e SPRING_PROFILES_ACTIVE=demo-auth \
-      emilnorsker/mandatory-backend:latest
-    docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:latest
+      emilnorsker/mandatory-backend:${var.image_tag}
+    docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:${var.image_tag}
     EOF
 
   tags = {
