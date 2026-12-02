@@ -57,6 +57,7 @@ resource "aws_instance" "app" {
   instance_type               = "t3.micro"
   subnet_id                   = sort(module.vpc.subnet_ids)[0]
   vpc_security_group_ids      = [module.access.security_group_id]
+  associate_public_ip_address = false
   user_data_replace_on_change = true
   user_data = templatefile("${path.module}/user-data.sh.tftpl", {
     backend_env = join("\n", [
