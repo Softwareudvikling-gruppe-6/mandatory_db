@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - cursor/ec2-elastic-ip-e3cf
 
 jobs:
   deploy:
