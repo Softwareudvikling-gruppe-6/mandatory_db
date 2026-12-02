@@ -1,5 +1,3 @@
-package dk.kea.mandatorydb.integration;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.CookieManager;
 import java.net.URI;
