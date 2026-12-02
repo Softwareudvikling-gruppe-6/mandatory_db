@@ -75,17 +75,13 @@ resource "aws_instance" "app" {
   }
 }
 
-resource "aws_eip" "app" {
-  domain = "vpc"
-}
-
-resource "aws_eip_association" "app" {
-  instance_id   = aws_instance.app.id
-  allocation_id = aws_eip.app.id
+module "vpc_address" {
+  source      = "./vpc/address"
+  instance_id = aws_instance.app.id
 }
 
 output "address" {
-  value = aws_eip.app.public_ip
+  value = module.vpc_address.public_ip
 }
 
 module "mysql" {
