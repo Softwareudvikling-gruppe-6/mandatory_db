@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class GenerateService {
@@ -32,6 +33,7 @@ public class GenerateService {
     @Transactional
     public void generate() throws Exception {
         JsonNode doc = new ObjectMapper().readTree(openRouter.movieDocuments());
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
         Map<Integer, Movie> movies = new HashMap<>();
         for (JsonNode node : doc.path("movies")) {
             Movie movie = new Movie(text(node, "title"), text(node, "description"),
@@ -41,7 +43,7 @@ public class GenerateService {
         }
         AppUser user = null;
         for (JsonNode node : doc.path("users")) {
-            user = new AppUser(text(node, "username"), text(node, "email"),
+            user = new AppUser(text(node, "username") + suffix, suffix + "." + text(node, "email"),
                     text(node, "password_hash"), node.path("is_active").asBoolean());
             entityManager.persist(user);
         }
@@ -52,7 +54,7 @@ public class GenerateService {
             people.put(node.path("_id").asInt(), person);
         }
         Award award = new Award(
-                text(doc.path("awards"), "name"),
+                text(doc.path("awards"), "name") + " " + suffix,
                 text(doc.path("awards"), "organization"));
         entityManager.persist(award);
         entityManager.flush();
