@@ -1,201 +1,201 @@
 movie_id,country_id
-1,Denmark
-2,Denmark
-3,United States
-4,United States
-5,United Kingdom
-6,United Kingdom
-7,France
-8,France
-9,Denmark
-10,Denmark
-11,United States
-12,United States
-13,United Kingdom
-14,United Kingdom
-15,France
-16,France
-17,Denmark
-18,Denmark
-19,United States
-20,United States
-21,United Kingdom
-22,United Kingdom
-23,France
-24,France
-25,Denmark
-26,Denmark
-27,United States
-28,United States
-29,United Kingdom
-30,United Kingdom
-31,France
-32,France
-33,Denmark
-34,Denmark
-35,United States
-36,United States
-37,United Kingdom
-38,United Kingdom
-39,France
-40,France
-41,Denmark
-42,Denmark
-43,United States
-44,United States
-45,United Kingdom
-46,United Kingdom
-47,France
-48,France
-49,Denmark
-50,Denmark
-51,United States
-52,United States
-53,United Kingdom
-54,United Kingdom
-55,France
-56,France
-57,Denmark
-58,Denmark
-59,United States
-60,United States
-61,United Kingdom
-62,United Kingdom
-63,France
-64,France
-65,Denmark
-66,Denmark
-67,United States
-68,United States
-69,United Kingdom
-70,United Kingdom
-71,France
-72,France
-73,Denmark
-74,Denmark
-75,United States
-76,United States
-77,United Kingdom
-78,United Kingdom
-79,France
-80,France
-81,Denmark
-82,Denmark
-83,United States
-84,United States
-85,United Kingdom
-86,United Kingdom
-87,France
-88,France
-89,Denmark
-90,Denmark
-91,United States
-92,United States
-93,United Kingdom
-94,United Kingdom
-95,France
-96,France
-97,Denmark
-98,Denmark
-99,United States
-100,United States
-101,United Kingdom
-102,United Kingdom
-103,France
-104,France
-105,Denmark
-106,Denmark
-107,United States
-108,United States
-109,United Kingdom
-110,United Kingdom
-111,France
-112,France
-113,Denmark
-114,Denmark
-115,United States
-116,United States
-117,United Kingdom
-118,United Kingdom
-119,France
-120,France
-121,Denmark
-122,Denmark
-123,United States
-124,United States
-125,United Kingdom
-126,United Kingdom
-127,France
-128,France
-129,Denmark
-130,Denmark
-131,United States
-132,United States
-133,United Kingdom
-134,United Kingdom
-135,France
-136,France
-137,Denmark
-138,Denmark
-139,United States
-140,United States
-141,United Kingdom
-142,United Kingdom
-143,France
-144,France
-145,Denmark
-146,Denmark
-147,United States
-148,United States
-149,United Kingdom
-150,United Kingdom
-151,France
-152,France
-153,Denmark
-154,Denmark
-155,United States
-156,United States
-157,United Kingdom
-158,United Kingdom
-159,France
-160,France
-161,Denmark
-162,Denmark
-163,United States
-164,United States
-165,United Kingdom
-166,United Kingdom
-167,France
-168,France
-169,Denmark
-170,Denmark
-171,United States
-172,United States
-173,United Kingdom
-174,United Kingdom
-175,France
-176,France
-177,Denmark
-178,Denmark
-179,United States
-180,United States
-181,United Kingdom
-182,United Kingdom
-183,France
-184,France
-185,Denmark
-186,Denmark
-187,United States
-188,United States
-189,United Kingdom
-190,United Kingdom
-191,France
-192,France
-193,Denmark
-194,Denmark
-195,United States
-196,United States
-197,United Kingdom
-198,United Kingdom
-199,France
-200,France
+6,1
+7,1
+8,2
+9,2
+10,3
+11,3
+12,4
+13,4
+14,1
+15,1
+16,2
+17,2
+18,3
+19,3
+20,4
+21,4
+22,1
+23,1
+24,2
+25,2
+26,3
+27,3
+28,4
+29,4
+30,1
+31,1
+32,2
+33,2
+34,3
+35,3
+36,4
+37,4
+38,1
+39,1
+40,2
+41,2
+42,3
+43,3
+44,4
+45,4
+46,1
+47,1
+48,2
+49,2
+50,3
+51,3
+52,4
+53,4
+54,1
+55,1
+56,2
+57,2
+58,3
+59,3
+60,4
+61,4
+62,1
+63,1
+64,2
+65,2
+66,3
+67,3
+68,4
+69,4
+70,1
+71,1
+72,2
+73,2
+74,3
+75,3
+76,4
+77,4
+78,1
+79,1
+80,2
+81,2
+82,3
+83,3
+84,4
+85,4
+86,1
+87,1
+88,2
+89,2
+90,3
+91,3
+92,4
+93,4
+94,1
+95,1
+96,2
+97,2
+98,3
+99,3
+100,4
+101,4
+102,1
+103,1
+104,2
+105,2
+106,3
+107,3
+108,4
+109,4
+110,1
+111,1
+112,2
+113,2
+114,3
+115,3
+116,4
+117,4
+118,1
+119,1
+120,2
+121,2
+122,3
+123,3
+124,4
+125,4
+126,1
+127,1
+128,2
+129,2
+130,3
+131,3
+132,4
+133,4
+134,1
+135,1
+136,2
+137,2
+138,3
+139,3
+140,4
+141,4
+142,1
+143,1
+144,2
+145,2
+146,3
+147,3
+148,4
+149,4
+150,1
+151,1
+152,2
+153,2
+154,3
+155,3
+156,4
+157,4
+158,1
+159,1
+160,2
+161,2
+162,3
+163,3
+164,4
+165,4
+166,1
+167,1
+168,2
+169,2
+170,3
+171,3
+172,4
+173,4
+174,1
+175,1
+176,2
+177,2
+178,3
+179,3
+180,4
+181,4
+182,1
+183,1
+184,2
+185,2
+186,3
+187,3
+188,4
+189,4
+190,1
+191,1
+192,2
+193,2
+194,3
+195,3
+196,4
+197,4
+198,1
+199,1
+200,2
+201,2
+202,3
+203,3
+204,4
+205,4

@@ -1,74 +1,60 @@
 -- Immutable synthetic demo/test fixture import (seed 42).
--- CSV SHA-256 values below are included in the migration checksum.
+-- Fixed fixture IDs and lookup IDs are based on V2 seed data.
 -- Do not modify V10 or its fixtures after applying it.
 
--- Person: 300 rows; SHA256 ec0cd31f4062a3aea63acbd014eba1f2641c3765c1b01b05d83065fbcd1ef439
--- AppUser: 100 rows; SHA256 312ab468d52af5a9b8c762f74283e362c255f8e58ca76190c39a601e26eceb35
--- ProductionCompany: 100 rows; SHA256 f0225b648b97e1d83865cf2d379ecbf0f3067d0475d5612a1e35fd8bf42fcbe0
--- Franchise: 100 rows; SHA256 80c642d0a21c4bf066ebab3c5c746319e252eaf9d68b0a89aa61155acfc3e449
--- Movie: 200 rows; SHA256 5457566224de9c6264d87d7a5086a9a93dba57e2d1163616ac2af19e2a83eee2
--- MovieCharacter: 200 rows; SHA256 3c46b1d51a7356021c45d41dd3ea53521556a5c9c99d1bd232541d2793b11d19
--- Watchlist: 100 rows; SHA256 766ab60ddccc4f129642a514204c5ab7972893888c7188c23d2ec2fbe9750108
--- MovieGenre: 200 rows; SHA256 45a2a542d525685e8f50704d55c87d3fa2dfba89253c32feba6049c99c849221
--- MovieCountry: 200 rows; SHA256 40ce5a8d1c61fd345c042bde944ebea5e9d869aad3a7f594c3e7ceeb1e17d1ff
--- MovieLanguage: 200 rows; SHA256 42f596ac6a879f9c761453602c3ddaa917325e60131fb823d76298aa19928c57
--- MovieProductionCompany: 200 rows; SHA256 54bf2b69fec5ecd124acdad417c6b1bc3107df179a3133a55fd4b11573e6e921
--- MoviePerson: 600 rows; SHA256 77aa3249baba762bb333ab21090a569f398da47f9f3f4fa132133394ffa57cdc
--- MovieCharacterCasting: 400 rows; SHA256 a4b43b3c63a5b3558deb225c6d2152a826e80d55502daaffeb3aa95807b953f0
--- MovieRelation: 100 rows; SHA256 6e5362ab0ac3bb8e387b50a72073ea42d3950bd02b8da6aae617fd09627d4409
--- AwardNomination: 200 rows; SHA256 1621e36001a6ff016f9ec41d69bc224cedbe130c62690cf1049f523afbfa6f6a
--- Rating: 500 rows; SHA256 9dd96edaff2dd9221f744df4859f0dd67d0bef540ed0be7ce534fc170dc512b3
--- Review: 300 rows; SHA256 e50056b9a34f2254e23ec7a88f9c0b8164da09b0ae82c0874a167f38e3e10997
--- WatchlistMovie: 500 rows; SHA256 507e50191b25f09a0b2adb30c12b1323d3ed4fb19331c15df93abb9875f78be6
+-- Person: 300 rows; SHA256 1872fd4feefd7164e96f006c7a338d228f0e76b437f78c5f61364ac85973cf9b
+-- AppUser: 100 rows; SHA256 21e0bdd809711c53c5548955551f9a8e4c10d2c443e892222dd35861b737aaf7
+-- ProductionCompany: 100 rows; SHA256 eb32878ce53d4bab014f139fe4256a90f39b521f1b831b349e5951119f760232
+-- Franchise: 100 rows; SHA256 fb92e62ffd39d3be95432b09491032efe26e323fccb40ccf73fed43d0d8a3ee5
+-- Movie: 200 rows; SHA256 7bf82148e293e477e45f46bfa623c961ce9d66b43d2fe4b6ad6690d0ed46c011
+-- MovieCharacter: 200 rows; SHA256 d5784770eed4366c69071e425e6fb73d614c206707868955995b69cf7bf12a05
+-- Watchlist: 100 rows; SHA256 d9917fe8be42b8e8933199f3928e7e5c540edbf32904dfd2dc203bd8ef2d7d88
+-- MovieGenre: 200 rows; SHA256 93f2844727a839040b64b7165d28f11b126b955d720e1f81d8d682ee178ee462
+-- MovieCountry: 200 rows; SHA256 483039517d88ca379832b9c5d616b0f4abb93867ae59fec58b660004edee41d5
+-- MovieLanguage: 200 rows; SHA256 8ab9cb1d2e59babc3cf84c4e78eec06fffa8909b72878a56061542053368306b
+-- MovieProductionCompany: 200 rows; SHA256 e3b23ff194565fc8315751ba740eda304341c3544222c31d0d41a63784e9e3ad
+-- MoviePerson: 600 rows; SHA256 c5ab59a0f178147b71fdb24ff6297476b252ca364bcca5cba960ed3b50ae7705
+-- MovieCharacterCasting: 400 rows; SHA256 1738d8d8a9b0728e538c4640dae50e377cf992e221c231a9ecb1fd29b718e98d
+-- MovieRelation: 100 rows; SHA256 c2730e53f083b000dcb296c3482f884bf2a73897dcf3babf76763ee6b0128c87
+-- AwardNomination: 200 rows; SHA256 4e79206b35744867c958130810371a96c321c7027f7d6993643de6f42ac74e71
+-- Rating: 500 rows; SHA256 1e80ce0a1ae2ed67fcebece09adcbb785b7648ae4f5260c92d43f84ea3cc8e70
+-- Review: 300 rows; SHA256 279212f9648657036798ac6559ae34170bbefd48fc1b894261899f806bca9ef5
+-- WatchlistMovie: 500 rows; SHA256 aa5493a9d10e66e1a719115d0bcba4e455b7c1d86d214172e06f607c1da4448d
 
 START TRANSACTION;
 
-SET @base_Person = (SELECT COALESCE(MAX(person_id), 0) FROM Person);
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/Person.csv'
 INTO TABLE Person
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_id, first_name, last_name, birth_date, biography)
-SET person_id = @base_Person + CAST(@fixture_id AS UNSIGNED);
+(person_id, first_name, last_name, birth_date, biography);
 
-SET @base_AppUser = (SELECT COALESCE(MAX(user_id), 0) FROM AppUser);
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/AppUser.csv'
 INTO TABLE AppUser
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_id, username, email, password_hash, is_active)
-SET user_id = @base_AppUser + CAST(@fixture_id AS UNSIGNED);
+(user_id, username, email, password_hash, is_active);
 
-SET @base_ProductionCompany = (SELECT COALESCE(MAX(company_id), 0) FROM ProductionCompany);
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/ProductionCompany.csv'
 INTO TABLE ProductionCompany
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_id, name, founded_year, @fixture_country_id)
-SET company_id = @base_ProductionCompany + CAST(@fixture_id AS UNSIGNED),
-    country_id = (
-        SELECT Country.country_id
-        FROM Country
-        WHERE Country.name = @fixture_country_id
-    );
+(company_id, name, founded_year, country_id);
 
-SET @base_Franchise = (SELECT COALESCE(MAX(franchise_id), 0) FROM Franchise);
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/Franchise.csv'
 INTO TABLE Franchise
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_id, name, description)
-SET franchise_id = @base_Franchise + CAST(@fixture_id AS UNSIGNED);
+(franchise_id, name, description);
 
-SET @base_Movie = (SELECT COALESCE(MAX(movie_id), 0) FROM Movie);
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/Movie.csv'
 INTO TABLE Movie
 CHARACTER SET utf8mb4
@@ -76,41 +62,33 @@ FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
 (
-    @fixture_id,
+    movie_id,
     title,
-    @fixture_original_title,
+    original_title,
     description,
     release_date,
     runtime_minutes,
     age_rating,
     budget,
     revenue,
-    @fixture_franchise_id
-)
-SET movie_id = @base_Movie + CAST(@fixture_id AS UNSIGNED),
-    original_title = NULLIF(@fixture_original_title, '__NULL__'),
-    franchise_id = @base_Franchise + CAST(@fixture_franchise_id AS UNSIGNED);
+    franchise_id
+);
 
-SET @base_MovieCharacter = (SELECT COALESCE(MAX(character_id), 0) FROM MovieCharacter);
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MovieCharacter.csv'
 INTO TABLE MovieCharacter
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_id, name, description)
-SET character_id = @base_MovieCharacter + CAST(@fixture_id AS UNSIGNED);
+(character_id, name, description);
 
-SET @base_Watchlist = (SELECT COALESCE(MAX(watchlist_id), 0) FROM Watchlist);
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/Watchlist.csv'
 INTO TABLE Watchlist
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_id, @fixture_user_id, name, description, is_public)
-SET watchlist_id = @base_Watchlist + CAST(@fixture_id AS UNSIGNED),
-    user_id = @base_AppUser + CAST(@fixture_user_id AS UNSIGNED);
+(watchlist_id, user_id, name, description, is_public);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MovieGenre.csv'
 INTO TABLE MovieGenre
@@ -118,13 +96,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_movie_id, @fixture_genre_id)
-SET movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    genre_id = (
-        SELECT Genre.genre_id
-        FROM Genre
-        WHERE Genre.name = @fixture_genre_id
-    );
+(movie_id, genre_id);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MovieCountry.csv'
 INTO TABLE MovieCountry
@@ -132,13 +104,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_movie_id, @fixture_country_id)
-SET movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    country_id = (
-        SELECT Country.country_id
-        FROM Country
-        WHERE Country.name = @fixture_country_id
-    );
+(movie_id, country_id);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MovieLanguage.csv'
 INTO TABLE MovieLanguage
@@ -146,13 +112,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_movie_id, @fixture_language_id, is_original_language)
-SET movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    language_id = (
-        SELECT Language.language_id
-        FROM Language
-        WHERE Language.language_code = @fixture_language_id
-    );
+(movie_id, language_id, is_original_language);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MovieProductionCompany.csv'
 INTO TABLE MovieProductionCompany
@@ -160,9 +120,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_movie_id, @fixture_company_id)
-SET movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    company_id = @base_ProductionCompany + CAST(@fixture_company_id AS UNSIGNED);
+(movie_id, company_id);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MoviePerson.csv'
 INTO TABLE MoviePerson
@@ -170,9 +128,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_movie_id, @fixture_person_id, role_type)
-SET movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    person_id = @base_Person + CAST(@fixture_person_id AS UNSIGNED);
+(movie_id, person_id, role_type);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MovieCharacterCasting.csv'
 INTO TABLE MovieCharacterCasting
@@ -180,10 +136,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_movie_id, @fixture_character_id, @fixture_person_id, billing_order)
-SET movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    character_id = @base_MovieCharacter + CAST(@fixture_character_id AS UNSIGNED),
-    person_id = @base_Person + CAST(@fixture_person_id AS UNSIGNED);
+(movie_id, character_id, person_id, billing_order);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/MovieRelation.csv'
 INTO TABLE MovieRelation
@@ -191,9 +144,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_movie_id, @fixture_related_movie_id, relation_type)
-SET movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    related_movie_id = @base_Movie + CAST(@fixture_related_movie_id AS UNSIGNED);
+(movie_id, related_movie_id, relation_type);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/AwardNomination.csv'
 INTO TABLE AwardNomination
@@ -201,14 +152,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_award_id, @fixture_movie_id, @fixture_person_id, category, award_year, is_winner)
-SET award_id = (
-        SELECT Award.award_id
-        FROM Award
-        WHERE Award.name = @fixture_award_id
-    ),
-    movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED),
-    person_id = @base_Person + CAST(NULLIF(@fixture_person_id, '__NULL__') AS UNSIGNED);
+(award_id, movie_id, person_id, category, award_year, is_winner);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/Rating.csv'
 INTO TABLE Rating
@@ -216,9 +160,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_user_id, @fixture_movie_id, score)
-SET user_id = @base_AppUser + CAST(@fixture_user_id AS UNSIGNED),
-    movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED);
+(user_id, movie_id, score);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/Review.csv'
 INTO TABLE Review
@@ -226,9 +168,7 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_user_id, @fixture_movie_id, title, review_text, contains_spoilers)
-SET user_id = @base_AppUser + CAST(@fixture_user_id AS UNSIGNED),
-    movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED);
+(user_id, movie_id, title, review_text, contains_spoilers);
 
 LOAD DATA LOCAL INFILE '/flyway/fixtures/v10/WatchlistMovie.csv'
 INTO TABLE WatchlistMovie
@@ -236,8 +176,6 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
-(@fixture_watchlist_id, @fixture_movie_id)
-SET watchlist_id = @base_Watchlist + CAST(@fixture_watchlist_id AS UNSIGNED),
-    movie_id = @base_Movie + CAST(@fixture_movie_id AS UNSIGNED);
+(watchlist_id, movie_id);
 
 COMMIT;

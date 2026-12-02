@@ -1,101 +1,101 @@
-fixture_id,name,founded_year,country_id
-1,Alice Martin Pictures (Seed),1925,Denmark
-2,Maya Wells Pictures (Seed),1959,United States
-3,Leo Hayes Pictures (Seed),1976,United Kingdom
-4,Nora Morgan Pictures (Seed),1924,France
-5,Alice Hansen Pictures (Seed),1966,Denmark
-6,Theo Blake Pictures (Seed),1936,United States
-7,Julian Ellis Pictures (Seed),1931,United Kingdom
-8,Sofia Larsen Pictures (Seed),1957,France
-9,Alice Cole Pictures (Seed),1961,Denmark
-10,Emma Laurent Pictures (Seed),1973,United States
-11,Julian Laurent Pictures (Seed),1942,United Kingdom
-12,Hugo Dubois Pictures (Seed),1945,France
-13,Noah Hayes Pictures (Seed),1936,Denmark
-14,Mila Hayes Pictures (Seed),1989,United States
-15,Felix Foster Pictures (Seed),1966,United Kingdom
-16,Laura Morgan Pictures (Seed),1987,France
-17,Clara Reed Pictures (Seed),1984,Denmark
-18,Eva Cole Pictures (Seed),1954,United States
-19,Maya Miller Pictures (Seed),1941,United Kingdom
-20,Clara Brooks Pictures (Seed),1952,France
-21,Louis Stone Pictures (Seed),1981,Denmark
-22,Nora Martin Pictures (Seed),1957,United States
-23,Alice Stone Pictures (Seed),1963,United Kingdom
-24,Elias Cole Pictures (Seed),1934,France
-25,Anna Martin Pictures (Seed),1979,Denmark
-26,Elias Blake Pictures (Seed),1929,United States
-27,Julian Hayes Pictures (Seed),1938,United Kingdom
-28,Anna Larsen Pictures (Seed),1948,France
-29,Laura Foster Pictures (Seed),1970,Denmark
-30,Laura Laurent Pictures (Seed),1966,United States
-31,Alice Miller Pictures (Seed),1931,United Kingdom
-32,Alice Brooks Pictures (Seed),1970,France
-33,Alice Morgan Pictures (Seed),1921,Denmark
-34,Eva Martin Pictures (Seed),1953,United States
-35,Clara Parker Pictures (Seed),1988,United Kingdom
-36,Noah Wells Pictures (Seed),1935,France
-37,Felix Wells Pictures (Seed),1978,Denmark
-38,Emma Bennett Pictures (Seed),1967,United States
-39,Clara Miller Pictures (Seed),1953,United Kingdom
-40,Alice Reed Pictures (Seed),1968,France
-41,Victor Hansen Pictures (Seed),1967,Denmark
-42,Emma Martin Pictures (Seed),1933,United States
-43,Theo Ellis Pictures (Seed),1949,United Kingdom
-44,Victor Bennett Pictures (Seed),1980,France
-45,Noah Martin Pictures (Seed),1923,Denmark
-46,Mila Stone Pictures (Seed),1961,United States
-47,Alice Bennett Pictures (Seed),1948,United Kingdom
-48,Maya Cole Pictures (Seed),1928,France
-49,Mila Larsen Pictures (Seed),1979,Denmark
-50,Leo Reed Pictures (Seed),1958,United States
-51,Nora Parker Pictures (Seed),1972,United Kingdom
-52,Elias Hansen Pictures (Seed),1934,France
-53,Felix Stone Pictures (Seed),1937,Denmark
-54,Clara Dubois Pictures (Seed),1925,United States
-55,Theo Foster Pictures (Seed),1924,United Kingdom
-56,Leo Morgan Pictures (Seed),1958,France
-57,Eva Brooks Pictures (Seed),1983,Denmark
-58,Elias Parker Pictures (Seed),1934,United States
-59,Laura Wells Pictures (Seed),1932,United Kingdom
-60,Mila Parker Pictures (Seed),1950,France
-61,Maya Blake Pictures (Seed),1988,Denmark
-62,Victor Dubois Pictures (Seed),1937,United States
-63,Noah Hansen Pictures (Seed),1969,United Kingdom
-64,Elias Laurent Pictures (Seed),1978,France
-65,Julian Bennett Pictures (Seed),1967,Denmark
-66,Noah Stone Pictures (Seed),1989,United States
-67,Mila Hansen Pictures (Seed),1973,United Kingdom
-68,Sofia Ellis Pictures (Seed),1939,France
-69,Sofia Foster Pictures (Seed),1973,Denmark
-70,Sofia Reed Pictures (Seed),1932,United States
-71,Alice Blake Pictures (Seed),1982,United Kingdom
-72,Mila Brooks Pictures (Seed),1972,France
-73,Anna Ellis Pictures (Seed),1955,Denmark
-74,Elias Dubois Pictures (Seed),1924,United States
-75,Felix Dubois Pictures (Seed),1967,United Kingdom
-76,Felix Martin Pictures (Seed),1947,France
-77,Emma Morgan Pictures (Seed),1976,Denmark
-78,Elias Morgan Pictures (Seed),1976,United States
-79,Nora Larsen Pictures (Seed),1950,United Kingdom
-80,Maya Dubois Pictures (Seed),1966,France
-81,Leo Wells Pictures (Seed),1932,Denmark
-82,Sofia Bennett Pictures (Seed),1967,United States
-83,Mila Ellis Pictures (Seed),1989,United Kingdom
-84,Theo Dubois Pictures (Seed),1965,France
-85,Theo Bennett Pictures (Seed),1927,Denmark
-86,Elias Wells Pictures (Seed),1970,United States
-87,Oscar Hansen Pictures (Seed),1955,United Kingdom
-88,Eva Reed Pictures (Seed),1944,France
-89,Noah Cole Pictures (Seed),1935,Denmark
-90,Eva Stone Pictures (Seed),1978,United States
-91,Louis Blake Pictures (Seed),1931,United Kingdom
-92,Theo Stone Pictures (Seed),1947,France
-93,Mila Jensen Pictures (Seed),1922,Denmark
-94,Nora Foster Pictures (Seed),1926,United States
-95,Nora Dubois Pictures (Seed),1962,United Kingdom
-96,Maya Brooks Pictures (Seed),1951,France
-97,Maya Martin Pictures (Seed),1936,Denmark
-98,Felix Jensen Pictures (Seed),1946,United States
-99,Hugo Hayes Pictures (Seed),1928,United Kingdom
-100,Nora Ellis Pictures (Seed),1946,France
+company_id,name,founded_year,country_id
+4,Alice Martin Pictures (Seed),1925,1
+5,Maya Wells Pictures (Seed),1959,2
+6,Leo Hayes Pictures (Seed),1976,3
+7,Nora Morgan Pictures (Seed),1924,4
+8,Alice Hansen Pictures (Seed),1966,1
+9,Theo Blake Pictures (Seed),1936,2
+10,Julian Ellis Pictures (Seed),1931,3
+11,Sofia Larsen Pictures (Seed),1957,4
+12,Alice Cole Pictures (Seed),1961,1
+13,Emma Laurent Pictures (Seed),1973,2
+14,Julian Laurent Pictures (Seed),1942,3
+15,Hugo Dubois Pictures (Seed),1945,4
+16,Noah Hayes Pictures (Seed),1936,1
+17,Mila Hayes Pictures (Seed),1989,2
+18,Felix Foster Pictures (Seed),1966,3
+19,Laura Morgan Pictures (Seed),1987,4
+20,Clara Reed Pictures (Seed),1984,1
+21,Eva Cole Pictures (Seed),1954,2
+22,Maya Miller Pictures (Seed),1941,3
+23,Clara Brooks Pictures (Seed),1952,4
+24,Louis Stone Pictures (Seed),1981,1
+25,Nora Martin Pictures (Seed),1957,2
+26,Alice Stone Pictures (Seed),1963,3
+27,Elias Cole Pictures (Seed),1934,4
+28,Anna Martin Pictures (Seed),1979,1
+29,Elias Blake Pictures (Seed),1929,2
+30,Julian Hayes Pictures (Seed),1938,3
+31,Anna Larsen Pictures (Seed),1948,4
+32,Laura Foster Pictures (Seed),1970,1
+33,Laura Laurent Pictures (Seed),1966,2
+34,Alice Miller Pictures (Seed),1931,3
+35,Alice Brooks Pictures (Seed),1970,4
+36,Alice Morgan Pictures (Seed),1921,1
+37,Eva Martin Pictures (Seed),1953,2
+38,Clara Parker Pictures (Seed),1988,3
+39,Noah Wells Pictures (Seed),1935,4
+40,Felix Wells Pictures (Seed),1978,1
+41,Emma Bennett Pictures (Seed),1967,2
+42,Clara Miller Pictures (Seed),1953,3
+43,Alice Reed Pictures (Seed),1968,4
+44,Victor Hansen Pictures (Seed),1967,1
+45,Emma Martin Pictures (Seed),1933,2
+46,Theo Ellis Pictures (Seed),1949,3
+47,Victor Bennett Pictures (Seed),1980,4
+48,Noah Martin Pictures (Seed),1923,1
+49,Mila Stone Pictures (Seed),1961,2
+50,Alice Bennett Pictures (Seed),1948,3
+51,Maya Cole Pictures (Seed),1928,4
+52,Mila Larsen Pictures (Seed),1979,1
+53,Leo Reed Pictures (Seed),1958,2
+54,Nora Parker Pictures (Seed),1972,3
+55,Elias Hansen Pictures (Seed),1934,4
+56,Felix Stone Pictures (Seed),1937,1
+57,Clara Dubois Pictures (Seed),1925,2
+58,Theo Foster Pictures (Seed),1924,3
+59,Leo Morgan Pictures (Seed),1958,4
+60,Eva Brooks Pictures (Seed),1983,1
+61,Elias Parker Pictures (Seed),1934,2
+62,Laura Wells Pictures (Seed),1932,3
+63,Mila Parker Pictures (Seed),1950,4
+64,Maya Blake Pictures (Seed),1988,1
+65,Victor Dubois Pictures (Seed),1937,2
+66,Noah Hansen Pictures (Seed),1969,3
+67,Elias Laurent Pictures (Seed),1978,4
+68,Julian Bennett Pictures (Seed),1967,1
+69,Noah Stone Pictures (Seed),1989,2
+70,Mila Hansen Pictures (Seed),1973,3
+71,Sofia Ellis Pictures (Seed),1939,4
+72,Sofia Foster Pictures (Seed),1973,1
+73,Sofia Reed Pictures (Seed),1932,2
+74,Alice Blake Pictures (Seed),1982,3
+75,Mila Brooks Pictures (Seed),1972,4
+76,Anna Ellis Pictures (Seed),1955,1
+77,Elias Dubois Pictures (Seed),1924,2
+78,Felix Dubois Pictures (Seed),1967,3
+79,Felix Martin Pictures (Seed),1947,4
+80,Emma Morgan Pictures (Seed),1976,1
+81,Elias Morgan Pictures (Seed),1976,2
+82,Nora Larsen Pictures (Seed),1950,3
+83,Maya Dubois Pictures (Seed),1966,4
+84,Leo Wells Pictures (Seed),1932,1
+85,Sofia Bennett Pictures (Seed),1967,2
+86,Mila Ellis Pictures (Seed),1989,3
+87,Theo Dubois Pictures (Seed),1965,4
+88,Theo Bennett Pictures (Seed),1927,1
+89,Elias Wells Pictures (Seed),1970,2
+90,Oscar Hansen Pictures (Seed),1955,3
+91,Eva Reed Pictures (Seed),1944,4
+92,Noah Cole Pictures (Seed),1935,1
+93,Eva Stone Pictures (Seed),1978,2
+94,Louis Blake Pictures (Seed),1931,3
+95,Theo Stone Pictures (Seed),1947,4
+96,Mila Jensen Pictures (Seed),1922,1
+97,Nora Foster Pictures (Seed),1926,2
+98,Nora Dubois Pictures (Seed),1962,3
+99,Maya Brooks Pictures (Seed),1951,4
+100,Maya Martin Pictures (Seed),1936,1
+101,Felix Jensen Pictures (Seed),1946,2
+102,Hugo Hayes Pictures (Seed),1928,3
+103,Nora Ellis Pictures (Seed),1946,4

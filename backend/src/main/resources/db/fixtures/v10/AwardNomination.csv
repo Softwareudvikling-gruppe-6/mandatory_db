@@ -1,201 +1,201 @@
 award_id,movie_id,person_id,category,award_year,is_winner
-Academy Awards,1,__NULL__,Best Picture,2001,0
-Academy Awards,1,1,Best Director,2001,0
-Academy Awards,3,__NULL__,Best Picture,2002,0
-Academy Awards,3,4,Best Director,2002,0
-Academy Awards,5,__NULL__,Best Picture,2003,0
-Academy Awards,5,7,Best Director,2003,0
-Academy Awards,7,__NULL__,Best Picture,2004,0
-Academy Awards,7,10,Best Director,2004,0
-Academy Awards,9,__NULL__,Best Picture,2005,0
-Academy Awards,9,13,Best Director,2005,0
-Academy Awards,11,__NULL__,Best Picture,2006,0
-Academy Awards,11,16,Best Director,2006,0
-Academy Awards,13,__NULL__,Best Picture,2007,0
-Academy Awards,13,19,Best Director,2007,0
-Academy Awards,15,__NULL__,Best Picture,2008,0
-Academy Awards,15,22,Best Director,2008,0
-Academy Awards,17,__NULL__,Best Picture,2009,0
-Academy Awards,17,25,Best Director,2009,0
-Academy Awards,19,__NULL__,Best Picture,2010,0
-Academy Awards,19,28,Best Director,2010,0
-Academy Awards,21,__NULL__,Best Picture,2011,0
-Academy Awards,21,31,Best Director,2011,0
-Academy Awards,23,__NULL__,Best Picture,2012,0
-Academy Awards,23,34,Best Director,2012,0
-Academy Awards,25,__NULL__,Best Picture,2013,0
-Academy Awards,25,37,Best Director,2013,0
-Academy Awards,27,__NULL__,Best Picture,2014,0
-Academy Awards,27,40,Best Director,2014,0
-Academy Awards,29,__NULL__,Best Picture,2015,0
-Academy Awards,29,43,Best Director,2015,0
-Academy Awards,31,__NULL__,Best Picture,2016,0
-Academy Awards,31,46,Best Director,2016,0
-Academy Awards,33,__NULL__,Best Picture,2017,0
-Academy Awards,33,49,Best Director,2017,0
-Academy Awards,35,__NULL__,Best Picture,2018,0
-Academy Awards,35,52,Best Director,2018,0
-Academy Awards,37,__NULL__,Best Picture,2019,0
-Academy Awards,37,55,Best Director,2019,0
-Academy Awards,39,__NULL__,Best Picture,2020,0
-Academy Awards,39,58,Best Director,2020,0
-Academy Awards,41,__NULL__,Best Picture,2001,0
-Academy Awards,41,61,Best Director,2001,0
-Academy Awards,43,__NULL__,Best Picture,2002,0
-Academy Awards,43,64,Best Director,2002,0
-Academy Awards,45,__NULL__,Best Picture,2003,0
-Academy Awards,45,67,Best Director,2003,0
-Academy Awards,47,__NULL__,Best Picture,2004,0
-Academy Awards,47,70,Best Director,2004,0
-Academy Awards,49,__NULL__,Best Picture,2005,0
-Academy Awards,49,73,Best Director,2005,0
-Academy Awards,51,__NULL__,Best Picture,2006,0
-Academy Awards,51,76,Best Director,2006,0
-Academy Awards,53,__NULL__,Best Picture,2007,0
-Academy Awards,53,79,Best Director,2007,0
-Academy Awards,55,__NULL__,Best Picture,2008,0
-Academy Awards,55,82,Best Director,2008,0
-Academy Awards,57,__NULL__,Best Picture,2009,0
-Academy Awards,57,85,Best Director,2009,0
-Academy Awards,59,__NULL__,Best Picture,2010,0
-Academy Awards,59,88,Best Director,2010,0
-Academy Awards,61,__NULL__,Best Picture,2011,0
-Academy Awards,61,91,Best Director,2011,0
-Academy Awards,63,__NULL__,Best Picture,2012,0
-Academy Awards,63,94,Best Director,2012,0
-Academy Awards,65,__NULL__,Best Picture,2013,0
-Academy Awards,65,97,Best Director,2013,0
-Academy Awards,67,__NULL__,Best Picture,2014,0
-Academy Awards,67,100,Best Director,2014,0
-Academy Awards,69,__NULL__,Best Picture,2015,0
-Academy Awards,69,103,Best Director,2015,0
-Academy Awards,71,__NULL__,Best Picture,2016,0
-Academy Awards,71,106,Best Director,2016,0
-Academy Awards,73,__NULL__,Best Picture,2017,0
-Academy Awards,73,109,Best Director,2017,0
-Academy Awards,75,__NULL__,Best Picture,2018,0
-Academy Awards,75,112,Best Director,2018,0
-Academy Awards,77,__NULL__,Best Picture,2019,0
-Academy Awards,77,115,Best Director,2019,0
-Academy Awards,79,__NULL__,Best Picture,2020,0
-Academy Awards,79,118,Best Director,2020,0
-Academy Awards,81,__NULL__,Best Picture,2001,0
-Academy Awards,81,121,Best Director,2001,0
-Academy Awards,83,__NULL__,Best Picture,2002,0
-Academy Awards,83,124,Best Director,2002,0
-Academy Awards,85,__NULL__,Best Picture,2003,0
-Academy Awards,85,127,Best Director,2003,0
-Academy Awards,87,__NULL__,Best Picture,2004,0
-Academy Awards,87,130,Best Director,2004,0
-Academy Awards,89,__NULL__,Best Picture,2005,0
-Academy Awards,89,133,Best Director,2005,0
-Academy Awards,91,__NULL__,Best Picture,2006,0
-Academy Awards,91,136,Best Director,2006,0
-Academy Awards,93,__NULL__,Best Picture,2007,0
-Academy Awards,93,139,Best Director,2007,0
-Academy Awards,95,__NULL__,Best Picture,2008,0
-Academy Awards,95,142,Best Director,2008,0
-Academy Awards,97,__NULL__,Best Picture,2009,0
-Academy Awards,97,145,Best Director,2009,0
-Academy Awards,99,__NULL__,Best Picture,2010,0
-Academy Awards,99,148,Best Director,2010,0
-Academy Awards,101,__NULL__,Best Picture,2011,0
-Academy Awards,101,151,Best Director,2011,0
-Academy Awards,103,__NULL__,Best Picture,2012,0
-Academy Awards,103,154,Best Director,2012,0
-Academy Awards,105,__NULL__,Best Picture,2013,0
-Academy Awards,105,157,Best Director,2013,0
-Academy Awards,107,__NULL__,Best Picture,2014,0
-Academy Awards,107,160,Best Director,2014,0
-Academy Awards,109,__NULL__,Best Picture,2015,0
-Academy Awards,109,163,Best Director,2015,0
-Academy Awards,111,__NULL__,Best Picture,2016,0
-Academy Awards,111,166,Best Director,2016,0
-Academy Awards,113,__NULL__,Best Picture,2017,0
-Academy Awards,113,169,Best Director,2017,0
-Academy Awards,115,__NULL__,Best Picture,2018,0
-Academy Awards,115,172,Best Director,2018,0
-Academy Awards,117,__NULL__,Best Picture,2019,0
-Academy Awards,117,175,Best Director,2019,0
-Academy Awards,119,__NULL__,Best Picture,2020,0
-Academy Awards,119,178,Best Director,2020,0
-Academy Awards,121,__NULL__,Best Picture,2001,0
-Academy Awards,121,181,Best Director,2001,0
-Academy Awards,123,__NULL__,Best Picture,2002,0
-Academy Awards,123,184,Best Director,2002,0
-Academy Awards,125,__NULL__,Best Picture,2003,0
-Academy Awards,125,187,Best Director,2003,0
-Academy Awards,127,__NULL__,Best Picture,2004,0
-Academy Awards,127,190,Best Director,2004,0
-Academy Awards,129,__NULL__,Best Picture,2005,0
-Academy Awards,129,193,Best Director,2005,0
-Academy Awards,131,__NULL__,Best Picture,2006,0
-Academy Awards,131,196,Best Director,2006,0
-Academy Awards,133,__NULL__,Best Picture,2007,0
-Academy Awards,133,199,Best Director,2007,0
-Academy Awards,135,__NULL__,Best Picture,2008,0
-Academy Awards,135,202,Best Director,2008,0
-Academy Awards,137,__NULL__,Best Picture,2009,0
-Academy Awards,137,205,Best Director,2009,0
-Academy Awards,139,__NULL__,Best Picture,2010,0
-Academy Awards,139,208,Best Director,2010,0
-Academy Awards,141,__NULL__,Best Picture,2011,0
-Academy Awards,141,211,Best Director,2011,0
-Academy Awards,143,__NULL__,Best Picture,2012,0
-Academy Awards,143,214,Best Director,2012,0
-Academy Awards,145,__NULL__,Best Picture,2013,0
-Academy Awards,145,217,Best Director,2013,0
-Academy Awards,147,__NULL__,Best Picture,2014,0
-Academy Awards,147,220,Best Director,2014,0
-Academy Awards,149,__NULL__,Best Picture,2015,0
-Academy Awards,149,223,Best Director,2015,0
-Academy Awards,151,__NULL__,Best Picture,2016,0
-Academy Awards,151,226,Best Director,2016,0
-Academy Awards,153,__NULL__,Best Picture,2017,0
-Academy Awards,153,229,Best Director,2017,0
-Academy Awards,155,__NULL__,Best Picture,2018,0
-Academy Awards,155,232,Best Director,2018,0
-Academy Awards,157,__NULL__,Best Picture,2019,0
-Academy Awards,157,235,Best Director,2019,0
-Academy Awards,159,__NULL__,Best Picture,2020,0
-Academy Awards,159,238,Best Director,2020,0
-Academy Awards,161,__NULL__,Best Picture,2001,0
-Academy Awards,161,241,Best Director,2001,0
-Academy Awards,163,__NULL__,Best Picture,2002,0
-Academy Awards,163,244,Best Director,2002,0
-Academy Awards,165,__NULL__,Best Picture,2003,0
-Academy Awards,165,247,Best Director,2003,0
-Academy Awards,167,__NULL__,Best Picture,2004,0
-Academy Awards,167,250,Best Director,2004,0
-Academy Awards,169,__NULL__,Best Picture,2005,0
-Academy Awards,169,253,Best Director,2005,0
-Academy Awards,171,__NULL__,Best Picture,2006,0
-Academy Awards,171,256,Best Director,2006,0
-Academy Awards,173,__NULL__,Best Picture,2007,0
-Academy Awards,173,259,Best Director,2007,0
-Academy Awards,175,__NULL__,Best Picture,2008,0
-Academy Awards,175,262,Best Director,2008,0
-Academy Awards,177,__NULL__,Best Picture,2009,0
-Academy Awards,177,265,Best Director,2009,0
-Academy Awards,179,__NULL__,Best Picture,2010,0
-Academy Awards,179,268,Best Director,2010,0
-Academy Awards,181,__NULL__,Best Picture,2011,0
-Academy Awards,181,271,Best Director,2011,0
-Academy Awards,183,__NULL__,Best Picture,2012,0
-Academy Awards,183,274,Best Director,2012,0
-Academy Awards,185,__NULL__,Best Picture,2013,0
-Academy Awards,185,277,Best Director,2013,0
-Academy Awards,187,__NULL__,Best Picture,2014,0
-Academy Awards,187,280,Best Director,2014,0
-Academy Awards,189,__NULL__,Best Picture,2015,0
-Academy Awards,189,283,Best Director,2015,0
-Academy Awards,191,__NULL__,Best Picture,2016,0
-Academy Awards,191,286,Best Director,2016,0
-Academy Awards,193,__NULL__,Best Picture,2017,0
-Academy Awards,193,289,Best Director,2017,0
-Academy Awards,195,__NULL__,Best Picture,2018,0
-Academy Awards,195,292,Best Director,2018,0
-Academy Awards,197,__NULL__,Best Picture,2019,0
-Academy Awards,197,295,Best Director,2019,0
-Academy Awards,199,__NULL__,Best Picture,2020,0
-Academy Awards,199,298,Best Director,2020,0
+1,6,NULL,Best Picture,2001,0
+1,6,10,Best Director,2001,0
+1,8,NULL,Best Picture,2002,0
+1,8,13,Best Director,2002,0
+1,10,NULL,Best Picture,2003,0
+1,10,16,Best Director,2003,0
+1,12,NULL,Best Picture,2004,0
+1,12,19,Best Director,2004,0
+1,14,NULL,Best Picture,2005,0
+1,14,22,Best Director,2005,0
+1,16,NULL,Best Picture,2006,0
+1,16,25,Best Director,2006,0
+1,18,NULL,Best Picture,2007,0
+1,18,28,Best Director,2007,0
+1,20,NULL,Best Picture,2008,0
+1,20,31,Best Director,2008,0
+1,22,NULL,Best Picture,2009,0
+1,22,34,Best Director,2009,0
+1,24,NULL,Best Picture,2010,0
+1,24,37,Best Director,2010,0
+1,26,NULL,Best Picture,2011,0
+1,26,40,Best Director,2011,0
+1,28,NULL,Best Picture,2012,0
+1,28,43,Best Director,2012,0
+1,30,NULL,Best Picture,2013,0
+1,30,46,Best Director,2013,0
+1,32,NULL,Best Picture,2014,0
+1,32,49,Best Director,2014,0
+1,34,NULL,Best Picture,2015,0
+1,34,52,Best Director,2015,0
+1,36,NULL,Best Picture,2016,0
+1,36,55,Best Director,2016,0
+1,38,NULL,Best Picture,2017,0
+1,38,58,Best Director,2017,0
+1,40,NULL,Best Picture,2018,0
+1,40,61,Best Director,2018,0
+1,42,NULL,Best Picture,2019,0
+1,42,64,Best Director,2019,0
+1,44,NULL,Best Picture,2020,0
+1,44,67,Best Director,2020,0
+1,46,NULL,Best Picture,2001,0
+1,46,70,Best Director,2001,0
+1,48,NULL,Best Picture,2002,0
+1,48,73,Best Director,2002,0
+1,50,NULL,Best Picture,2003,0
+1,50,76,Best Director,2003,0
+1,52,NULL,Best Picture,2004,0
+1,52,79,Best Director,2004,0
+1,54,NULL,Best Picture,2005,0
+1,54,82,Best Director,2005,0
+1,56,NULL,Best Picture,2006,0
+1,56,85,Best Director,2006,0
+1,58,NULL,Best Picture,2007,0
+1,58,88,Best Director,2007,0
+1,60,NULL,Best Picture,2008,0
+1,60,91,Best Director,2008,0
+1,62,NULL,Best Picture,2009,0
+1,62,94,Best Director,2009,0
+1,64,NULL,Best Picture,2010,0
+1,64,97,Best Director,2010,0
+1,66,NULL,Best Picture,2011,0
+1,66,100,Best Director,2011,0
+1,68,NULL,Best Picture,2012,0
+1,68,103,Best Director,2012,0
+1,70,NULL,Best Picture,2013,0
+1,70,106,Best Director,2013,0
+1,72,NULL,Best Picture,2014,0
+1,72,109,Best Director,2014,0
+1,74,NULL,Best Picture,2015,0
+1,74,112,Best Director,2015,0
+1,76,NULL,Best Picture,2016,0
+1,76,115,Best Director,2016,0
+1,78,NULL,Best Picture,2017,0
+1,78,118,Best Director,2017,0
+1,80,NULL,Best Picture,2018,0
+1,80,121,Best Director,2018,0
+1,82,NULL,Best Picture,2019,0
+1,82,124,Best Director,2019,0
+1,84,NULL,Best Picture,2020,0
+1,84,127,Best Director,2020,0
+1,86,NULL,Best Picture,2001,0
+1,86,130,Best Director,2001,0
+1,88,NULL,Best Picture,2002,0
+1,88,133,Best Director,2002,0
+1,90,NULL,Best Picture,2003,0
+1,90,136,Best Director,2003,0
+1,92,NULL,Best Picture,2004,0
+1,92,139,Best Director,2004,0
+1,94,NULL,Best Picture,2005,0
+1,94,142,Best Director,2005,0
+1,96,NULL,Best Picture,2006,0
+1,96,145,Best Director,2006,0
+1,98,NULL,Best Picture,2007,0
+1,98,148,Best Director,2007,0
+1,100,NULL,Best Picture,2008,0
+1,100,151,Best Director,2008,0
+1,102,NULL,Best Picture,2009,0
+1,102,154,Best Director,2009,0
+1,104,NULL,Best Picture,2010,0
+1,104,157,Best Director,2010,0
+1,106,NULL,Best Picture,2011,0
+1,106,160,Best Director,2011,0
+1,108,NULL,Best Picture,2012,0
+1,108,163,Best Director,2012,0
+1,110,NULL,Best Picture,2013,0
+1,110,166,Best Director,2013,0
+1,112,NULL,Best Picture,2014,0
+1,112,169,Best Director,2014,0
+1,114,NULL,Best Picture,2015,0
+1,114,172,Best Director,2015,0
+1,116,NULL,Best Picture,2016,0
+1,116,175,Best Director,2016,0
+1,118,NULL,Best Picture,2017,0
+1,118,178,Best Director,2017,0
+1,120,NULL,Best Picture,2018,0
+1,120,181,Best Director,2018,0
+1,122,NULL,Best Picture,2019,0
+1,122,184,Best Director,2019,0
+1,124,NULL,Best Picture,2020,0
+1,124,187,Best Director,2020,0
+1,126,NULL,Best Picture,2001,0
+1,126,190,Best Director,2001,0
+1,128,NULL,Best Picture,2002,0
+1,128,193,Best Director,2002,0
+1,130,NULL,Best Picture,2003,0
+1,130,196,Best Director,2003,0
+1,132,NULL,Best Picture,2004,0
+1,132,199,Best Director,2004,0
+1,134,NULL,Best Picture,2005,0
+1,134,202,Best Director,2005,0
+1,136,NULL,Best Picture,2006,0
+1,136,205,Best Director,2006,0
+1,138,NULL,Best Picture,2007,0
+1,138,208,Best Director,2007,0
+1,140,NULL,Best Picture,2008,0
+1,140,211,Best Director,2008,0
+1,142,NULL,Best Picture,2009,0
+1,142,214,Best Director,2009,0
+1,144,NULL,Best Picture,2010,0
+1,144,217,Best Director,2010,0
+1,146,NULL,Best Picture,2011,0
+1,146,220,Best Director,2011,0
+1,148,NULL,Best Picture,2012,0
+1,148,223,Best Director,2012,0
+1,150,NULL,Best Picture,2013,0
+1,150,226,Best Director,2013,0
+1,152,NULL,Best Picture,2014,0
+1,152,229,Best Director,2014,0
+1,154,NULL,Best Picture,2015,0
+1,154,232,Best Director,2015,0
+1,156,NULL,Best Picture,2016,0
+1,156,235,Best Director,2016,0
+1,158,NULL,Best Picture,2017,0
+1,158,238,Best Director,2017,0
+1,160,NULL,Best Picture,2018,0
+1,160,241,Best Director,2018,0
+1,162,NULL,Best Picture,2019,0
+1,162,244,Best Director,2019,0
+1,164,NULL,Best Picture,2020,0
+1,164,247,Best Director,2020,0
+1,166,NULL,Best Picture,2001,0
+1,166,250,Best Director,2001,0
+1,168,NULL,Best Picture,2002,0
+1,168,253,Best Director,2002,0
+1,170,NULL,Best Picture,2003,0
+1,170,256,Best Director,2003,0
+1,172,NULL,Best Picture,2004,0
+1,172,259,Best Director,2004,0
+1,174,NULL,Best Picture,2005,0
+1,174,262,Best Director,2005,0
+1,176,NULL,Best Picture,2006,0
+1,176,265,Best Director,2006,0
+1,178,NULL,Best Picture,2007,0
+1,178,268,Best Director,2007,0
+1,180,NULL,Best Picture,2008,0
+1,180,271,Best Director,2008,0
+1,182,NULL,Best Picture,2009,0
+1,182,274,Best Director,2009,0
+1,184,NULL,Best Picture,2010,0
+1,184,277,Best Director,2010,0
+1,186,NULL,Best Picture,2011,0
+1,186,280,Best Director,2011,0
+1,188,NULL,Best Picture,2012,0
+1,188,283,Best Director,2012,0
+1,190,NULL,Best Picture,2013,0
+1,190,286,Best Director,2013,0
+1,192,NULL,Best Picture,2014,0
+1,192,289,Best Director,2014,0
+1,194,NULL,Best Picture,2015,0
+1,194,292,Best Director,2015,0
+1,196,NULL,Best Picture,2016,0
+1,196,295,Best Director,2016,0
+1,198,NULL,Best Picture,2017,0
+1,198,298,Best Director,2017,0
+1,200,NULL,Best Picture,2018,0
+1,200,301,Best Director,2018,0
+1,202,NULL,Best Picture,2019,0
+1,202,304,Best Director,2019,0
+1,204,NULL,Best Picture,2020,0
+1,204,307,Best Director,2020,0
