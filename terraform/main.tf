@@ -27,6 +27,11 @@ variable "image_tag" {
   type = string
 }
 
+variable "openrouter_api_key" {
+  type      = string
+  sensitive = true
+}
+
 module "vpc" {
   source = "./vpc"
 }
@@ -64,6 +69,7 @@ resource "aws_instance" "app" {
       -e SPRING_FLYWAY_USER=mandatory \
       -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
       -e SPRING_PROFILES_ACTIVE=demo-auth \
+      -e OPENROUTER_API_KEY="${var.openrouter_api_key}" \
       emilnorsker/mandatory-backend:${var.image_tag}
     docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:${var.image_tag}
     EOF
