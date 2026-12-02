@@ -36,7 +36,6 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: eu-north-1
           TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
-          TF_VAR_image_revision: ${{ github.sha }}
         run: |
           terraform init
           terraform apply -auto-approve

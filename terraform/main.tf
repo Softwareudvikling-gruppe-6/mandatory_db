@@ -23,11 +23,6 @@ variable "db_password" {
   sensitive = true
 }
 
-variable "image_revision" {
-  type    = string
-  default = "local"
-}
-
 module "vpc" {
   source = "./vpc"
 }
@@ -54,17 +49,20 @@ resource "aws_instance" "app" {
   vpc_security_group_ids      = [module.access.security_group_id]
   associate_public_ip_address = false
   user_data_replace_on_change = true
-  user_data = templatefile("${path.module}/user-data.sh.tftpl", {
-    backend_env = join("\n", [
-      "SPRING_DATASOURCE_URL=jdbc:mysql://${module.mysql.address}:3306/mandatory_db",
-      "SPRING_DATASOURCE_USERNAME=mandatory",
-      "SPRING_DATASOURCE_PASSWORD=${var.db_password}",
-      "SPRING_FLYWAY_USER=mandatory",
-      "SPRING_FLYWAY_PASSWORD=${var.db_password}",
-      "SPRING_PROFILES_ACTIVE=demo-auth",
-    ])
-    image_revision = var.image_revision
-  })
+  user_data                   = <<-EOF
+    #!/bin/bash
+    dnf install -y docker
+    systemctl enable --now docker
+    docker run -d --restart unless-stopped -p 8080:8080 \
+      -e SPRING_DATASOURCE_URL=jdbc:mysql://${module.mysql.address}:3306/mandatory_db \
+      -e SPRING_DATASOURCE_USERNAME=mandatory \
+      -e SPRING_DATASOURCE_PASSWORD=${var.db_password} \
+      -e SPRING_FLYWAY_USER=mandatory \
+      -e SPRING_FLYWAY_PASSWORD=${var.db_password} \
+      -e SPRING_PROFILES_ACTIVE=demo-auth \
+      emilnorsker/mandatory-backend:latest
+    docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:latest
+    EOF
 
   tags = {
     Name = "mandatory-db"
