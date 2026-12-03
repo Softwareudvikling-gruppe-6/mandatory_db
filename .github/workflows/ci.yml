@@ -30,7 +30,46 @@ jobs:
             sqlfluff/sqlfluff:4.5.0 \
             lint --dialect mysql --config /tmp/sqlfluff.cfg .
 
+  integration-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start MySQL
+        run: |
+          docker compose -f docker-compose.integration.yml up \
+            -d --wait --wait-timeout 120 mysql
+
+      - name: Initialize database and apply migrations
+        run: |
+          docker compose -f docker-compose.integration.yml up \
+            -d --build db-privileges
+
+          container_id=$(docker compose -f docker-compose.integration.yml ps -a -q db-privileges)
+          exit_code=$(docker wait "$container_id")
+          test "$exit_code" = "0"
+
+      - name: Run integration tests
+        run: |
+          docker compose -f docker-compose.integration.yml run \
+            --rm --no-deps integration-tests
+
+      - name: Print integration environment logs on failure
+        if: failure()
+        run: |
+          docker compose -f docker-compose.integration.yml ps -a
+          docker compose -f docker-compose.integration.yml logs --no-color
+
+      - name: Clean up integration environment
+        if: always()
+        run: |
+          docker compose -f docker-compose.integration.yml down \
+            -v --remove-orphans
+
   publish:
+    needs: [lint, integration-tests]
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/terraform_mdbs'
     runs-on: ubuntu-latest
     permissions:
