@@ -8,8 +8,8 @@ import org.neo4j.driver.GraphDatabase;
 
 public final class Migrator {
     public static void main(String[] args) {
-        if (args.length != 1 || !(args[0].equals("mongo") || args[0].equals("neo4j-check"))) {
-            System.err.println("Usage: java -jar migrator.jar <mongo|neo4j-check>");
+        if (args.length != 1 || !(args[0].equals("mongo") || args[0].equals("neo4j"))) {
+            System.err.println("Usage: java -jar migrator.jar <mongo|neo4j>");
             System.exit(2);
         }
         String stage = "configuration";
@@ -34,17 +34,14 @@ public final class Migrator {
                 return;
             }
 
-            stage = "Neo4j RETURN 1";
+            stage = "Neo4j migration and verification";
             String neo4jUri = required("NEO4J_URI");
             String neo4jUser = required("NEO4J_USER");
             String neo4jPassword = required("NEO4J_PASSWORD");
             try (var driver = GraphDatabase.driver(neo4jUri, AuthTokens.basic(neo4jUser, neo4jPassword));
                  var session = driver.session()) {
-                if (session.run("RETURN 1").single().get(0).asInt() != 1) {
-                    throw new IllegalStateException("Unexpected query result");
-                }
+                Neo4jWriter.migrate(session, snapshot);
             }
-            System.out.println("Neo4j RETURN 1 OK");
         } catch (Exception e) {
             // Driver exception messages can contain connection strings or account details.
             System.err.printf("Migration failed during %s (%s)%n", stage, e.getClass().getSimpleName());
