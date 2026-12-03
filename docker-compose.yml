@@ -95,7 +95,7 @@ services:
   migrator-neo4j:
     <<: *migrator
     profiles: ["migration-neo4j"]
-    command: ["neo4j-check"]
+    command: ["neo4j"]
     environment:
       <<: *migrator-mysql
       NEO4J_URI: bolt://neo4j:7687

@@ -56,17 +56,25 @@ docker compose run --rm --build migrator-mongo
 
 Look for `OK` next to all 23 table counts. You can run the command again with the same data without creating duplicates.
 
-To see a movie, connect MongoDB Compass to `mongodb://127.0.0.1:27017`, open `mandatory_db` → `movies`, and filter by `{ "title": "Blade Runner" }`.
+To find a movie in MongoDB Compass, connect to `mongodb://127.0.0.1:27017` and open `mandatory_db` → `movies`. Replace `<MOVIE TITLE>` in the filter `{ "title": "<MOVIE TITLE>" }` with a title from your data.
 
-### Check the Neo4j connection
+### Migrate MySQL data to Neo4j
 
-Set `NEO4J_PASSWORD` in `.env` and run:
+Set `NEO4J_PASSWORD` in `.env`, and run the migrator from the project directory.
 
 ```sh
 docker compose run --rm --build migrator-neo4j
 ```
 
-This job reads the source counts and checks the connection with `RETURN 1`. Writing graph data is planned for PR3.
+Look for `OK` next to all 23 table counts and a final line with the number of verified nodes and relationships. You can run the command again with the same data without creating duplicates.
+
+To see a movie and its relationships, open Neo4j Browser at `http://localhost:7474` and sign in as `neo4j` with your `NEO4J_PASSWORD`. Replace `<MOVIE TITLE>` with a title from your data and run this query.
+
+```cypher
+MATCH (movie:Movie {title: '<MOVIE TITLE>'})
+OPTIONAL MATCH (movie)-[r]-(connectedNode)
+RETURN movie, r, connectedNode
+```
 
 ## starting the backups
 
