@@ -1,6 +1,6 @@
-
 package dk.kea.mandatorydb;
 
+import jakarta.servlet.DispatcherType;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
@@ -62,10 +62,12 @@ public class SecurityConfig {
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(
                         (request, response, exception) -> response.setStatus(401)))
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 "/swagger-ui.html", "/swagger-ui/**", API_DOCS_PATTERN)
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/watchlists").authenticated()
                         .requestMatchers(HttpMethod.GET, "/watchlists/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/movies/*/my-rating").authenticated()

@@ -71,7 +71,12 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true
       APP_DB_PASSWORD: '11111111111111111111111111111111'
-    command: ['sh', '-ec', 'mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B -Dtest=MovieIntegrationTest,AuthIntegrationTest,GenerateDocumentsTest test']
+      MIGRATION_DB_PASSWORD: '22222222222222222222222222222222'
+      BACKUP_DB_PASSWORD: '33333333333333333333333333333333'
+      ADMIN_DB_PASSWORD: '44444444444444444444444444444444'
+      READONLY_DB_PASSWORD: '55555555555555555555555555555555'
+      RESTRICTED_DB_PASSWORD: '66666666666666666666666666666666'
+    command: ['sh', '-ec', 'mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B "-Dtest=**/integration/*Test" test']
     depends_on:
       db-privileges:
         condition: service_completed_successfully

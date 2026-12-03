@@ -30,7 +30,25 @@ jobs:
             sqlfluff/sqlfluff:4.5.0 \
             lint --dialect mysql --config /tmp/sqlfluff.cfg .
 
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run integration tests
+        run: |
+          docker compose -f docker-compose.integration.yml up \
+            --build \
+            --exit-code-from integration-tests
+
+      - name: Clean up integration environment
+        if: always()
+        run: |
+          docker compose -f docker-compose.integration.yml down \
+            -v --remove-orphans
+
   publish:
+    needs: [lint, integration-tests]
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/terraform_mdbs'
     runs-on: ubuntu-latest
     permissions:
