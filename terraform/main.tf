@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.74.0"
     }
+    neo4jaura = {
+      source  = "neo4j-labs/neo4jaura"
+      version = "1.2.0"
+    }
   }
 
   backend "s3" {
@@ -96,6 +100,41 @@ module "mysql" {
 
 module "mongo" {
   source = "./mongo"
+}
+
+resource "aws_docdb_subnet_group" "mongo" {
+  name       = "mandatory-db"
+  subnet_ids = module.vpc.subnet_ids
+}
+
+resource "aws_docdb_cluster" "mongo" {
+  cluster_identifier     = "mandatory-db-mongo"
+  engine                 = "docdb"
+  engine_version         = "8.0.3"
+  master_username        = "mandatory"
+  master_password        = var.db_password
+  db_subnet_group_name   = aws_docdb_subnet_group.mongo.name
+  vpc_security_group_ids = [module.access.security_group_id]
+  skip_final_snapshot    = true
+}
+
+resource "aws_docdb_cluster_instance" "mongo" {
+  identifier         = "mandatory-db-mongo"
+  cluster_identifier = aws_docdb_cluster.mongo.id
+  instance_class     = "db.t4g.medium"
+}
+
+data "neo4jaura_projects" "this" {}
+
+resource "neo4jaura_instance" "neo4j" {
+  name           = "mandatory-db"
+  cloud_provider = "aws"
+  region         = "eu-north-1"
+  memory         = "1GB"
+  storage        = "2GB"
+  type           = "professional-db"
+  version        = "5"
+  project_id     = data.neo4jaura_projects.this.projects[0].id
 }
 
 moved {
