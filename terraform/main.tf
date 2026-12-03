@@ -108,14 +108,15 @@ resource "aws_docdb_subnet_group" "mongo" {
 }
 
 resource "aws_docdb_cluster" "mongo" {
-  cluster_identifier     = "mandatory-db-mongo"
-  engine                 = "docdb"
-  engine_version         = "8.0.3"
-  master_username        = "mandatory"
-  master_password        = var.db_password
-  db_subnet_group_name   = aws_docdb_subnet_group.mongo.name
-  vpc_security_group_ids = [module.access.security_group_id]
-  skip_final_snapshot    = true
+  cluster_identifier              = "mandatory-db-mongo"
+  engine                          = "docdb"
+  engine_version                  = "8.0.3"
+  master_username                 = "mandatory"
+  master_password                 = var.db_password
+  db_subnet_group_name            = aws_docdb_subnet_group.mongo.name
+  vpc_security_group_ids          = [module.access.security_group_id]
+  enabled_cloudwatch_logs_exports = ["audit", "profiler"]
+  skip_final_snapshot             = true
 }
 
 resource "aws_docdb_cluster_instance" "mongo" {
