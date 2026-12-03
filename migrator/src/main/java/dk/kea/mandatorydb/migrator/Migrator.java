@@ -8,28 +8,36 @@ import org.neo4j.driver.GraphDatabase;
 
 public final class Migrator {
     public static void main(String[] args) {
+        if (args.length != 1 || !(args[0].equals("mongo") || args[0].equals("neo4j-check"))) {
+            System.err.println("Usage: java -jar migrator.jar <mongo|neo4j-check>");
+            System.exit(2);
+        }
         String stage = "configuration";
         try {
             String jdbcUrl = required("SPRING_DATASOURCE_URL");
             String mysqlUser = required("SPRING_DATASOURCE_USERNAME");
             String mysqlPassword = required("SPRING_DATASOURCE_PASSWORD");
-            String mongoUri = required("SPRING_MONGODB_URI");
-            String neo4jUri = required("NEO4J_URI");
-            String neo4jUser = required("NEO4J_USER");
-            String neo4jPassword = required("NEO4J_PASSWORD");
-
             stage = "MySQL snapshot";
             var snapshot = MySqlReader.read(jdbcUrl, mysqlUser, mysqlPassword);
             snapshot.forEach((table, rows) -> System.out.printf("%s: %d%n", table, rows.size()));
 
-            stage = "MongoDB ping";
-            var mongo = new ConnectionString(mongoUri);
-            try (var client = MongoClients.create(mongo)) {
-                client.getDatabase(mongo.getDatabase()).runCommand(new Document("ping", 1));
+            if (args[0].equals("mongo")) {
+                stage = "MongoDB ping";
+                var mongo = new ConnectionString(required("SPRING_MONGODB_URI"));
+                try (var client = MongoClients.create(mongo)) {
+                    var database = client.getDatabase(mongo.getDatabase());
+                    database.runCommand(new Document("ping", 1));
+                    System.out.println("MongoDB ping OK");
+                    stage = "MongoDB migration and verification";
+                    MongoWriter.migrate(database, snapshot);
+                }
+                return;
             }
-            System.out.println("MongoDB ping OK");
 
             stage = "Neo4j RETURN 1";
+            String neo4jUri = required("NEO4J_URI");
+            String neo4jUser = required("NEO4J_USER");
+            String neo4jPassword = required("NEO4J_PASSWORD");
             try (var driver = GraphDatabase.driver(neo4jUri, AuthTokens.basic(neo4jUser, neo4jPassword));
                  var session = driver.session()) {
                 if (session.run("RETURN 1").single().get(0).asInt() != 1) {

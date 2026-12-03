@@ -44,6 +44,30 @@ CREATE TABLE user_account (
 ```
 
 
+## Migrator setup
+
+### Migrate MySQL data to MongoDB
+
+Complete the one-time [local setup](#local-setup), then run the migrator from the project directory.
+
+```sh
+docker compose run --rm --build migrator-mongo
+```
+
+Look for `OK` next to all 23 table counts. You can run the command again with the same data without creating duplicates.
+
+To see a movie, connect MongoDB Compass to `mongodb://127.0.0.1:27017`, open `mandatory_db` → `movies`, and filter by `{ "title": "Blade Runner" }`.
+
+### Check the Neo4j connection
+
+Set `NEO4J_PASSWORD` in `.env` and run:
+
+```sh
+docker compose run --rm --build migrator-neo4j
+```
+
+This job reads the source counts and checks the connection with `RETURN 1`. Writing graph data is planned for PR3.
+
 ## starting the backups
 
 look at [database security](docs/database-security.md) for documentation on how it works.
