@@ -22,8 +22,24 @@ jobs:
           terraform_version: 1.17.2
           terraform_wrapper: false
 
-      - name: Build migrator
-        run: docker build -t migrator migrator
+      - name: Publish images
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          TAG: ${{ github.sha }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login -u emilnorsker --password-stdin
+          docker build -t "emilnorsker/mandatory-migrator:$TAG" migrator
+          docker push "emilnorsker/mandatory-migrator:$TAG"
+          docker build -t flyway-base docker/flyway
+          docker build -t "emilnorsker/mandatory-flyway:$TAG" -f - . <<'EOF'
+          FROM flyway-base
+          USER root
+          COPY backend/src/main/resources/db/migration /flyway/sql
+          COPY backend/src/main/resources/db/fixtures /flyway/fixtures
+          RUN chmod -R a+rX /flyway/sql /flyway/fixtures
+          USER flyway
+          EOF
+          docker push "emilnorsker/mandatory-flyway:$TAG"
 
       - name: Migrate
         working-directory: terraform
@@ -33,10 +49,12 @@ jobs:
           AWS_DEFAULT_REGION: eu-north-1
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           TARGET: ${{ inputs.target }}
+          TAG: ${{ github.sha }}
         run: |
           set -eu
           terraform init
           state=$(terraform state pull)
+          instance=$(jq -er '.resources[] | select(.type=="aws_instance" and .name=="app") | .instances[0].attributes.id' <<<"$state")
           mysql=$(jq -er '.resources[] | select(.module=="module.mysql" and .type=="aws_db_instance") | .instances[0].attributes.address' <<<"$state")
           mongo=$(jq -er '.resources[] | select(.type=="aws_docdb_cluster" and .name=="mongo") | .instances[0].attributes.endpoint' <<<"$state")
           neo4j_uri=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.connection_url' <<<"$state")
@@ -44,12 +62,58 @@ jobs:
           neo4j_password=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.password' <<<"$state")
           echo "::add-mask::${neo4j_password}"
           encoded=$(jq -nr --arg p "$DB_PASSWORD" '$p|@uri')
-          docker run --rm \
-            -e SPRING_DATASOURCE_URL="jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false" \
-            -e SPRING_DATASOURCE_USERNAME=mandatory \
-            -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
-            -e NEO4J_URI="$neo4j_uri" \
-            -e NEO4J_USER="$neo4j_user" \
-            -e NEO4J_PASSWORD="$neo4j_password" \
-            -e SPRING_MONGODB_URI="mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false" \
-            migrator "$TARGET"
+          echo "::add-mask::${encoded}"
+          online=$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=${instance}" --query "InstanceInformationList[0].PingStatus" --output text)
+          echo "Systems Manager status for ${instance}: ${online}"
+          if [ "$online" != "Online" ]; then
+            echo "The app instance is not online in Systems Manager."
+            exit 1
+          fi
+          password=$(printf '%q' "$DB_PASSWORD")
+          flyway_url=$(printf '%q' "jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowLoadLocalInfile=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10")
+          mysql_url=$(printf '%q' "jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false")
+          neo4j_uri_q=$(printf '%q' "$neo4j_uri")
+          neo4j_user_q=$(printf '%q' "$neo4j_user")
+          neo4j_password_q=$(printf '%q' "$neo4j_password")
+          mongo_uri_q=$(printf '%q' "mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false")
+          flyway_image="emilnorsker/mandatory-flyway:${TAG}"
+          migrator_image="emilnorsker/mandatory-migrator:${TAG}"
+          script=$(cat <<EOF
+          set -eu
+          echo Applying MySQL migrations
+          docker pull ${flyway_image}
+          docker run --rm -e FLYWAY_URL=${flyway_url} -e FLYWAY_USER=mandatory -e FLYWAY_PASSWORD=${password} -e FLYWAY_DRIVER=com.mysql.cj.jdbc.Driver ${flyway_image} migrate
+          echo Reading MySQL
+          docker pull ${migrator_image}
+          docker run --rm -e SPRING_DATASOURCE_URL=${mysql_url} -e SPRING_DATASOURCE_USERNAME=mandatory -e SPRING_DATASOURCE_PASSWORD=${password} -e NEO4J_URI=${neo4j_uri_q} -e NEO4J_USER=${neo4j_user_q} -e NEO4J_PASSWORD=${neo4j_password_q} -e SPRING_MONGODB_URI=${mongo_uri_q} ${migrator_image} ${TARGET}
+          EOF
+          )
+          jq -n --arg script "$script" '{commands: [$script]}' > /tmp/ssm.json
+          command_id=$(aws ssm send-command --instance-ids "$instance" --document-name AWS-RunShellScript --timeout-seconds 900 --comment "migrate ${TARGET}" --parameters file:///tmp/ssm.json --query Command.CommandId --output text)
+          rm -f /tmp/ssm.json
+          echo "Command ${command_id}"
+          for _ in $(seq 1 180); do
+            if ! invocation=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" --output json 2>/tmp/ssm-err); then
+              if grep -q InvocationDoesNotExist /tmp/ssm-err; then
+                sleep 5
+                continue
+              fi
+              cat /tmp/ssm-err
+              exit 1
+            fi
+            status=$(jq -r .Status <<<"$invocation")
+            case "$status" in
+              Pending|InProgress|Delayed) sleep 5; continue ;;
+            esac
+            echo "---- output ----"
+            jq -r .StandardOutputContent <<<"$invocation"
+            echo "---- error ----"
+            jq -r .StandardErrorContent <<<"$invocation"
+            if [ "$status" != "Success" ]; then
+              echo "Migration command status: ${status}"
+              exit 1
+            fi
+            exit 0
+          done
+          echo "Timed out waiting for the migration command."
+          exit 1

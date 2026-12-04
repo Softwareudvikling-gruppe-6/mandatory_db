@@ -83,6 +83,7 @@ final class MySqlReader {
             return List.copyOf(rows);
         } catch (SQLException e) {
             System.err.println("Could not read MySQL table " + table.name());
+            System.err.println(e.getMessage());
             throw e;
         }
     }
