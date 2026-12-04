@@ -26,6 +26,9 @@ public class AppUser {
     @Column(name = "is_active", nullable = false)
     private Boolean active;
 
+    @Column(name = "app_role", nullable = false, insertable = false, updatable = false)
+    private String role;
+
     protected AppUser() {
     }
 
@@ -42,5 +45,9 @@ public class AppUser {
 
     public String getUsername() {
         return username;
+    }
+
+    public String getRole() {
+        return role;
     }
 }
