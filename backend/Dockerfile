@@ -14,6 +14,8 @@ RUN groupadd --system appgroup && \
     useradd --system --gid appgroup appuser
 
 COPY --from=build /app/target/mandatory-db-0.0.1-SNAPSHOT.jar app.jar
+COPY src/main/resources/db/fixtures /flyway/fixtures
+RUN chown -R appuser:appgroup /flyway/fixtures
 
 USER appuser
 
