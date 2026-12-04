@@ -1,5 +1,8 @@
 package dk.kea.mandatorydb.migrator;
 
+import java.util.List;
+import java.util.Map;
+
 import com.mongodb.ConnectionString;
 import com.mongodb.client.MongoClients;
 import org.bson.Document;
@@ -18,8 +21,18 @@ public final class Migrator {
             String mysqlUser = required("SPRING_DATASOURCE_USERNAME");
             String mysqlPassword = required("SPRING_DATASOURCE_PASSWORD");
             stage = "MySQL snapshot";
-            var snapshot = MySqlReader.read(jdbcUrl, mysqlUser, mysqlPassword);
-            snapshot.forEach((table, rows) -> System.out.printf("%s: %d%n", table, rows.size()));
+            System.out.println("Reading MySQL");
+            System.out.flush();
+            Map<String, List<Map<String, Object>>> snapshot = MySqlReader.read(jdbcUrl, mysqlUser, mysqlPassword);
+            int mysqlRows = 0;
+            for (String table : snapshot.keySet()) {
+                List<Map<String, Object>> rows = snapshot.get(table);
+                int count = rows.size();
+                mysqlRows = mysqlRows + count;
+                System.out.println("MySQL " + table + ": " + count);
+            }
+            System.out.println("MySQL rows read: " + mysqlRows);
+            System.out.flush();
 
             if (args[0].equals("mongo")) {
                 stage = "MongoDB ping";
@@ -45,6 +58,8 @@ public final class Migrator {
         } catch (Exception e) {
             // Driver exception messages can contain connection strings or account details.
             System.err.printf("Migration failed during %s (%s)%n", stage, e.getClass().getSimpleName());
+            System.err.println("No rows were verified.");
+            System.err.flush();
             System.exit(1);
         }
     }
