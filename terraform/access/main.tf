@@ -20,6 +20,13 @@ resource "aws_security_group" "app" {
     self      = true
   }
 
+  ingress {
+    from_port = 27017
+    to_port   = 27017
+    protocol  = "tcp"
+    self      = true
+  }
+
   egress {
     from_port   = 0
     to_port     = 0

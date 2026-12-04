@@ -6,6 +6,7 @@ on:
       - main
       - cursor/ec2-elastic-ip-e3cf
       - cursor/openrouter-key-e3cf
+      - cursor/managed-mongo-neo4j-8b96
 
 jobs:
   deploy:
@@ -41,6 +42,8 @@ jobs:
           TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
           TF_VAR_image_tag: ${{ github.sha }}
           TF_VAR_openrouter_api_key: ${{ secrets.OPEN_ROUTER_KEY }}
+          AURA_CLIENT_ID: ${{ secrets.AURA_CLIENT_ID }}
+          AURA_CLIENT_SECRET: ${{ secrets.AURA_CLIENT_SECRET }}
         run: |
           if [ -z "$TF_VAR_openrouter_api_key" ]; then
             echo "The OPEN_ROUTER_KEY secret is not set."

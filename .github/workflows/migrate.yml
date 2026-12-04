@@ -1,0 +1,55 @@
+name: Migrate
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Database to load from MySQL
+        required: true
+        type: choice
+        options:
+          - neo4j
+          - mongo
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Build migrator
+        run: docker build -t migrator migrator
+
+      - name: Migrate
+        working-directory: terraform
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: eu-north-1
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -eu
+          terraform init
+          state=$(terraform state pull)
+          mysql=$(jq -er '.resources[] | select(.module=="module.mysql" and .type=="aws_db_instance") | .instances[0].attributes.address' <<<"$state")
+          mongo=$(jq -er '.resources[] | select(.type=="aws_docdb_cluster" and .name=="mongo") | .instances[0].attributes.endpoint' <<<"$state")
+          neo4j_uri=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.connection_url' <<<"$state")
+          neo4j_user=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.username' <<<"$state")
+          neo4j_password=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.password' <<<"$state")
+          echo "::add-mask::${neo4j_password}"
+          encoded=$(jq -nr --arg p "$DB_PASSWORD" '$p|@uri')
+          docker run --rm \
+            -e SPRING_DATASOURCE_URL="jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false" \
+            -e SPRING_DATASOURCE_USERNAME=mandatory \
+            -e SPRING_DATASOURCE_PASSWORD \
+            -e NEO4J_URI="$neo4j_uri" \
+            -e NEO4J_USER="$neo4j_user" \
+            -e NEO4J_PASSWORD="$neo4j_password" \
+            -e SPRING_MONGODB_URI="mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false" \
+            migrator "$TARGET"
