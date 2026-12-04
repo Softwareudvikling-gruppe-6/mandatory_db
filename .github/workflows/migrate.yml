@@ -47,7 +47,7 @@ jobs:
           docker run --rm \
             -e SPRING_DATASOURCE_URL="jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false" \
             -e SPRING_DATASOURCE_USERNAME=mandatory \
-            -e SPRING_DATASOURCE_PASSWORD \
+            -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
             -e NEO4J_URI="$neo4j_uri" \
             -e NEO4J_USER="$neo4j_user" \
             -e NEO4J_PASSWORD="$neo4j_password" \
