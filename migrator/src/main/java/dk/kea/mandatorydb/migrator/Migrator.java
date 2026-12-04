@@ -1,5 +1,8 @@
 package dk.kea.mandatorydb.migrator;
 
+import java.util.List;
+import java.util.Map;
+
 import com.mongodb.ConnectionString;
 import com.mongodb.client.MongoClients;
 import org.bson.Document;
@@ -20,14 +23,15 @@ public final class Migrator {
             stage = "MySQL snapshot";
             System.out.println("Reading MySQL");
             System.out.flush();
-            var snapshot = MySqlReader.read(jdbcUrl, mysqlUser, mysqlPassword);
+            Map<String, List<Map<String, Object>>> snapshot = MySqlReader.read(jdbcUrl, mysqlUser, mysqlPassword);
             int mysqlRows = 0;
-            for (var table : snapshot.entrySet()) {
-                int count = table.getValue().size();
+            for (String table : snapshot.keySet()) {
+                List<Map<String, Object>> rows = snapshot.get(table);
+                int count = rows.size();
                 mysqlRows = mysqlRows + count;
-                System.out.printf("MySQL %s: %d%n", table.getKey(), count);
+                System.out.println("MySQL " + table + ": " + count);
             }
-            System.out.printf("MySQL rows read: %d%n", mysqlRows);
+            System.out.println("MySQL rows read: " + mysqlRows);
             System.out.flush();
 
             if (args[0].equals("mongo")) {
