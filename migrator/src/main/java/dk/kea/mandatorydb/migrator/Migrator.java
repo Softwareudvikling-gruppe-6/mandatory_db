@@ -22,8 +22,11 @@ public final class Migrator {
             System.out.flush();
             var snapshot = MySqlReader.read(jdbcUrl, mysqlUser, mysqlPassword);
             int mysqlRows = 0;
-            for (var rows : snapshot.values()) mysqlRows += rows.size();
-            snapshot.forEach((table, rows) -> System.out.printf("MySQL %s: %d%n", table, rows.size()));
+            for (var table : snapshot.entrySet()) {
+                int count = table.getValue().size();
+                mysqlRows = mysqlRows + count;
+                System.out.printf("MySQL %s: %d%n", table.getKey(), count);
+            }
             System.out.printf("MySQL rows read: %d%n", mysqlRows);
             System.out.flush();
 
