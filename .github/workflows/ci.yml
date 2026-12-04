@@ -12,6 +12,9 @@ jobs:
       - name: Verify CSV fixture checksums
         run: python3 scripts/verify_fixtures.py
 
+      - name: Check migration command builder
+        run: python3 scripts/run-managed-migration.py self-test
+
       - name: Checkstyle
         run: |
           docker run --rm \

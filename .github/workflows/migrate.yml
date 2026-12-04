@@ -1,0 +1,50 @@
+name: Migrate
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Database to load from MySQL
+        required: true
+        type: choice
+        default: both
+        options:
+          - both
+          - neo4j
+          - mongo
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Publish migrator image
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login -u emilnorsker --password-stdin
+          docker build -t "emilnorsker/mandatory-migrator:$IMAGE_TAG" migrator
+          docker push "emilnorsker/mandatory-migrator:$IMAGE_TAG"
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Load managed databases
+        working-directory: terraform
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: eu-north-1
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          MIGRATOR_IMAGE: emilnorsker/mandatory-migrator:${{ github.sha }}
+        run: |
+          terraform init
+          python3 ../scripts/run-managed-migration.py "${{ inputs.target }}"
