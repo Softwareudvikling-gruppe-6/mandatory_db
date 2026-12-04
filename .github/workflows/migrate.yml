@@ -22,8 +22,14 @@ jobs:
           terraform_version: 1.17.2
           terraform_wrapper: false
 
-      - name: Build migrator
-        run: docker build -t migrator migrator
+      - name: Publish migrator image
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          IMAGE: emilnorsker/mandatory-migrator:${{ github.sha }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login -u emilnorsker --password-stdin
+          docker build -t "$IMAGE" migrator
+          docker push "$IMAGE"
 
       - name: Migrate
         working-directory: terraform
@@ -33,10 +39,14 @@ jobs:
           AWS_DEFAULT_REGION: eu-north-1
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           TARGET: ${{ inputs.target }}
+          IMAGE: emilnorsker/mandatory-migrator:${{ github.sha }}
         run: |
           set -eu
-          terraform init
+          echo "::group::Terraform"
+          terraform init -input=false
+          echo "::endgroup::"
           state=$(terraform state pull)
+          instance=$(jq -er '.resources[] | select(.type=="aws_instance" and .name=="app") | .instances[0].attributes.id' <<<"$state")
           mysql=$(jq -er '.resources[] | select(.module=="module.mysql" and .type=="aws_db_instance") | .instances[0].attributes.address' <<<"$state")
           mongo=$(jq -er '.resources[] | select(.type=="aws_docdb_cluster" and .name=="mongo") | .instances[0].attributes.endpoint' <<<"$state")
           neo4j_uri=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.connection_url' <<<"$state")
@@ -44,12 +54,46 @@ jobs:
           neo4j_password=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.password' <<<"$state")
           echo "::add-mask::${neo4j_password}"
           encoded=$(jq -nr --arg p "$DB_PASSWORD" '$p|@uri')
-          docker run --rm \
-            -e SPRING_DATASOURCE_URL="jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false" \
-            -e SPRING_DATASOURCE_USERNAME=mandatory \
-            -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
-            -e NEO4J_URI="$neo4j_uri" \
-            -e NEO4J_USER="$neo4j_user" \
-            -e NEO4J_PASSWORD="$neo4j_password" \
-            -e SPRING_MONGODB_URI="mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false" \
-            migrator "$TARGET"
+          echo "::add-mask::${encoded}"
+          online=$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=${instance}" --query "InstanceInformationList[0].PingStatus" --output text)
+          if [ "$online" != "Online" ]; then
+            echo "The app instance is not online in Systems Manager. No rows were verified."
+            exit 1
+          fi
+          b64=$(printf '%s\n' \
+            "SPRING_DATASOURCE_URL=jdbc:mysql://${mysql}:3306/mandatory_db?connectTimeout=10000&allowPublicKeyRetrieval=true&allowMultiQueries=false" \
+            "SPRING_DATASOURCE_USERNAME=mandatory" \
+            "SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}" \
+            "NEO4J_URI=${neo4j_uri}" \
+            "NEO4J_USER=${neo4j_user}" \
+            "NEO4J_PASSWORD=${neo4j_password}" \
+            "SPRING_MONGODB_URI=mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false&serverSelectionTimeoutMS=10000" \
+            | base64 -w0)
+          jq -n --arg b64 "$b64" --arg image "$IMAGE" --arg target "$TARGET" \
+            '{commands: ["set -eu", "umask 077", "trap \"rm -f /tmp/migrator.env\" EXIT", ("printf %s '\''" + $b64 + "'\'' | base64 -d > /tmp/migrator.env"), "echo Reading MySQL", ("docker pull " + $image), ("docker run --rm --env-file /tmp/migrator.env " + $image + " " + $target)]}' \
+            > /tmp/ssm-params.json
+          command_id=$(aws ssm send-command --instance-ids "$instance" --document-name AWS-RunShellScript --timeout-seconds 900 --comment "migrate ${TARGET}" --parameters file:///tmp/ssm-params.json --query Command.CommandId --output text)
+          rm -f /tmp/ssm-params.json
+          echo "Reading MySQL on ${instance} (${command_id})"
+          for _ in $(seq 1 180); do
+            if invocation=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" --output json 2>/dev/null); then
+              status=$(jq -r .Status <<<"$invocation")
+              case "$status" in
+                Pending|InProgress|Delayed) sleep 5; continue ;;
+              esac
+              jq -r .StandardOutputContent <<<"$invocation" | tee /tmp/migration.txt
+              jq -r .StandardErrorContent <<<"$invocation" >&2
+              {
+                echo "## Migration"
+                echo
+                echo '```'
+                cat /tmp/migration.txt
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+              test "$status" = Success
+              exit
+            fi
+            sleep 5
+          done
+          echo "Timed out waiting for the migration. No rows were verified."
+          exit 1

@@ -18,8 +18,14 @@ public final class Migrator {
             String mysqlUser = required("SPRING_DATASOURCE_USERNAME");
             String mysqlPassword = required("SPRING_DATASOURCE_PASSWORD");
             stage = "MySQL snapshot";
+            System.out.println("Reading MySQL");
+            System.out.flush();
             var snapshot = MySqlReader.read(jdbcUrl, mysqlUser, mysqlPassword);
-            snapshot.forEach((table, rows) -> System.out.printf("%s: %d%n", table, rows.size()));
+            int mysqlRows = 0;
+            for (var rows : snapshot.values()) mysqlRows += rows.size();
+            snapshot.forEach((table, rows) -> System.out.printf("MySQL %s: %d%n", table, rows.size()));
+            System.out.printf("MySQL rows read: %d%n", mysqlRows);
+            System.out.flush();
 
             if (args[0].equals("mongo")) {
                 stage = "MongoDB ping";
@@ -45,6 +51,8 @@ public final class Migrator {
         } catch (Exception e) {
             // Driver exception messages can contain connection strings or account details.
             System.err.printf("Migration failed during %s (%s)%n", stage, e.getClass().getSimpleName());
+            System.err.println("No rows were verified.");
+            System.err.flush();
             System.exit(1);
         }
     }
