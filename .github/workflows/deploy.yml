@@ -6,6 +6,7 @@ on:
       - main
       - cursor/ec2-elastic-ip-e3cf
       - cursor/openrouter-key-e3cf
+      - cursor/managed-mongo-neo4j-8b96
 
 jobs:
   deploy:
