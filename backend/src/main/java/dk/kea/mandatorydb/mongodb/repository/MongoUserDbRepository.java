@@ -3,16 +3,10 @@ package dk.kea.mandatorydb.mongodb.repository;
 import dk.kea.mandatorydb.mongodb.model.UserDocument;
 import java.util.Optional;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 
-public interface MongoUserDbRepository extends MongoRepository<UserDocument, String> {
+public interface MongoUserDbRepository extends MongoRepository<UserDocument, Integer> {
 
-    Optional<UserDocument> findByEmailNormalizedAndActiveTrue(String emailNormalized);
-
-    Optional<UserDocument> findByEmailIgnoreCaseAndActiveTrue(String email);
-
-    boolean existsByEmailIgnoreCase(String email);
-
-    Optional<UserDocument> findByUsername(String username);
-
-    UserDocument findFirstByOrderByUserIdDesc();
+    @Query(value = "{ 'email': ?0, 'isActive': true }", collation = "{ 'locale': 'en', 'strength': 2 }")
+    Optional<UserDocument> findActiveByEmail(String email);
 }

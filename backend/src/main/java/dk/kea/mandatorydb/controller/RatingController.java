@@ -4,13 +4,11 @@ import dk.kea.mandatorydb.dto.rating.RatingRequest;
 import dk.kea.mandatorydb.dto.rating.RatingResponse;
 import dk.kea.mandatorydb.dto.auth.UserResponse;
 import dk.kea.mandatorydb.service.RatingService;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@Profile("mysql")
 public class RatingController {
     private final RatingService ratingService;
 

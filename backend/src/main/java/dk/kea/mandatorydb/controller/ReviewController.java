@@ -4,7 +4,6 @@ import dk.kea.mandatorydb.dto.review.ReviewRequest;
 import dk.kea.mandatorydb.dto.review.ReviewResponse;
 import dk.kea.mandatorydb.dto.auth.UserResponse;
 import dk.kea.mandatorydb.service.ReviewService;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@Profile("mysql")
 public class ReviewController {
     private final ReviewService reviewService;
 

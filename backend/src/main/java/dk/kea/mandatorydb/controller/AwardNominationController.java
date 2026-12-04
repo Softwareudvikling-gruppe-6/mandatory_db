@@ -3,14 +3,12 @@ package dk.kea.mandatorydb.controller;
 import dk.kea.mandatorydb.dto.awardnomination.AwardNominationRequest;
 import dk.kea.mandatorydb.dto.awardnomination.AwardNominationResponse;
 import dk.kea.mandatorydb.service.AwardNominationService;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@Profile("mysql")
 public class AwardNominationController {
     private final AwardNominationService nominationService;
 

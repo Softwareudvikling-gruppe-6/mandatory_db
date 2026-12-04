@@ -1,4 +1,4 @@
-package dk.kea.mandatorydb.repository;
+package dk.kea.mandatorydb.mysql.repository;
 
 import dk.kea.mandatorydb.mysql.model.WatchlistMovie;
 import org.springframework.data.domain.Pageable;
@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface WatchlistMovieRepository extends JpaRepository<WatchlistMovie, WatchlistMovie.Id> {
+public interface JpaWatchlistMovieRepository extends JpaRepository<WatchlistMovie, WatchlistMovie.Id> {
     interface MovieSummary {
         Integer getMovieId();
         String getTitle();

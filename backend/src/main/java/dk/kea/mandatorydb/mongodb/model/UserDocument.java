@@ -1,47 +1,45 @@
 package dk.kea.mandatorydb.mongodb.model;
 
+import java.math.BigDecimal;
+import java.util.List;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
 
+/**
+ * A document in "users". Watchlists are embedded because they are always read through their owner.
+ * The user's ratings and reviews are copies of the ones on the movie, so "my ratings" and "my reviews"
+ * are one read. Each copy references the movie by movieId.
+ */
 @Document(collection = "users")
-public class UserDocument {
+public record UserDocument(
+        @Id Integer userId,
+        String username,
+        String email,
+        String passwordHash,
+        String createdAt,
+        Boolean isActive,
+        String appRole,
+        List<Watchlist> watchlists,
+        List<Rating> ratings,
+        List<Review> reviews) {
 
-    @Id
-    private String id;
-
-    @Indexed(unique = true)
-    private Integer userId;
-
-    @Indexed(unique = true)
-    private String username;
-
-    @Indexed(unique = true)
-    private String email;
-
-    @Indexed(unique = true, sparse = true)
-    private String emailNormalized;
-
-    private String passwordHash;
-    private String role;
-    private Boolean active;
-
-    public UserDocument() {
+    public record Watchlist(Integer watchlistId, Integer userId, String name, String description, Boolean isPublic,
+                            String createdAt, List<WatchlistMovie> movies) {
     }
 
-    public String getId() { return id; }
-    public Integer getUserId() { return userId; }
-    public String getUsername() { return username; }
-    public String getEmail() { return email; }
-    public String getEmailNormalized() { return emailNormalized; }
-    public String getPasswordHash() { return passwordHash; }
-    public String getRole() { return role; }
-    public Boolean getActive() { return active; }
-    public void setUserId(Integer userId) { this.userId = userId; }
-    public void setUsername(String username) { this.username = username; }
-    public void setEmail(String email) { this.email = email; }
-    public void setEmailNormalized(String emailNormalized) { this.emailNormalized = emailNormalized; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
-    public void setRole(String role) { this.role = role; }
-    public void setActive(Boolean active) { this.active = active; }
+    /** References the movie by ID. The title is read from "movies" so it is always current. */
+    public record WatchlistMovie(Integer movieId, String addedAt) {
+    }
+
+    /** The user's copy of a rating. It references the movie. */
+    public record Rating(Integer ratingId, Integer movieId, @Field(targetType = FieldType.DECIMAL128) BigDecimal score,
+                         String createdAt) {
+    }
+
+    /** The user's copy of a review. It references the movie. */
+    public record Review(Integer reviewId, Integer movieId, String title, String reviewText, String createdAt,
+                         String updatedAt, Boolean containsSpoilers) {
+    }
 }

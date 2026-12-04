@@ -1,4 +1,4 @@
-package dk.kea.mandatorydb.repository;
+package dk.kea.mandatorydb.mysql.repository;
 
 import dk.kea.mandatorydb.mysql.model.MovieCharacterCasting;
 import org.springframework.data.domain.Pageable;
@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface MovieCharacterCastingRepository extends JpaRepository<MovieCharacterCasting, MovieCharacterCasting.Id> {
+public interface JpaMovieCharacterCastingRepository extends JpaRepository<MovieCharacterCasting, MovieCharacterCasting.Id> {
     interface CastCredit {
         Integer getPersonId();
         String getFirstName();
