@@ -32,11 +32,11 @@ class HealthIntegrationTest {
     HealthService service;
 
     @Autowired
-    HealthRepository repository;
+    DatabaseHealthRepository repository;
 
     @Test
     void databaseConnectionIsHealthy() {
-        assertThat(repository.checkDatabase()).isEqualTo(1);
+        repository.checkConnection();
     }
 
     @Test
