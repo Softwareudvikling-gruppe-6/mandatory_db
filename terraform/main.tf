@@ -67,9 +67,10 @@ resource "aws_instance" "app" {
     dnf install -y docker
     systemctl enable --now docker
     docker run -d --restart unless-stopped -p 8080:8080 \
-      -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true" \
+      -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10" \
       -e SPRING_DATASOURCE_USERNAME=mandatory \
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
+      -e SPRING_FLYWAY_ENABLED=true \
       -e SPRING_FLYWAY_USER=mandatory \
       -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
       -e SPRING_PROFILES_ACTIVE=demo-auth,mysql \
