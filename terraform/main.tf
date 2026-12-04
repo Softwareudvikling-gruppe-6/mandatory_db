@@ -130,7 +130,7 @@ data "neo4jaura_projects" "this" {}
 resource "neo4jaura_instance" "neo4j" {
   name           = "mandatory-db"
   cloud_provider = "aws"
-  region         = "eu-north-1"
+  region         = "eu-central-1"
   memory         = "1GB"
   storage        = "2GB"
   type           = "professional-db"
