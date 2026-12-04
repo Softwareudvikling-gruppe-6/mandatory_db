@@ -44,8 +44,13 @@ jobs:
           neo4j_password=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.password' <<<"$state")
           echo "::add-mask::${neo4j_password}"
           encoded=$(jq -nr --arg p "$DB_PASSWORD" '$p|@uri')
+          group=$(jq -er '.resources[] | select(.module=="module.access" and .type=="aws_security_group" and .name=="app") | .instances[0].attributes.id' <<<"$state")
+          runner=$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')
+          echo "Opening MySQL port 3306 to ${runner}"
+          aws ec2 authorize-security-group-ingress --group-id "$group" --protocol tcp --port 3306 --cidr "${runner}/32"
+          set +e
           docker run --rm \
-            -e SPRING_DATASOURCE_URL="jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false" \
+            -e SPRING_DATASOURCE_URL="jdbc:mysql://${mysql}:3306/mandatory_db?connectTimeout=10000&allowPublicKeyRetrieval=true&allowMultiQueries=false" \
             -e SPRING_DATASOURCE_USERNAME=mandatory \
             -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
             -e NEO4J_URI="$neo4j_uri" \
@@ -53,3 +58,8 @@ jobs:
             -e NEO4J_PASSWORD="$neo4j_password" \
             -e SPRING_MONGODB_URI="mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false" \
             migrator "$TARGET"
+          status=$?
+          set -e
+          echo "Closing MySQL port 3306 for ${runner}"
+          aws ec2 revoke-security-group-ingress --group-id "$group" --protocol tcp --port 3306 --cidr "${runner}/32"
+          exit "$status"
