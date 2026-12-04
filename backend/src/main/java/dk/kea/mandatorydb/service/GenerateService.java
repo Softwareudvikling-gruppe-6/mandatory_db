@@ -2,15 +2,16 @@ package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dk.kea.mandatorydb.model.AppUser;
-import dk.kea.mandatorydb.model.Award;
-import dk.kea.mandatorydb.model.AwardNomination;
-import dk.kea.mandatorydb.model.Movie;
-import dk.kea.mandatorydb.model.MoviePerson;
-import dk.kea.mandatorydb.model.MoviePersonRole;
-import dk.kea.mandatorydb.model.Person;
-import dk.kea.mandatorydb.model.Watchlist;
-import dk.kea.mandatorydb.model.WatchlistMovie;
+import org.springframework.context.annotation.Profile;
+import dk.kea.mandatorydb.mysql.model.AppUser;
+import dk.kea.mandatorydb.mysql.model.Award;
+import dk.kea.mandatorydb.mysql.model.AwardNomination;
+import dk.kea.mandatorydb.mysql.model.Movie;
+import dk.kea.mandatorydb.mysql.model.MoviePerson;
+import dk.kea.mandatorydb.mysql.model.MoviePersonRole;
+import dk.kea.mandatorydb.mysql.model.Person;
+import dk.kea.mandatorydb.mysql.model.Watchlist;
+import dk.kea.mandatorydb.mysql.model.WatchlistMovie;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
+@Profile("mysql")
 public class GenerateService {
     private final OpenRouter openRouter;
     private final EntityManager entityManager;

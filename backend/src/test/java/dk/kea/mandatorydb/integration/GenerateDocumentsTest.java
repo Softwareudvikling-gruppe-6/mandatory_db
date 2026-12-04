@@ -19,7 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("demo-auth")
+@ActiveProfiles({"demo-auth", "mysql"})
 @EnabledIfEnvironmentVariable(named = "RUN_DB_INTEGRATION_TESTS", matches = "true")
 @EnabledIfEnvironmentVariable(named = "OPENROUTER_API_KEY", matches = ".+")
 class GenerateDocumentsTest {

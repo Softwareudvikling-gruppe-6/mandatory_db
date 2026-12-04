@@ -6,22 +6,16 @@ import dk.kea.mandatorydb.dto.movie.MovieRequest;
 import dk.kea.mandatorydb.dto.movie.MovieResponse;
 import dk.kea.mandatorydb.dto.rating.AverageRatingResponse;
 import dk.kea.mandatorydb.dto.movie.MovieRatingResponse;
-import dk.kea.mandatorydb.model.Movie;
 import dk.kea.mandatorydb.repository.MovieRepository;
-import dk.kea.mandatorydb.repository.MovieQueryRepository;
-
+import java.util.List;
+import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Set;
 
 @Service
 public class MovieService {
@@ -29,87 +23,68 @@ public class MovieService {
     private static final Set<String> SORTABLE_FIELDS = Set.of("movieId", "title", "releaseDate", "runtimeMinutes");
 
     private final MovieRepository movieRepository;
-    private final MovieQueryRepository movieQueryRepository;
 
-    public MovieService(final MovieRepository movieRepository, final MovieQueryRepository movieQueryRepository) {
+    public MovieService(final MovieRepository movieRepository) {
         this.movieRepository = movieRepository;
-        this.movieQueryRepository = movieQueryRepository;
     }
 
     public AverageRatingResponse getAverageRating(final int movieId) {
         validateMovieId(movieId);
-        return new AverageRatingResponse(movieQueryRepository.getAverageRating(movieId));
+        return new AverageRatingResponse(movieRepository.averageRating(movieId));
     }
 
     public List<MovieDetailsResponse> getMovieDetails(final int movieId) {
         validateMovieId(movieId);
-        return movieQueryRepository.getMovieDetails(movieId);
+        return movieRepository.movieDetails(movieId);
     }
 
     public List<MovieGenreResponse> getMoviesByGenre(final String genre, final int page, final int size) {
         if (genre == null || genre.isBlank() || genre.trim().length() > 50) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Genre must contain between 1 and 50 characters");
         }
-        return movieQueryRepository.getMoviesByGenre(genre.trim(), size, getPageOffset(page, size));
+        return movieRepository.findMoviesByGenre(genre.trim(), size, getPageOffset(page, size));
     }
 
     public List<MovieRatingResponse> getMovieRatings(final int page, final int size) {
-        return movieQueryRepository.getMovieRatings(size, getPageOffset(page, size));
+        return movieRepository.ratingsOverview(size, getPageOffset(page, size));
     }
 
-    @Transactional
     public MovieResponse createMovie(final MovieRequest movieRequest) {
         validateMovieRequest(movieRequest);
-        final Movie movie = new Movie(movieRequest.title().trim(), movieRequest.description(), movieRequest.releaseDate(), movieRequest.runtimeMinutes());
-        return toMovieResponse(movieRepository.save(movie));
+        return movieRepository.create(movieRequest);
     }
 
     public MovieResponse getMovie(final int movieId) {
-        return toMovieResponse(findMovie(movieId));
+        validateMovieId(movieId);
+        return movieRepository.findById(movieId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found"));
     }
 
-    public Page<MovieResponse> getMovies(final int page, final int size, final String title, final Integer year, final String sortBy, final String direction) {
+    public Page<MovieResponse> getMovies(
+            final int page,
+            final int size,
+            final String title,
+            final Integer year,
+            final String sortBy,
+            final String direction) {
         validateMovieQuery(page, size, year, sortBy, direction);
-
-        final Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(direction), sortBy).and(Sort.by("movieId")));
-        final boolean hasTitleFilter = title != null && !title.isBlank();
-        final LocalDate startDate = year == null ? null : LocalDate.of(year, 1, 1);
-        final LocalDate endDate = year == null ? null : LocalDate.of(year, 12, 31);
-        final Page<Movie> movies;
-
-        if (hasTitleFilter && year != null) {
-            movies = movieRepository.findByTitleContainingIgnoreCaseAndReleaseDateBetween(title.trim(), startDate, endDate, pageable);
-        } else if (hasTitleFilter) {
-            movies = movieRepository.findByTitleContainingIgnoreCase(title.trim(), pageable);
-        } else if (year != null) {
-            movies = movieRepository.findByReleaseDateBetween(startDate, endDate, pageable);
-        } else {
-            movies = movieRepository.findAll(pageable);
-        }
-
-        return movies.map(MovieService::toMovieResponse);
+        Pageable pageable = PageRequest.of(page, size,
+                Sort.by(Sort.Direction.fromString(direction), sortBy).and(Sort.by("movieId")));
+        return movieRepository.findMovies(title, year, pageable);
     }
 
-    @Transactional
     public MovieResponse updateMovie(final int movieId, final MovieRequest movieRequest) {
         validateMovieRequest(movieRequest);
-        final Movie movie = findMovie(movieId);
-        movie.setTitle(movieRequest.title().trim());
-        movie.setDescription(movieRequest.description());
-        movie.setReleaseDate(movieRequest.releaseDate());
-        movie.setRuntimeMinutes(movieRequest.runtimeMinutes());
-        return toMovieResponse(movieRepository.save(movie));
-    }
-
-    @Transactional
-    public void deleteMovie(final int movieId) {
-        final Movie movie = findMovie(movieId);
-        movieRepository.delete(movie);
-    }
-
-    private Movie findMovie(final int movieId) {
         validateMovieId(movieId);
-        return movieRepository.findById(movieId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found"));
+        return movieRepository.update(movieId, movieRequest)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found"));
+    }
+
+    public void deleteMovie(final int movieId) {
+        validateMovieId(movieId);
+        if (!movieRepository.delete(movieId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found");
+        }
     }
 
     private static void validateMovieQuery(final int page, final int size, final Integer year, final String sortBy, final String direction) {
@@ -150,9 +125,5 @@ public class MovieService {
         } else if (movieRequest.runtimeMinutes() != null && movieRequest.runtimeMinutes() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Movie runtime must be positive");
         }
-    }
-
-    private static MovieResponse toMovieResponse(final Movie movie) {
-        return new MovieResponse(movie.getMovieId(), movie.getTitle(), movie.getDescription(), movie.getReleaseDate(), movie.getRuntimeMinutes());
     }
 }

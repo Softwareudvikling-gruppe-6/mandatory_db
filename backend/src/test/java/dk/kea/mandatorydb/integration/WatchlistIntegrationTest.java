@@ -4,7 +4,7 @@ import dk.kea.mandatorydb.dto.auth.RegisterRequest;
 import dk.kea.mandatorydb.dto.movie.MovieRequest;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistRequest;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistResponse;
-import dk.kea.mandatorydb.repository.AuthRepository;
+import dk.kea.mandatorydb.repository.UserRepository;
 import dk.kea.mandatorydb.service.AuthService;
 import dk.kea.mandatorydb.service.MovieService;
 import dk.kea.mandatorydb.service.WatchlistService;
@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
-@ActiveProfiles("demo-auth")
+@ActiveProfiles({"demo-auth", "mysql"})
 @Transactional
 @EnabledIfEnvironmentVariable(
         named = "RUN_DB_INTEGRATION_TESTS",
@@ -43,7 +43,7 @@ class WatchlistIntegrationTest {
     AuthService authService;
 
     @Autowired
-    AuthRepository authRepository;
+    UserRepository authRepository;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -75,7 +75,7 @@ class WatchlistIntegrationTest {
                 "IntegrationPassword123"
         ));
 
-        return authRepository.findActiveAccountByEmail(email)
+        return authRepository.findActiveByEmail(email)
                 .orElseThrow()
                 .userId();
     }

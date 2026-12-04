@@ -68,7 +68,7 @@ resource "aws_instance" "app" {
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
       -e SPRING_FLYWAY_USER=mandatory \
       -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
-      -e SPRING_PROFILES_ACTIVE=demo-auth \
+      -e SPRING_PROFILES_ACTIVE=demo-auth,mysql \
       -e OPENROUTER_API_KEY="${var.openrouter_api_key}" \
       emilnorsker/mandatory-backend:${var.image_tag}
     docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:${var.image_tag}

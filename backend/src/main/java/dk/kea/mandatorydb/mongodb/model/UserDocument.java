@@ -1,131 +1,45 @@
 package dk.kea.mandatorydb.mongodb.model;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 
-/** Canonical users root; its numeric SQL identifier is BSON _id. */
+/**
+ * A document in "users". Watchlists are embedded because they are always read through their owner.
+ * The user's ratings and reviews are copies of the ones on the movie, so "my ratings" and "my reviews"
+ * are one read. Each copy references the movie by movieId.
+ */
 @Document(collection = "users")
-public class UserDocument {
+public record UserDocument(
+        @Id Integer userId,
+        String username,
+        String email,
+        String passwordHash,
+        String createdAt,
+        Boolean isActive,
+        String appRole,
+        List<Watchlist> watchlists,
+        List<Rating> ratings,
+        List<Review> reviews) {
 
-  @Id private Integer userId;
+    public record Watchlist(Integer watchlistId, Integer userId, String name, String description, Boolean isPublic,
+                            String createdAt, List<WatchlistMovie> movies) {
+    }
 
-  @Field(write = Field.Write.ALWAYS)
-  private String username;
+    /** References the movie by ID. The title is read from "movies" so it is always current. */
+    public record WatchlistMovie(Integer movieId, String addedAt) {
+    }
 
-  @Field(write = Field.Write.ALWAYS)
-  private String email;
+    /** The user's copy of a rating. It references the movie. */
+    public record Rating(Integer ratingId, Integer movieId, @Field(targetType = FieldType.DECIMAL128) BigDecimal score,
+                         String createdAt) {
+    }
 
-  @Field(write = Field.Write.ALWAYS)
-  private String passwordHash;
-
-  @Field(value = "appRole", write = Field.Write.ALWAYS)
-  private String role;
-
-  @Field(value = "isActive", write = Field.Write.ALWAYS)
-  private Boolean active;
-
-  @Field(write = Field.Write.ALWAYS)
-  private LocalDateTime createdAt;
-
-  @Field(write = Field.Write.ALWAYS)
-  private List<WatchlistDocument> watchlists = new ArrayList<>();
-
-  @Field(write = Field.Write.ALWAYS)
-  private List<EmbeddedRating> ratings = new ArrayList<>();
-
-  @Field(write = Field.Write.ALWAYS)
-  private List<ReviewDocument> reviews = new ArrayList<>();
-
-  public Integer getUserId() {
-    return userId;
-  }
-
-  public void setUserId(Integer userId) {
-    this.userId = userId;
-  }
-
-  public String getUsername() {
-    return username;
-  }
-
-  public void setUsername(String username) {
-    this.username = username;
-  }
-
-  public String getEmail() {
-    return email;
-  }
-
-  public void setEmail(String email) {
-    this.email = email;
-  }
-
-  public String getPasswordHash() {
-    return passwordHash;
-  }
-
-  public void setPasswordHash(String passwordHash) {
-    this.passwordHash = passwordHash;
-  }
-
-  public String getRole() {
-    return role;
-  }
-
-  public void setRole(String role) {
-    this.role = role;
-  }
-
-  public Boolean getActive() {
-    return active;
-  }
-
-  public void setActive(Boolean active) {
-    this.active = active;
-  }
-
-  public LocalDateTime getCreatedAt() {
-    return createdAt;
-  }
-
-  public void setCreatedAt(LocalDateTime createdAt) {
-    this.createdAt = createdAt;
-  }
-
-  public List<WatchlistDocument> getWatchlists() {
-    return watchlists;
-  }
-
-  public void setWatchlists(List<WatchlistDocument> watchlists) {
-    this.watchlists = watchlists;
-  }
-
-  public List<EmbeddedRating> getRatings() {
-    return ratings;
-  }
-
-  public void setRatings(List<EmbeddedRating> ratings) {
-    this.ratings = ratings;
-  }
-
-  public List<ReviewDocument> getReviews() {
-    return reviews;
-  }
-
-  public void setReviews(List<ReviewDocument> reviews) {
-    this.reviews = reviews;
-  }
-
-  /** User-owned feedback: the enclosing user supplies userId. */
-  public record EmbeddedRating(
-      Integer movieId,
-      @Field(targetType = FieldType.DECIMAL128) BigDecimal score,
-      Integer ratingId,
-      LocalDateTime createdAt) {}
+    /** The user's copy of a review. It references the movie. */
+    public record Review(Integer reviewId, Integer movieId, String title, String reviewText, String createdAt,
+                         String updatedAt, Boolean containsSpoilers) {
+    }
 }

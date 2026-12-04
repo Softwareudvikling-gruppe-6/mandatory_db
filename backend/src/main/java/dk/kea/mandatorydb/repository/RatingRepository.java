@@ -1,10 +1,11 @@
 package dk.kea.mandatorydb.repository;
 
-import dk.kea.mandatorydb.model.Rating;
-import org.springframework.data.jpa.repository.JpaRepository;
+import dk.kea.mandatorydb.dto.rating.RatingResponse;
+import java.math.BigDecimal;
 
-import java.util.Optional;
-
-public interface RatingRepository extends JpaRepository<Rating, Integer> {
-    Optional<Rating> findByUserUserIdAndMovieMovieId(Integer userId, Integer movieId);
+public interface RatingRepository {
+    RatingResponse createRating(int movieId, int userId, BigDecimal score);
+    RatingResponse getMyRating(int movieId, int userId);
+    RatingResponse updateMyRating(int movieId, int userId, BigDecimal score);
+    void deleteMyRating(int movieId, int userId);
 }

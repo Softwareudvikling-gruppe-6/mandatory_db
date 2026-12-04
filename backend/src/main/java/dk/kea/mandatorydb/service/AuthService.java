@@ -1,8 +1,9 @@
 package dk.kea.mandatorydb.service;
 
 import dk.kea.mandatorydb.dto.auth.*;
-import dk.kea.mandatorydb.model.LoginAccount;
-import dk.kea.mandatorydb.repository.AuthRepository;
+import dk.kea.mandatorydb.exception.DuplicateUserException;
+import dk.kea.mandatorydb.repository.UserRepository;
+import dk.kea.mandatorydb.user.UserData;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -11,7 +12,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Profile;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -27,16 +27,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Profile("demo-auth")
 public class AuthService {
 
-    private final AuthRepository authRepository;
+    private final UserRepository userRepository;
     private final HttpSessionSecurityContextRepository securityContextRepository;
     private final PasswordEncoder passwordEncoder;
 
     public AuthService(
-            final AuthRepository authRepository,
+            final UserRepository userRepository,
             final HttpSessionSecurityContextRepository securityContextRepository,
             final PasswordEncoder passwordEncoder) {
 
-        this.authRepository = authRepository;
+        this.userRepository = userRepository;
         this.securityContextRepository = securityContextRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -58,8 +58,8 @@ public class AuthService {
         String passwordHash = passwordEncoder.encode(password);
 
         try {
-            authRepository.createUser(username, email, passwordHash);
-        } catch (DuplicateKeyException exception) {
+            userRepository.register(username, email, passwordHash);
+        } catch (DuplicateUserException exception) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "E-mail eller brugernavn er allerede i brug",
@@ -76,8 +76,8 @@ public class AuthService {
         String email = validateEmail(body.email());
         String password = validatePassword(body.password());
 
-        LoginAccount account = authRepository
-                .findActiveAccountByEmail(email)
+        UserData account = userRepository
+                .findActiveByEmail(email)
                 .orElse(null);
 
         if (account == null ||
@@ -129,9 +129,9 @@ public class AuthService {
         UserResponse admin =
                 (UserResponse) authentication.getPrincipal();
 
-        int updated = authRepository.banUser(email, admin.userId());
+        boolean updated = userRepository.deactivateByEmail(email, admin.userId());
 
-        if (updated == 0) {
+        if (!updated) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Ingen aktiv konto, som du kan spærre, matcher e-mailen"
@@ -181,7 +181,7 @@ public class AuthService {
         return password;
     }
 
-    private static UserResponse toUserResponse(LoginAccount account) {
+    private static UserResponse toUserResponse(UserData account) {
 
         return new UserResponse(
                 account.userId(),

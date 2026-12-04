@@ -1,13 +1,18 @@
 package dk.kea.mandatorydb.mongodb.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 /**
- * A typed view of one flat catalogEntries document. Use MongoStorageMapper for persistence: value
- * is an in-memory view, not a nested field in the stored document.
- *
- * @param id canonical type:sourceId key
- * @param type canonical catalog discriminator
- * @param sourceId original SQL identifier
- * @param value complete catalog attributes
- * @param <T> catalog value type
+ * A document in "catalogEntries", the master list that movies copy genres, characters and other
+ * entries from. The ID combines type and MySQL ID, for example "genre:3". Only the fields shared by
+ * all types are mapped.
  */
-public record CatalogEntryDocument<T>(String id, String type, Integer sourceId, T value) {}
+@Document(collection = "catalogEntries")
+public record CatalogEntryDocument(
+        @Id String id,
+        String type,
+        Integer sourceId,
+        String name,
+        String description) {
+}

@@ -14,7 +14,7 @@ services:
     container_name: mandatory_db_mysql
     command: --log-bin-trust-function-creators=1 --local-infile=1
     ports:
-      - "127.0.0.1:3308:3306"
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3308}:3306"
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env and set the passwords}
       MYSQL_DATABASE: mandatory_db
@@ -28,21 +28,24 @@ services:
 
   backend:
     build: ./backend
-    container_name: mandatory_db_backend
     ports:
-      - "8080:8080"
+      - "${BACKEND_HOST_PORT:-8080}:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true
       SPRING_DATASOURCE_USERNAME: app
-      SPRING_PROFILES_ACTIVE: demo-auth
+      SPRING_PROFILES_ACTIVE: ${APP_SPRING_PROFILES_ACTIVE:-demo-auth,mysql}
       SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
+      NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-}
     depends_on:
       mysql:
         condition: service_healthy
       db-privileges:
         condition: service_completed_successfully
-    healthcheck:
+    healthcheck: &backend_health
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
       interval: 5s
       timeout: 5s
@@ -51,20 +54,21 @@ services:
 
   mongo:
     image: mongo:9.0.8
+    command: ["--replSet", "rs0"]
     container_name: mandatory_db_mongo
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { if (db.hello().isWritablePrimary) quit(0); rs.status() } catch (e) { if (e.code === 94) rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) }; quit(1)"]
       interval: 5s
       timeout: 5s
       retries: 20
 
   neo4j:
     image: neo4j:5.26.34-community
-    profiles: ["migration-neo4j"]
+    profiles: ["neo4j", "migration-neo4j"]
     ports:
       - "127.0.0.1:${NEO4J_HTTP_HOST_PORT:-7474}:7474"
       - "127.0.0.1:${NEO4J_BOLT_HOST_PORT:-7687}:7687"
@@ -107,13 +111,39 @@ services:
       neo4j:
         condition: service_healthy
 
+  backend-mongodb:
+    build: ./backend
+    profiles: ["mongodb"]
+    ports:
+      - "${BACKEND_HOST_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: demo-auth,mongodb
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck: *backend_health
+
+  backend-neo4j:
+    build: ./backend
+    profiles: ["neo4j"]
+    ports:
+      - "${BACKEND_HOST_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: demo-auth,neo4j
+      NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    healthcheck: *backend_health
+
   swagger:
     image: swaggerapi/swagger-ui:v5.32.15
     container_name: mandatory_db_swagger
     ports:
       - "8081:8080"
-    depends_on:
-      - backend
     configs:
       - source: swagger_initializer
         target: /tmp/mandatory-db-swagger.js

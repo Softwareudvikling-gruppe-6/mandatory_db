@@ -1,6 +1,6 @@
 package dk.kea.mandatorydb.integration;
 
-import dk.kea.mandatorydb.repository.HealthRepository;
+import dk.kea.mandatorydb.repository.DatabaseHealthRepository;
 import dk.kea.mandatorydb.service.HealthService;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
-@ActiveProfiles("demo-auth")
+@ActiveProfiles({"demo-auth", "mysql"})
 @EnabledIfEnvironmentVariable(
         named = "RUN_DB_INTEGRATION_TESTS",
         matches = "true"
@@ -32,11 +32,11 @@ class HealthIntegrationTest {
     HealthService service;
 
     @Autowired
-    HealthRepository repository;
+    DatabaseHealthRepository repository;
 
     @Test
     void databaseConnectionIsHealthy() {
-        assertThat(repository.checkDatabase()).isEqualTo(1);
+        repository.checkConnection();
     }
 
     @Test
