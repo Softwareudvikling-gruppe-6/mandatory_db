@@ -3,11 +3,13 @@ package dk.kea.mandatorydb.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.bson.Document;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Profile("mongodb")
 public class MongoGenerateService {
     private final OpenRouter openRouter;
     private final MongoTemplate mongo;
