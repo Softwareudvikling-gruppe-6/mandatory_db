@@ -1,4 +1,4 @@
-package dk.kea.mandatorydb.integration;
+package dk.kea.mandatorydb.integration.nosql;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -22,8 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Read-only: sends the same GET requests to the backend on MySQL, MongoDB and Neo4j
- * and checks that the JSON is the same. Needs the local Docker Compose databases
- * after the migrators have run (see README).
+ * and checks that the JSON is the same. Needs MySQL, MongoDB and Neo4j with the data
+ * from both migrators, as in docker-compose.integration.yml.
  */
 @EnabledIfEnvironmentVariable(named = "RUN_CROSS_DB_TESTS", matches = "true")
 class CrossDatabaseQueryIntegrationTest {
