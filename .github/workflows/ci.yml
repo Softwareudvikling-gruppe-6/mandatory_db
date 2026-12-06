@@ -32,7 +32,7 @@ jobs:
 
   integration-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v7
@@ -51,21 +51,36 @@ jobs:
           exit_code=$(docker wait "$container_id")
           test "$exit_code" = "0"
 
+      - name: Start MongoDB and Neo4j
+        run: |
+          docker compose -f docker-compose.integration.yml --profile nosql up \
+            -d --wait --wait-timeout 180 mongo neo4j
+
+      - name: Migrate MySQL data to MongoDB and Neo4j
+        run: |
+          docker compose -f docker-compose.integration.yml --profile nosql run \
+            --rm --build --no-deps migrator-mongo
+          docker compose -f docker-compose.integration.yml --profile nosql run \
+            --rm --build --no-deps migrator-neo4j
+
       - name: Run integration tests
         run: |
           docker compose -f docker-compose.integration.yml run \
-            --rm --no-deps integration-tests
+            --rm --no-deps \
+            -e RUN_NOSQL_INTEGRATION_TESTS=true \
+            -e RUN_CROSS_DB_TESTS=true \
+            integration-tests
 
       - name: Print integration environment logs on failure
         if: failure()
         run: |
-          docker compose -f docker-compose.integration.yml ps -a
-          docker compose -f docker-compose.integration.yml logs --no-color
+          docker compose -f docker-compose.integration.yml --profile nosql ps -a
+          docker compose -f docker-compose.integration.yml --profile nosql logs --no-color
 
       - name: Clean up integration environment
         if: always()
         run: |
-          docker compose -f docker-compose.integration.yml down \
+          docker compose -f docker-compose.integration.yml --profile nosql down \
             -v --remove-orphans
 
   publish:
