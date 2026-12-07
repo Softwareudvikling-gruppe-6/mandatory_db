@@ -1,10 +1,10 @@
 package dk.kea.mandatorydb.service;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.*;
 import java.net.URI;
 import java.net.http.*;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -19,20 +19,24 @@ public class OpenRouter {
         return complete(mapper, body);
     }
 
-    public List<Biography> biographies(List<PersonRef> people) throws Exception {
+    public String biographies(List<Map<String, Object>> people) throws Exception {
         var mapper = new ObjectMapper();
         JsonNode schema = mapper.readTree(getClass().getResourceAsStream("/biographies.schema.json"));
-        String content = complete(mapper, mapper.valueToTree(biographyRequest(people, schema)));
-        return mapper.readValue(content, Biographies.class).people();
+        return complete(mapper, mapper.valueToTree(biographyRequest(people, schema)));
     }
 
-    static ChatRequest biographyRequest(List<PersonRef> people, JsonNode schema) {
-        return new ChatRequest(
-                "openai/gpt-4o-mini",
-                List.of(
-                        new Message("system", "Write a short biography for each person. Keep each _id."),
-                        new Message("user", people)),
-                new ResponseFormat("json_schema", new JsonSchema("biographies", true, schema)));
+    static Map<String, Object> biographyRequest(List<Map<String, Object>> people, JsonNode schema) {
+        return Map.of(
+                "model", "openai/gpt-4o-mini",
+                "messages", List.of(
+                        Map.of("role", "system", "content", "Write a short biography for each person. Keep each _id."),
+                        Map.of("role", "user", "content", people)),
+                "response_format", Map.of(
+                        "type", "json_schema",
+                        "json_schema", Map.of(
+                                "name", "biographies",
+                                "strict", true,
+                                "schema", schema)));
     }
 
     private String complete(ObjectMapper mapper, JsonNode body) throws Exception {
@@ -45,31 +49,4 @@ public class OpenRouter {
         if (response.statusCode() != 200) throw new IllegalStateException(response.body());
         return mapper.readTree(response.body()).at("/choices/0/message/content").asText();
     }
-}
-
-record PersonRef(
-        @JsonProperty("_id") int id,
-        @JsonProperty("first_name") String firstName,
-        @JsonProperty("last_name") String lastName) {
-}
-
-record Biography(@JsonProperty("_id") int id, String biography) {
-}
-
-record Biographies(List<Biography> people) {
-}
-
-record ChatRequest(
-        String model,
-        List<Message> messages,
-        @JsonProperty("response_format") ResponseFormat responseFormat) {
-}
-
-record Message(String role, Object content) {
-}
-
-record ResponseFormat(String type, @JsonProperty("json_schema") JsonSchema jsonSchema) {
-}
-
-record JsonSchema(String name, boolean strict, JsonNode schema) {
 }

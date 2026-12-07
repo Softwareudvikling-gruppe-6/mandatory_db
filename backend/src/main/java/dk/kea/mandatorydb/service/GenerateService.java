@@ -89,18 +89,23 @@ public class GenerateService {
                 .setParameter("biography", "Fictional film industry professional.")
                 .setMaxResults(8)
                 .getResultList();
-        List<PersonRef> refs = new ArrayList<>();
+        List<Map<String, Object>> refs = new ArrayList<>();
         for (Person person : people) {
-            refs.add(new PersonRef(person.getPersonId(), person.getFirstName(), person.getLastName()));
+            refs.add(Map.of(
+                    "_id", person.getPersonId(),
+                    "first_name", person.getFirstName(),
+                    "last_name", person.getLastName()));
         }
-        for (Biography row : openRouter.biographies(refs)) {
-            if (row.biography() == null) throw new IllegalStateException("A biography is missing");
+        JsonNode doc = new ObjectMapper().readTree(openRouter.biographies(refs));
+        for (JsonNode node : doc.path("people")) {
+            String biography = text(node, "biography");
+            if (biography == null) throw new IllegalStateException("A biography is missing");
             int updated = entityManager.createQuery(
                     "update Person p set p.biography = :biography where p.personId = :id")
-                    .setParameter("biography", row.biography())
-                    .setParameter("id", row.id())
+                    .setParameter("biography", biography)
+                    .setParameter("id", node.path("_id").asInt())
                     .executeUpdate();
-            if (updated != 1) throw new IllegalStateException("_id " + row.id() + " is not in this set");
+            if (updated != 1) throw new IllegalStateException("_id " + node.path("_id").asInt() + " is not in this set");
         }
     }
 
