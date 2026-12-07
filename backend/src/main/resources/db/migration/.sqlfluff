@@ -1,5 +1,7 @@
 [sqlfluff]
 dialect = mysql
+templater = placeholder
+large_file_skip_byte_limit = 0
 max_line_length = 120
 exclude_rules = CP02, CP03, RF02, RF04, LT01, LT02
 
