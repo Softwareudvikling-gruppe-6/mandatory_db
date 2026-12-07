@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Read-only: sends the same GET requests to the backend on MySQL, MongoDB and Neo4j
  * and checks that the JSON is the same. Needs MySQL, MongoDB and Neo4j with the data
- * from both migrators, as in docker-compose.integration.yml.
+ * from both migrators, as in CI via docker compose.
  */
 @EnabledIfEnvironmentVariable(named = "RUN_CROSS_DB_TESTS", matches = "true")
 class CrossDatabaseQueryIntegrationTest {
