@@ -26,12 +26,12 @@ public class OpenRouter {
         return mapper.readValue(content, Biographies.class).people();
     }
 
-    static ChatRequest biographyRequest(List<PersonRef> people, JsonNode schema) throws Exception {
+    static ChatRequest biographyRequest(List<PersonRef> people, JsonNode schema) {
         return new ChatRequest(
                 "openai/gpt-4o-mini",
                 List.of(
                         new Message("system", "Write a short biography for each person. Keep each _id."),
-                        new Message("user", new ObjectMapper().writeValueAsString(people))),
+                        new Message("user", people)),
                 new ResponseFormat("json_schema", new JsonSchema("biographies", true, schema)));
     }
 
@@ -65,7 +65,7 @@ record ChatRequest(
         @JsonProperty("response_format") ResponseFormat responseFormat) {
 }
 
-record Message(String role, String content) {
+record Message(String role, Object content) {
 }
 
 record ResponseFormat(String type, @JsonProperty("json_schema") JsonSchema jsonSchema) {
