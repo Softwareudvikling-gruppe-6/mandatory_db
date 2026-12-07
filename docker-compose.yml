@@ -78,6 +78,22 @@ services:
       retries: 20
       start_period: 30s
 
+  swagger:
+    image: swaggerapi/swagger-ui:v5.32.15
+    container_name: mandatory_db_swagger
+    ports:
+      - "8081:8080"
+    configs:
+      - source: swagger_initializer
+        target: /tmp/mandatory-db-swagger.js
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        /docker-entrypoint.sh nginx -t
+        cp /tmp/mandatory-db-swagger.js /usr/share/nginx/html/swagger-initializer.js
+        gzip -c /usr/share/nginx/html/swagger-initializer.js > /usr/share/nginx/html/swagger-initializer.js.gz
+        exec nginx -g 'daemon off;'
+
   migrator-mongo:
     <<: *migrator
     profiles: ["migration"]
@@ -197,10 +213,37 @@ services:
       backend:
         condition: service_healthy
 
+  integration-tests:
+    profiles: ["ci"]
+    image: maven:3.9.16-eclipse-temurin-26
+    working_dir: /workspace
+    volumes:
+      - ./backend:/workspace:ro
+      - maven_cache:/root/.m2
+    environment:
+      RUN_DB_INTEGRATION_TESTS: "true"
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      APP_ADMIN_DB_PASSWORD: ${APP_ADMIN_DB_PASSWORD:?set APP_ADMIN_DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:?set BACKUP_DB_PASSWORD in .env}
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?set ADMIN_DB_PASSWORD in .env}
+      READONLY_DB_PASSWORD: ${READONLY_DB_PASSWORD:?set READONLY_DB_PASSWORD in .env}
+      RESTRICTED_DB_PASSWORD: ${RESTRICTED_DB_PASSWORD:?set RESTRICTED_DB_PASSWORD in .env}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
+      NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-}
+    command: ["sh", "-ec", "mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B \"-Dtest=**/integration/**/*Test\" test"]
+
 volumes:
   mysql_data:
     driver: local
   mongo_data:
     driver: local
   neo4j_data:
+    driver: local
+  maven_cache:
     driver: local
