@@ -22,13 +22,11 @@ jobs:
 
       - name: SQLFluff
         run: |
-          printf '[sqlfluff]\nlarge_file_skip_byte_limit = 0\n' > /tmp/sqlfluff-fixtures.cfg
           docker run --rm \
             -v "$GITHUB_WORKSPACE/backend/src/main/resources/db/migration:/sql" \
-            -v "/tmp/sqlfluff-fixtures.cfg:/tmp/sqlfluff.cfg:ro" \
             -w /sql \
             sqlfluff/sqlfluff:4.5.0 \
-            lint --dialect mysql --config /tmp/sqlfluff.cfg .
+            lint --config /sql/.sqlfluff .
 
   integration-tests:
     runs-on: ubuntu-latest
@@ -37,19 +35,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Start MySQL
+      - name: Start MySQL and apply migrations
         run: |
           docker compose -f docker-compose.integration.yml up \
             -d --wait --wait-timeout 120 mysql
-
-      - name: Initialize database and apply migrations
-        run: |
-          docker compose -f docker-compose.integration.yml up \
-            -d --build db-privileges
-
-          container_id=$(docker compose -f docker-compose.integration.yml ps -a -q db-privileges)
-          exit_code=$(docker wait "$container_id")
-          test "$exit_code" = "0"
+          docker compose -f docker-compose.integration.yml --profile migrate up \
+            -d --build backend
+          for attempt in $(seq 1 90); do
+            if docker compose -f docker-compose.integration.yml exec -T mysql \
+              mysql -uroot -p123456 -N -e \
+              "SELECT 1 FROM mandatory_db.flyway_schema_history WHERE version='11' AND success=1" \
+              | grep -q 1; then
+              docker compose -f docker-compose.integration.yml --profile migrate stop backend
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f docker-compose.integration.yml --profile migrate logs --no-color backend
+          exit 1
 
       - name: Start MongoDB and Neo4j
         run: |

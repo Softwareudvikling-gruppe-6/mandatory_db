@@ -305,24 +305,6 @@ class DatabaseSecurityIntegrationTest {
     }
 
     @Test
-    void migrationAccountCanReadMovies() throws SQLException {
-        assertAllowed(
-                "app_migrator",
-                "MIGRATION_DB_PASSWORD",
-                "SELECT * FROM Movie LIMIT 1"
-        );
-    }
-
-    @Test
-    void migrationAccountCanWriteMovies() throws SQLException {
-        assertAllowed(
-                "app_migrator",
-                "MIGRATION_DB_PASSWORD",
-                "UPDATE Movie SET title = title WHERE 1 = 0"
-        );
-    }
-
-    @Test
     void backupAccountCanReadMovies() throws SQLException {
         assertAllowed(
                 "app_backup",

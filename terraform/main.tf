@@ -22,20 +22,6 @@ provider "aws" {
   region = "eu-north-1"
 }
 
-variable "db_password" {
-  type      = string
-  sensitive = true
-}
-
-variable "image_tag" {
-  type = string
-}
-
-variable "openrouter_api_key" {
-  type      = string
-  sensitive = true
-}
-
 module "vpc" {
   source = "./vpc"
 }
@@ -70,9 +56,12 @@ resource "aws_instance" "app" {
       -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10" \
       -e SPRING_DATASOURCE_USERNAME=mandatory \
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
-      -e SPRING_FLYWAY_ENABLED=true \
       -e SPRING_FLYWAY_USER=mandatory \
-      -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
+      -e APP_DB_PASSWORD="${var.app_db_password}" \
+      -e BACKUP_DB_PASSWORD="${var.backup_db_password}" \
+      -e ADMIN_DB_PASSWORD="${var.admin_db_password}" \
+      -e READONLY_DB_PASSWORD="${var.readonly_db_password}" \
+      -e RESTRICTED_DB_PASSWORD="${var.restricted_db_password}" \
       -e SPRING_PROFILES_ACTIVE=demo-auth,mysql \
       -e OPENROUTER_API_KEY="${var.openrouter_api_key}" \
       emilnorsker/mandatory-backend:${var.image_tag}

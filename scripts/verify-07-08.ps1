@@ -8,7 +8,7 @@ $baseUrl = 'http://localhost:8080'
 if ($Start) {
     if (-not (Test-Path .env)) { Copy-Item .env.example .env }
     $envLines = @(Get-Content .env)
-    foreach ($key in @('APP_DB_PASSWORD','MIGRATION_DB_PASSWORD','BACKUP_DB_PASSWORD','ADMIN_DB_PASSWORD','READONLY_DB_PASSWORD','RESTRICTED_DB_PASSWORD')) {
+    foreach ($key in @('APP_DB_PASSWORD','BACKUP_DB_PASSWORD','ADMIN_DB_PASSWORD','READONLY_DB_PASSWORD','RESTRICTED_DB_PASSWORD')) {
         $line = $envLines | Where-Object { $_ -match "^$key=" } | Select-Object -First 1
         if (-not $line -or $line -eq "$key=replace_with_random_value" -or $line -eq "$key=") {
             $bytes = New-Object byte[] 32

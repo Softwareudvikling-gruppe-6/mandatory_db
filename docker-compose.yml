@@ -28,13 +28,13 @@ services:
 
   backend:
     build: ./backend
+    env_file: .env
     ports:
       - "${BACKEND_HOST_PORT:-8080}:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10
       SPRING_DATASOURCE_USERNAME: app
       SPRING_PROFILES_ACTIVE: ${APP_SPRING_PROFILES_ACTIVE:-demo-auth,mysql}
-      SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
       NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
@@ -43,8 +43,6 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      db-privileges:
-        condition: service_completed_successfully
     healthcheck: &backend_health
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
       interval: 5s
@@ -91,8 +89,8 @@ services:
       <<: *migrator-mysql
       SPRING_MONGODB_URI: mongodb://mongo:27017/mandatory_db
     depends_on:
-      db-privileges:
-        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
       mongo:
         condition: service_healthy
 
@@ -106,8 +104,8 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-}
     depends_on:
-      db-privileges:
-        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
       neo4j:
         condition: service_healthy
 
@@ -155,54 +153,6 @@ services:
         gzip -c /usr/share/nginx/html/swagger-initializer.js > /usr/share/nginx/html/swagger-initializer.js.gz
         exec nginx -g 'daemon off;'
 
-  db-user-setup:
-    image: mysql:9.7.2
-    entrypoint: ["/bin/bash", "/setup/setup-users.sh"]
-    environment: &database_setup_environment
-      MYSQL_HOST: mysql
-      MYSQL_DATABASE: mandatory_db
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
-      MYSQL_ROOT_CURRENT_PASSWORD: ${MYSQL_ROOT_CURRENT_PASSWORD:-}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
-      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
-      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:?set BACKUP_DB_PASSWORD in .env}
-      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?set ADMIN_DB_PASSWORD in .env}
-      READONLY_DB_PASSWORD: ${READONLY_DB_PASSWORD:?set READONLY_DB_PASSWORD in .env}
-      RESTRICTED_DB_PASSWORD: ${RESTRICTED_DB_PASSWORD:?set RESTRICTED_DB_PASSWORD in .env}
-    volumes:
-      - ./docker/mysql/setup-users.sh:/setup/setup-users.sh:ro
-    depends_on:
-      mysql:
-        condition: service_healthy
-
-  migrations:
-    image: mandatory-db-flyway:local
-    build: ./docker/flyway
-    environment:
-      FLYWAY_DRIVER: com.mysql.cj.jdbc.Driver
-      FLYWAY_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowLoadLocalInfile=false&allowLoadLocalInfileInPath=/flyway/fixtures/v10
-      FLYWAY_USER: app_migrator
-      FLYWAY_PASSWORD: ${MIGRATION_DB_PASSWORD:?set MIGRATION_DB_PASSWORD in .env}
-      FLYWAY_CONNECT_RETRIES: '30'
-    command: ["migrate"]
-    volumes:
-      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
-      - ./backend/src/main/resources/db/fixtures:/flyway/fixtures:ro
-    depends_on:
-      db-user-setup:
-        condition: service_completed_successfully
-
-  db-privileges:
-    image: mysql:9.7.2
-    entrypoint: ["/bin/bash", "/setup/setup-users.sh", "privileges"]
-    environment: *database_setup_environment
-    volumes:
-      - ./docker/mysql/setup-users.sh:/setup/setup-users.sh:ro
-      - ./docker/mysql/grant-runtime.sql:/setup/grant-runtime.sql:ro
-    depends_on:
-      migrations:
-        condition: service_completed_successfully
-
   db-backup-scheduler:
     image: mandatory-db-backup:local
     build: ./docker/backup
@@ -221,8 +171,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      db-privileges:
-        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
 
   db-restore:
     image: mandatory-db-backup:local
@@ -238,8 +188,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      db-privileges:
-        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
 
 volumes:
   mysql_data:
