@@ -89,14 +89,14 @@ public class GenerateService {
                 .setParameter("biography", "Fictional film industry professional.")
                 .setMaxResults(8)
                 .getResultList();
-        List<Map<String, Object>> refs = new ArrayList<>();
+        List<Map<String, Object>> peopleIdsAndNames = new ArrayList<>();
         for (Person person : people) {
-            refs.add(Map.of(
+            peopleIdsAndNames.add(Map.of(
                     "_id", person.getPersonId(),
                     "first_name", person.getFirstName(),
                     "last_name", person.getLastName()));
         }
-        JsonNode doc = new ObjectMapper().readTree(openRouter.biographies(refs));
+        JsonNode doc = new ObjectMapper().readTree(openRouter.biographies(peopleIdsAndNames));
         for (JsonNode node : doc.path("people")) {
             String biography = text(node, "biography");
             if (biography == null) throw new IllegalStateException("A biography is missing");
