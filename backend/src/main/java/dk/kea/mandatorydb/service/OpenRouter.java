@@ -19,13 +19,13 @@ public class OpenRouter {
         return complete(mapper, body);
     }
 
-    public String biographies(List<Map<String, Object>> people) throws Exception {
+    public String biographies(List<?> people) throws Exception {
         var mapper = new ObjectMapper();
-        JsonNode schema = mapper.readTree(getClass().getResourceAsStream("/biographies.schema.json"));
+        JsonNode schema = mapper.readTree(getClass().getResourceAsStream("/mongo-documents.schema.json"));
         return complete(mapper, mapper.valueToTree(biographyRequest(people, schema)));
     }
 
-    static Map<String, Object> biographyRequest(List<Map<String, Object>> people, JsonNode schema) {
+    static Map<String, Object> biographyRequest(List<?> people, JsonNode schema) {
         return Map.of(
                 "model", "openai/gpt-4o-mini",
                 "messages", List.of(
@@ -34,7 +34,7 @@ public class OpenRouter {
                 "response_format", Map.of(
                         "type", "json_schema",
                         "json_schema", Map.of(
-                                "name", "biographies",
+                                "name", "movie_documents",
                                 "strict", true,
                                 "schema", schema)));
     }
