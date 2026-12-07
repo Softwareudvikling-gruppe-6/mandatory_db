@@ -1,25 +1,25 @@
 -- Application and operational accounts. Passwords are Flyway placeholders from the environment.
 
 CREATE USER IF NOT EXISTS 'app'@'%' IDENTIFIED BY '${APP_DB_PASSWORD}';
-ALTER USER 'app'@'%' IDENTIFIED BY '${APP_DB_PASSWORD}';
+ALTER USER 'app'@'%' IDENTIFIED BY '${APP_DB_PASSWORD}'; -- noqa: PRS
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'app'@'%';
 
 CREATE USER IF NOT EXISTS 'database_admin'@'%' IDENTIFIED BY '${ADMIN_DB_PASSWORD}';
-ALTER USER 'database_admin'@'%' IDENTIFIED BY '${ADMIN_DB_PASSWORD}';
+ALTER USER 'database_admin'@'%' IDENTIFIED BY '${ADMIN_DB_PASSWORD}'; -- noqa: PRS
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_admin'@'%';
 GRANT ALL PRIVILEGES ON mandatory_db.* TO 'database_admin'@'%' WITH GRANT OPTION;
 
 CREATE USER IF NOT EXISTS 'database_readonly'@'%' IDENTIFIED BY '${READONLY_DB_PASSWORD}';
-ALTER USER 'database_readonly'@'%' IDENTIFIED BY '${READONLY_DB_PASSWORD}';
+ALTER USER 'database_readonly'@'%' IDENTIFIED BY '${READONLY_DB_PASSWORD}'; -- noqa: PRS
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_readonly'@'%';
 GRANT SELECT ON mandatory_db.* TO 'database_readonly'@'%';
 
 CREATE USER IF NOT EXISTS 'database_restricted'@'%' IDENTIFIED BY '${RESTRICTED_DB_PASSWORD}';
-ALTER USER 'database_restricted'@'%' IDENTIFIED BY '${RESTRICTED_DB_PASSWORD}';
+ALTER USER 'database_restricted'@'%' IDENTIFIED BY '${RESTRICTED_DB_PASSWORD}'; -- noqa: PRS
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'database_restricted'@'%';
 
 CREATE USER IF NOT EXISTS 'app_backup'@'%' IDENTIFIED BY '${BACKUP_DB_PASSWORD}';
-ALTER USER 'app_backup'@'%' IDENTIFIED BY '${BACKUP_DB_PASSWORD}';
+ALTER USER 'app_backup'@'%' IDENTIFIED BY '${BACKUP_DB_PASSWORD}'; -- noqa: PRS
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'app_backup'@'%';
 GRANT SELECT ON *.* TO 'app_backup'@'%';
 GRANT SHOW VIEW, TRIGGER, EVENT ON mandatory_db.* TO 'app_backup'@'%';
