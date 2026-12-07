@@ -37,19 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Start MySQL
+      - name: Start MySQL and apply migrations
         run: |
           docker compose -f docker-compose.integration.yml up \
-            -d --wait --wait-timeout 120 mysql
-
-      - name: Initialize database and apply migrations
-        run: |
-          docker compose -f docker-compose.integration.yml up \
-            -d --build db-privileges
-
-          container_id=$(docker compose -f docker-compose.integration.yml ps -a -q db-privileges)
-          exit_code=$(docker wait "$container_id")
-          test "$exit_code" = "0"
+            -d --build --wait --wait-timeout 300 backend mysql
 
       - name: Start MongoDB and Neo4j
         run: |

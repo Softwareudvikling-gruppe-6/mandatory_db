@@ -27,6 +27,31 @@ variable "db_password" {
   sensitive = true
 }
 
+variable "app_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "backup_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "admin_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "readonly_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "restricted_db_password" {
+  type      = string
+  sensitive = true
+}
+
 variable "image_tag" {
   type = string
 }
@@ -73,6 +98,11 @@ resource "aws_instance" "app" {
       -e SPRING_FLYWAY_ENABLED=true \
       -e SPRING_FLYWAY_USER=mandatory \
       -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
+      -e APP_DB_PASSWORD="${var.app_db_password}" \
+      -e BACKUP_DB_PASSWORD="${var.backup_db_password}" \
+      -e ADMIN_DB_PASSWORD="${var.admin_db_password}" \
+      -e READONLY_DB_PASSWORD="${var.readonly_db_password}" \
+      -e RESTRICTED_DB_PASSWORD="${var.restricted_db_password}" \
       -e SPRING_PROFILES_ACTIVE=demo-auth,mysql \
       -e OPENROUTER_API_KEY="${var.openrouter_api_key}" \
       emilnorsker/mandatory-backend:${var.image_tag}
