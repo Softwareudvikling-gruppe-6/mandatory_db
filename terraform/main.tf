@@ -56,9 +56,7 @@ resource "aws_instance" "app" {
       -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10" \
       -e SPRING_DATASOURCE_USERNAME=mandatory \
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
-      -e SPRING_FLYWAY_ENABLED=true \
       -e SPRING_FLYWAY_USER=mandatory \
-      -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
       -e APP_DB_PASSWORD="${var.app_db_password}" \
       -e BACKUP_DB_PASSWORD="${var.backup_db_password}" \
       -e ADMIN_DB_PASSWORD="${var.admin_db_password}" \

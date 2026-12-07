@@ -21,7 +21,7 @@ docker compose up -d --build
   - Administrator: `database_admin`, password from `ADMIN_DB_PASSWORD` in `.env`
   - Application: `app`, password from `APP_DB_PASSWORD` in `.env`
 
-Replace the placeholder passwords in `.env` before starting Compose. The application, migration, backup, administrator, read-only and restricted passwords must each be at least 32 hexadecimal characters.
+Replace the placeholder passwords in `.env` before starting Compose. The application, backup, administrator, read-only and restricted passwords must each be at least 32 hexadecimal characters.
 
 
 

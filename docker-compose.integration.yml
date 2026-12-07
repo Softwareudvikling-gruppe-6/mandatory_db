@@ -1,4 +1,12 @@
 # Dedicated disposable database; no production volumes or published ports.
+x-integration-secrets: &integration_secrets
+  MYSQL_ROOT_PASSWORD: '123456'
+  APP_DB_PASSWORD: '11111111111111111111111111111111'
+  BACKUP_DB_PASSWORD: '33333333333333333333333333333333'
+  ADMIN_DB_PASSWORD: '44444444444444444444444444444444'
+  READONLY_DB_PASSWORD: '55555555555555555555555555555555'
+  RESTRICTED_DB_PASSWORD: '66666666666666666666666666666666'
+
 services:
   mysql:
     image: mysql:9.7.2
@@ -19,17 +27,10 @@ services:
     build: ./backend
     profiles: ['migrate']
     environment:
+      <<: *integration_secrets
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10
       SPRING_DATASOURCE_USERNAME: app
-      SPRING_DATASOURCE_PASSWORD: '11111111111111111111111111111111'
       SPRING_PROFILES_ACTIVE: demo-auth,mysql
-      SPRING_FLYWAY_USER: root
-      SPRING_FLYWAY_PASSWORD: '123456'
-      APP_DB_PASSWORD: '11111111111111111111111111111111'
-      BACKUP_DB_PASSWORD: '33333333333333333333333333333333'
-      ADMIN_DB_PASSWORD: '44444444444444444444444444444444'
-      READONLY_DB_PASSWORD: '55555555555555555555555555555555'
-      RESTRICTED_DB_PASSWORD: '66666666666666666666666666666666'
     depends_on:
       mysql:
         condition: service_healthy
@@ -41,14 +42,10 @@ services:
       - ./backend:/workspace:ro
       - maven_cache:/root/.m2
     environment:
+      <<: *integration_secrets
       RUN_DB_INTEGRATION_TESTS: 'true'
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true
-      APP_DB_PASSWORD: '11111111111111111111111111111111'
-      BACKUP_DB_PASSWORD: '33333333333333333333333333333333'
-      ADMIN_DB_PASSWORD: '44444444444444444444444444444444'
-      READONLY_DB_PASSWORD: '55555555555555555555555555555555'
-      RESTRICTED_DB_PASSWORD: '66666666666666666666666666666666'
       # Used by the MongoDB, Neo4j and cross database tests. CI turns them on with
       # RUN_NOSQL_INTEGRATION_TESTS and RUN_CROSS_DB_TESTS after both migrators have run.
       MONGODB_URI: mongodb://mongo:27017/mandatory_db
@@ -56,9 +53,6 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: '77777777777777777777777777777777'
     command: ['sh', '-ec', 'mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B "-Dtest=**/integration/**/*Test" test']
-    depends_on:
-      mysql:
-        condition: service_healthy
 
   # The services below belong to the "nosql" profile, so the MySQL run above does not start them.
   mongo:
@@ -99,14 +93,12 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: '77777777777777777777777777777777'
     depends_on:
-      mysql: {condition: service_healthy}
       mongo: {condition: service_healthy}
 
   migrator-neo4j:
     <<: *migrator
     command: ['neo4j']
     depends_on:
-      mysql: {condition: service_healthy}
       neo4j: {condition: service_healthy}
 
 volumes:
