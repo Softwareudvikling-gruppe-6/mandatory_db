@@ -1,8 +1,10 @@
 package dk.kea.mandatorydb.service;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.*;
 import java.net.URI;
 import java.net.http.*;
+import java.util.List;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -14,58 +16,60 @@ public class OpenRouter {
         body.putObject("response_format").put("type", "json_schema").putObject("json_schema")
                 .put("name", "movie_documents").put("strict", true)
                 .set("schema", mapper.readTree(getClass().getResourceAsStream("/mongo-documents.schema.json")));
-        return complete(mapper.writeValueAsString(body));
+        return complete(mapper, body);
     }
 
-    public String biographies(String people) throws Exception {
-        return complete(biographyRequest(people));
+    public List<Biography> biographies(List<PersonRef> people) throws Exception {
+        var mapper = new ObjectMapper();
+        JsonNode schema = mapper.readTree(getClass().getResourceAsStream("/biographies.schema.json"));
+        String content = complete(mapper, mapper.valueToTree(biographyRequest(people, schema)));
+        return mapper.readValue(content, Biographies.class).people();
     }
 
-    static String biographyRequest(String people) throws Exception {
-        String content = new ObjectMapper().writeValueAsString(
-                "Write a short biography for each person. Keep each _id. " + people);
-        return """
-                {
-                  "model": "openai/gpt-4o-mini",
-                  "messages": [{"role": "user", "content": %s}],
-                  "response_format": {
-                    "type": "json_schema",
-                    "json_schema": {
-                      "name": "biographies",
-                      "strict": true,
-                      "schema": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": ["people"],
-                        "properties": {
-                          "people": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": false,
-                              "required": ["_id", "biography"],
-                              "properties": {
-                                "_id": {"type": "integer"},
-                                "biography": {"type": "string"}
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-                """.formatted(content);
+    static ChatRequest biographyRequest(List<PersonRef> people, JsonNode schema) throws Exception {
+        return new ChatRequest(
+                "openai/gpt-4o-mini",
+                List.of(
+                        new Message("system", "Write a short biography for each person. Keep each _id."),
+                        new Message("user", new ObjectMapper().writeValueAsString(people))),
+                new ResponseFormat("json_schema", new JsonSchema("biographies", true, schema)));
     }
 
-    private String complete(String body) throws Exception {
+    private String complete(ObjectMapper mapper, JsonNode body) throws Exception {
         var response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
                 URI.create("https://openrouter.ai/api/v1/chat/completions"))
                 .header("Authorization", "Bearer " + System.getenv("OPENROUTER_API_KEY"))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body)).build(),
+                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body))).build(),
                 HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) throw new IllegalStateException(response.body());
-        return new ObjectMapper().readTree(response.body()).at("/choices/0/message/content").asText();
+        return mapper.readTree(response.body()).at("/choices/0/message/content").asText();
     }
+}
+
+record PersonRef(
+        @JsonProperty("_id") int id,
+        @JsonProperty("first_name") String firstName,
+        @JsonProperty("last_name") String lastName) {
+}
+
+record Biography(@JsonProperty("_id") int id, String biography) {
+}
+
+record Biographies(List<Biography> people) {
+}
+
+record ChatRequest(
+        String model,
+        List<Message> messages,
+        @JsonProperty("response_format") ResponseFormat responseFormat) {
+}
+
+record Message(String role, String content) {
+}
+
+record ResponseFormat(String type, @JsonProperty("json_schema") JsonSchema jsonSchema) {
+}
+
+record JsonSchema(String name, boolean strict, JsonNode schema) {
 }

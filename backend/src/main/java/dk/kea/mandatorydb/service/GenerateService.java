@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,24 +89,18 @@ public class GenerateService {
                 .setParameter("biography", "Fictional film industry professional.")
                 .setMaxResults(8)
                 .getResultList();
-        var array = new ObjectMapper().createArrayNode();
+        List<PersonRef> refs = new ArrayList<>();
         for (Person person : people) {
-            array.addObject().put("_id", person.getPersonId())
-                    .put("first_name", person.getFirstName())
-                    .put("last_name", person.getLastName());
+            refs.add(new PersonRef(person.getPersonId(), person.getFirstName(), person.getLastName()));
         }
-        JsonNode doc = new ObjectMapper().readTree(openRouter.biographies(array.toString()));
-        for (JsonNode node : doc.path("people")) {
-            String biography = text(node, "biography");
-            if (biography == null) throw new IllegalStateException("A biography is missing");
+        for (Biography row : openRouter.biographies(refs)) {
+            if (row.biography() == null) throw new IllegalStateException("A biography is missing");
             int updated = entityManager.createQuery(
                     "update Person p set p.biography = :biography where p.personId = :id")
-                    .setParameter("biography", biography)
-                    .setParameter("id", node.path("_id").asInt())
+                    .setParameter("biography", row.biography())
+                    .setParameter("id", row.id())
                     .executeUpdate();
-            if (updated != 1) {
-                throw new IllegalStateException("_id " + node.path("_id").asInt() + " is not in this set");
-            }
+            if (updated != 1) throw new IllegalStateException("_id " + row.id() + " is not in this set");
         }
     }
 

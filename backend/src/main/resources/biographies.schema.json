@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["people"],
+  "properties": {
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["_id", "biography"],
+        "properties": {
+          "_id": {"type": "integer"},
+          "biography": {"type": "string"}
+        }
+      }
+    }
+  }
+}
