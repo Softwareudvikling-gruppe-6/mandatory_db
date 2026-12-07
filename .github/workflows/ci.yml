@@ -31,45 +31,41 @@ jobs:
   integration-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: mandatory_db_ci
 
     steps:
       - uses: actions/checkout@v7
 
+      - name: Configure CI database credentials
+        run: |
+          cat > .env <<'EOF'
+          MYSQL_ROOT_PASSWORD=123456
+          APP_DB_PASSWORD=11111111111111111111111111111111
+          BACKUP_DB_PASSWORD=33333333333333333333333333333333
+          ADMIN_DB_PASSWORD=44444444444444444444444444444444
+          READONLY_DB_PASSWORD=55555555555555555555555555555555
+          RESTRICTED_DB_PASSWORD=66666666666666666666666666666666
+          NEO4J_PASSWORD=77777777777777777777777777777777
+          EOF
+
       - name: Start MySQL and apply migrations
         run: |
-          docker compose -f docker-compose.integration.yml up \
-            -d --wait --wait-timeout 120 mysql
-          docker compose -f docker-compose.integration.yml --profile migrate up \
-            -d --build backend
-          for attempt in $(seq 1 90); do
-            if docker compose -f docker-compose.integration.yml exec -T mysql \
-              mysql -uroot -p123456 -N -e \
-              "SELECT 1 FROM mandatory_db.flyway_schema_history WHERE version='11' AND success=1" \
-              | grep -q 1; then
-              docker compose -f docker-compose.integration.yml --profile migrate stop backend
-              exit 0
-            fi
-            sleep 2
-          done
-          docker compose -f docker-compose.integration.yml --profile migrate logs --no-color backend
-          exit 1
+          docker compose up -d --build --wait --wait-timeout 300 mysql backend
+          docker compose stop backend
 
       - name: Start MongoDB and Neo4j
         run: |
-          docker compose -f docker-compose.integration.yml --profile nosql up \
-            -d --wait --wait-timeout 180 mongo neo4j
+          docker compose up -d --wait --wait-timeout 180 mongo neo4j
 
       - name: Migrate MySQL data to MongoDB and Neo4j
         run: |
-          docker compose -f docker-compose.integration.yml --profile nosql run \
-            --rm --build --no-deps migrator-mongo
-          docker compose -f docker-compose.integration.yml --profile nosql run \
-            --rm --build --no-deps migrator-neo4j
+          docker compose --profile migration run --rm --no-deps migrator-mongo
+          docker compose --profile migration-neo4j run --rm --no-deps migrator-neo4j
 
       - name: Run integration tests
         run: |
-          docker compose -f docker-compose.integration.yml run \
-            --rm --no-deps \
+          docker compose --profile ci run --rm --no-deps \
             -e RUN_NOSQL_INTEGRATION_TESTS=true \
             -e RUN_CROSS_DB_TESTS=true \
             integration-tests
@@ -77,14 +73,13 @@ jobs:
       - name: Print integration environment logs on failure
         if: failure()
         run: |
-          docker compose -f docker-compose.integration.yml --profile nosql ps -a
-          docker compose -f docker-compose.integration.yml --profile nosql logs --no-color
+          docker compose ps -a
+          docker compose logs --no-color
 
       - name: Clean up integration environment
         if: always()
         run: |
-          docker compose -f docker-compose.integration.yml --profile nosql down \
-            -v --remove-orphans
+          docker compose down -v --remove-orphans
 
   publish:
     needs: [lint, integration-tests]
