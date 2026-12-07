@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -76,6 +77,34 @@ public class GenerateService {
             for (JsonNode credit : node.path("credits")) {
                 entityManager.persist(new MoviePerson(linked(movies, credit, "movie_id"), person,
                         MoviePersonRole.valueOf(text(credit, "role_type"))));
+            }
+        }
+    }
+
+    @Transactional
+    public void enrich() throws Exception {
+        List<Person> people = entityManager.createQuery(
+                "select p from Person p where p.biography = :biography", Person.class)
+                .setParameter("biography", "Fictional film industry professional.")
+                .setMaxResults(8)
+                .getResultList();
+        var array = new ObjectMapper().createArrayNode();
+        for (Person person : people) {
+            array.addObject().put("_id", person.getPersonId())
+                    .put("first_name", person.getFirstName())
+                    .put("last_name", person.getLastName());
+        }
+        JsonNode doc = new ObjectMapper().readTree(openRouter.biographies(array.toString()));
+        for (JsonNode node : doc.path("people")) {
+            String biography = text(node, "biography");
+            if (biography == null) throw new IllegalStateException("A biography is missing");
+            int updated = entityManager.createQuery(
+                    "update Person p set p.biography = :biography where p.personId = :id")
+                    .setParameter("biography", biography)
+                    .setParameter("id", node.path("_id").asInt())
+                    .executeUpdate();
+            if (updated != 1) {
+                throw new IllegalStateException("_id " + node.path("_id").asInt() + " is not in this set");
             }
         }
     }

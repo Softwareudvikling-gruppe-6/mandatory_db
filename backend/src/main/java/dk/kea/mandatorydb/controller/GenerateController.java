@@ -18,4 +18,9 @@ public class GenerateController {
     public void generate() throws Exception {
         generateService.generate();
     }
+
+    @PostMapping("/enrich")
+    public void enrich() throws Exception {
+        generateService.enrich();
+    }
 }
