@@ -14,8 +14,10 @@ services:
       timeout: 5s
       retries: 30
 
+  # CI starts this briefly so Flyway runs; readiness is checked via flyway_schema_history, not HTTP.
   backend:
     build: ./backend
+    profiles: ['migrate']
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10
       SPRING_DATASOURCE_USERNAME: app
@@ -31,12 +33,6 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-    healthcheck:
-      test: ['CMD', 'bash', '-c', 'echo > /dev/tcp/127.0.0.1/8080']
-      interval: 5s
-      timeout: 5s
-      retries: 60
-      start_period: 60s
 
   integration-tests:
     image: maven:3.9.16-eclipse-temurin-26
@@ -61,7 +57,7 @@ services:
       NEO4J_PASSWORD: '77777777777777777777777777777777'
     command: ['sh', '-ec', 'mkdir -p /tmp/backend && cp pom.xml /tmp/backend/ && cp -R src /tmp/backend/ && cd /tmp/backend && mvn -B "-Dtest=**/integration/**/*Test" test']
     depends_on:
-      backend:
+      mysql:
         condition: service_healthy
 
   # The services below belong to the "nosql" profile, so the MySQL run above does not start them.
@@ -103,14 +99,14 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: '77777777777777777777777777777777'
     depends_on:
-      backend: {condition: service_healthy}
+      mysql: {condition: service_healthy}
       mongo: {condition: service_healthy}
 
   migrator-neo4j:
     <<: *migrator
     command: ['neo4j']
     depends_on:
-      backend: {condition: service_healthy}
+      mysql: {condition: service_healthy}
       neo4j: {condition: service_healthy}
 
 volumes:
