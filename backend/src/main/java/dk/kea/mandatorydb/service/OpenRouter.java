@@ -2,15 +2,17 @@ package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dk.kea.mandatorydb.mongodb.model.PersonDocument;
+import java.lang.reflect.RecordComponent;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.annotation.Id;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -52,7 +54,7 @@ public class OpenRouter {
                         "json_schema", Map.of(
                                 "name", "people",
                                 "strict", true,
-                                "schema", peopleSchema(people))));
+                                "schema", peopleSchema())));
     }
 
     /** Response shape read by {@code GenerateService}. This is not a MongoDB document. */
@@ -101,69 +103,39 @@ public class OpenRouter {
                 "people", arrayOf(person)));
     }
 
-    /** Keys and value types shared by the person documents passed in. */
-    static Map<String, Object> peopleSchema(List<?> people) {
-        if (people.isEmpty()) {
-            throw new IllegalStateException("No people");
-        }
-        var types = new LinkedHashMap<String, String>();
-        var nullableFields = new LinkedHashSet<String>();
-        LinkedHashSet<String> shared = null;
-        for (Object person : people) {
-            if (!(person instanceof Map<?, ?> fields)) {
-                throw new IllegalStateException("A person document is missing");
-            }
-            var keys = new LinkedHashSet<String>();
-            fields.forEach((key, value) -> {
-                String name = String.valueOf(key);
-                keys.add(name);
-                if (value == null) {
-                    nullableFields.add(name);
-                    return;
-                }
-                String type = jsonType(name, value);
-                String previous = types.putIfAbsent(name, type);
-                if (previous != null && !previous.equals(type)) {
-                    throw new IllegalStateException(name + " has both " + previous + " and " + type);
-                }
-            });
-            if (shared == null) {
-                shared = keys;
-            } else {
-                shared.retainAll(keys);
-            }
-        }
-        if (shared == null || !shared.contains("_id") || !shared.contains("biography")) {
-            throw new IllegalStateException("A person id or biography is missing");
-        }
-        var properties = new LinkedHashMap<String, Object>();
-        var required = new ArrayList<String>();
-        for (String name : shared) {
-            String type = types.get(name);
-            if (type == null) {
-                continue;
-            }
-            required.add(name);
-            properties.put(name, nullableFields.contains(name) ? nullable(type) : type(type));
-        }
-        if (!required.contains("_id") || !required.contains("biography")) {
-            throw new IllegalStateException("A person id or biography is missing");
-        }
-        return objectSchema(List.of("people"), Map.of(
-                "people", arrayOf(objectSchema(required, properties))));
+/** Built from {@link PersonDocument}, so a new field on that record is part of the schema. */
+    static Map<String, Object> peopleSchema() {
+        return objectSchema(List.of("people"), Map.of("people", arrayOf(documentSchema(PersonDocument.class))));
     }
 
-    private static String jsonType(String name, Object value) {
-        if (value instanceof Integer || value instanceof Long) {
-            return "integer";
+    private static Map<String, Object> documentSchema(Class<?> type) {
+        var properties = new LinkedHashMap<String, Object>();
+        var required = new ArrayList<String>();
+        for (RecordComponent component : type.getRecordComponents()) {
+            boolean id = id(type, component);
+            String name = id ? "_id" : component.getName();
+            required.add(name);
+            properties.put(name, propertyType(component.getType(), id));
         }
-        if (value instanceof String) {
-            return "string";
+        return objectSchema(required, properties);
+    }
+
+    private static boolean id(Class<?> type, RecordComponent component) {
+        try {
+            return type.getDeclaredField(component.getName()).getAnnotation(Id.class) != null;
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException(component.getName(), e);
         }
-        if (value instanceof Boolean) {
-            return "boolean";
+    }
+
+    private static Map<String, Object> propertyType(Class<?> type, boolean id) {
+        if (type == Integer.class || type == int.class || type == Long.class || type == long.class) {
+            return id || type.isPrimitive() ? type("integer") : nullable("integer");
         }
-        throw new IllegalStateException(name + " is a " + value.getClass().getName());
+        if (type == String.class) {
+            return nullable("string");
+        }
+        throw new IllegalStateException(type.getName());
     }
 
     private static Map<String, Object> objectSchema(List<String> required, Map<String, Object> properties) {
