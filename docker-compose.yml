@@ -78,22 +78,6 @@ services:
       retries: 20
       start_period: 30s
 
-  swagger:
-    image: swaggerapi/swagger-ui:v5.32.15
-    container_name: mandatory_db_swagger
-    ports:
-      - "8081:8080"
-    configs:
-      - source: swagger_initializer
-        target: /tmp/mandatory-db-swagger.js
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        /docker-entrypoint.sh nginx -t
-        cp /tmp/mandatory-db-swagger.js /usr/share/nginx/html/swagger-initializer.js
-        gzip -c /usr/share/nginx/html/swagger-initializer.js > /usr/share/nginx/html/swagger-initializer.js.gz
-        exec nginx -g 'daemon off;'
-
   migrator-mongo:
     <<: *migrator
     profiles: ["migration"]
