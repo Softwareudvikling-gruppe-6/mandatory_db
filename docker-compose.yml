@@ -30,7 +30,6 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      SERVER_SERVLET_CONTEXT_PATH: /mysql
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10
       SPRING_DATASOURCE_USERNAME: app
       SPRING_PROFILES_ACTIVE: demo-auth,mysql
@@ -111,7 +110,6 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      SERVER_SERVLET_CONTEXT_PATH: /mongodb
       SPRING_PROFILES_ACTIVE: demo-auth,mongodb
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
     depends_on:
@@ -123,7 +121,6 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      SERVER_SERVLET_CONTEXT_PATH: /neo4j
       SPRING_PROFILES_ACTIVE: demo-auth,neo4j
       NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
       NEO4J_USER: ${NEO4J_USER:-neo4j}

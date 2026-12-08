@@ -58,7 +58,6 @@ resource "aws_instance" "app" {
     systemctl enable --now docker
     docker network create mandatory
     docker run -d --restart unless-stopped --name mandatory-backend-mysql --network mandatory \
-      -e SERVER_SERVLET_CONTEXT_PATH=/mysql \
       -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10" \
       -e SPRING_DATASOURCE_USERNAME=mandatory \
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
@@ -72,12 +71,10 @@ resource "aws_instance" "app" {
       -e OPENROUTER_API_KEY="${var.openrouter_api_key}" \
       emilnorsker/mandatory-backend:${var.image_tag}
     docker run -d --restart unless-stopped --name mandatory-backend-mongodb --network mandatory \
-      -e SERVER_SERVLET_CONTEXT_PATH=/mongodb \
       -e SPRING_PROFILES_ACTIVE=demo-auth,mongodb \
       -e MONGODB_URI="${local.docdb_mongodb_uri}" \
       emilnorsker/mandatory-backend:${var.image_tag}
     docker run -d --restart unless-stopped --name mandatory-backend-neo4j --network mandatory \
-      -e SERVER_SERVLET_CONTEXT_PATH=/neo4j \
       -e SPRING_PROFILES_ACTIVE=demo-auth,neo4j \
       -e NEO4J_URI="${neo4jaura_instance.neo4j.connection_url}" \
       -e NEO4J_USER="${neo4jaura_instance.neo4j.username}" \
@@ -91,9 +88,9 @@ events { worker_connections 128; }
 http {
   server {
     listen 80;
-    location /mysql/ { proxy_pass http://mandatory-backend-mysql:8080; proxy_set_header Host $host; }
-    location /mongodb/ { proxy_pass http://mandatory-backend-mongodb:8080; proxy_set_header Host $host; }
-    location /neo4j/ { proxy_pass http://mandatory-backend-neo4j:8080; proxy_set_header Host $host; }
+    location /mysql/ { proxy_pass http://mandatory-backend-mysql:8080/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Prefix /mysql; }
+    location /mongodb/ { proxy_pass http://mandatory-backend-mongodb:8080/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Prefix /mongodb; }
+    location /neo4j/ { proxy_pass http://mandatory-backend-neo4j:8080/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Prefix /neo4j; }
   }
 }
 NGINX
