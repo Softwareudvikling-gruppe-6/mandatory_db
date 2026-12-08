@@ -56,7 +56,9 @@ resource "aws_instance" "app" {
     #!/bin/bash
     dnf install -y docker
     systemctl enable --now docker
-  docker run -d --restart unless-stopped --name mandatory-backend-mysql -p 8080:8080 \
+    docker network create mandatory
+    docker run -d --restart unless-stopped --name mandatory-backend-mysql --network mandatory \
+      -e SERVER_SERVLET_CONTEXT_PATH=/mysql \
       -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10" \
       -e SPRING_DATASOURCE_USERNAME=mandatory \
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
@@ -69,16 +71,34 @@ resource "aws_instance" "app" {
       -e SPRING_PROFILES_ACTIVE=demo-auth,mysql \
       -e OPENROUTER_API_KEY="${var.openrouter_api_key}" \
       emilnorsker/mandatory-backend:${var.image_tag}
-  docker run -d --restart unless-stopped --name mandatory-backend-mongodb -p 8082:8080 \
+    docker run -d --restart unless-stopped --name mandatory-backend-mongodb --network mandatory \
+      -e SERVER_SERVLET_CONTEXT_PATH=/mongodb \
       -e SPRING_PROFILES_ACTIVE=demo-auth,mongodb \
       -e MONGODB_URI="${local.docdb_mongodb_uri}" \
       emilnorsker/mandatory-backend:${var.image_tag}
-  docker run -d --restart unless-stopped --name mandatory-backend-neo4j -p 8083:8080 \
+    docker run -d --restart unless-stopped --name mandatory-backend-neo4j --network mandatory \
+      -e SERVER_SERVLET_CONTEXT_PATH=/neo4j \
       -e SPRING_PROFILES_ACTIVE=demo-auth,neo4j \
       -e NEO4J_URI="${neo4jaura_instance.neo4j.connection_url}" \
       -e NEO4J_USER="${neo4jaura_instance.neo4j.username}" \
       -e NEO4J_PASSWORD="${neo4jaura_instance.neo4j.password}" \
       emilnorsker/mandatory-backend:${var.image_tag}
+    cat > /opt/mandatory-api.conf <<'NGINX'
+worker_processes 1;
+error_log /var/log/nginx/error.log warn;
+pid /var/run/nginx.pid;
+events { worker_connections 128; }
+http {
+  server {
+    listen 80;
+    location /mysql/ { proxy_pass http://mandatory-backend-mysql:8080; proxy_set_header Host $host; }
+    location /mongodb/ { proxy_pass http://mandatory-backend-mongodb:8080; proxy_set_header Host $host; }
+    location /neo4j/ { proxy_pass http://mandatory-backend-neo4j:8080; proxy_set_header Host $host; }
+  }
+}
+NGINX
+    docker run -d --restart unless-stopped --name mandatory-api --network mandatory -p 8080:80 \
+      -v /opt/mandatory-api.conf:/etc/nginx/nginx.conf:ro nginx:1.30.8-alpine
     docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:${var.image_tag}
     EOF
 
@@ -97,15 +117,15 @@ output "address" {
 }
 
 output "api_mysql_url" {
-  value = "http://${module.vpc_address.public_ip}:8080"
+  value = "http://${module.vpc_address.public_ip}:8080/mysql"
 }
 
 output "api_mongodb_url" {
-  value = "http://${module.vpc_address.public_ip}:8082"
+  value = "http://${module.vpc_address.public_ip}:8080/mongodb"
 }
 
 output "api_neo4j_url" {
-  value = "http://${module.vpc_address.public_ip}:8083"
+  value = "http://${module.vpc_address.public_ip}:8080/neo4j"
 }
 
 module "mysql" {

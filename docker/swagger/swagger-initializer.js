@@ -1,14 +1,35 @@
 window.onload = function () {
   const apiOrigin = window.location.protocol + "//" + window.location.hostname + ":8080";
+  const prefixes = ["/mysql", "/mongodb", "/neo4j"];
+
+  function prefixFor(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.origin !== apiOrigin) {
+        return undefined;
+      }
+      return prefixes.find(function (prefix) {
+        return parsed.pathname === prefix || parsed.pathname.startsWith(prefix + "/");
+      });
+    } catch (error) {
+      return undefined;
+    }
+  }
 
   window.ui = SwaggerUIBundle({
-    url: apiOrigin + "/v3/api-docs",
+    urls: [
+      { url: apiOrigin + "/mysql/v3/api-docs", name: "MySQL" },
+      { url: apiOrigin + "/mongodb/v3/api-docs", name: "MongoDB" },
+      { url: apiOrigin + "/neo4j/v3/api-docs", name: "Neo4j" }
+    ],
+    "urls.primaryName": "MySQL",
     dom_id: "#swagger-ui",
     deepLinking: true,
     presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
     layout: "StandaloneLayout",
     requestInterceptor: async function (request) {
-      if (!request.url.startsWith(apiOrigin)) {
+      const prefix = prefixFor(request.url);
+      if (!prefix) {
         return request;
       }
 
@@ -18,7 +39,7 @@ window.onload = function () {
         return request;
       }
 
-      const response = await fetch(apiOrigin + "/api/auth/csrf", {
+      const response = await fetch(apiOrigin + prefix + "/api/auth/csrf", {
         credentials: "include",
         cache: "no-store"
       });

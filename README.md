@@ -2,7 +2,7 @@
 
 Java backend, Swagger UI, and MySQL via Docker Compose.
 
-For the exam: three APIs (MySQL / MongoDB / Neo4j) can run **at the same time** on ports 8080, 8082, and 8083 — see [docs/exam-three-apis.md](docs/exam-three-apis.md).
+Three API processes run at once. Port 8080 is a reverse proxy: `/mysql`, `/mongodb`, and `/neo4j`. See [docs/exam-three-apis.md](docs/exam-three-apis.md).
 
 Copy `.env.example` to `.env` and replace all password placeholders with distinct random hexadecimal strings of at least 32 characters before starting. On Windows, the verification script can generate these automatically and start the development environment in a separate Compose project:
 
@@ -17,7 +17,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-- API: http://localhost:8080
+- API: http://localhost:8080/mysql , http://localhost:8080/mongodb , http://localhost:8080/neo4j
 - Swagger UI: http://localhost:8081
 - MySQL: `127.0.0.1:3308`, database `mandatory_db`
   - Administrator: `database_admin`, password from `ADMIN_DB_PASSWORD` in `.env`
@@ -53,7 +53,7 @@ CREATE TABLE user_account (
 Complete the one-time [local setup](#local-setup), then run the migrator from the project directory.
 
 ```sh
-docker compose run --rm --build migrator-mongo
+docker compose --profile migration run --rm --build migrator-mongo
 ```
 
 Look for `OK` next to all 23 table counts. You can run the command again with the same data without creating duplicates.
@@ -65,7 +65,7 @@ To find a movie in MongoDB Compass, connect to `mongodb://127.0.0.1:27017/?direc
 Set `NEO4J_PASSWORD` in `.env`, and run the migrator from the project directory.
 
 ```sh
-docker compose run --rm --build migrator-neo4j
+docker compose --profile migration-neo4j run --rm --build migrator-neo4j
 ```
 
 Look for `OK` next to all 23 table counts and a final line with the number of verified nodes and relationships. You can run the command again with the same data without creating duplicates.
@@ -80,126 +80,38 @@ RETURN movie, r, connectedNode
 
 ## Running the API on MongoDB or Neo4j
 
-The same API runs on MySQL, MongoDB or Neo4j. Which database is used depends on
-which backend container you start:
+`docker compose up` starts three API processes. Nginx on port 8080 routes by prefix:
 
-| Database | Backend service | Spring profiles |
+| Prefix | Process | Database |
 |---|---|---|
-| MySQL (default) | `backend` | `demo-auth,mysql` |
-| MongoDB | `backend-mongodb` | `demo-auth,mongodb` |
-| Neo4j | `backend-neo4j` | `demo-auth,neo4j` |
+| `/mysql` | `backend` | MySQL |
+| `/mongodb` | `backend-mongodb` | MongoDB |
+| `/neo4j` | `backend-neo4j` | Neo4j |
 
-Good to know:
+MongoDB and Neo4j still get their data from the migrator. A write on one prefix is not visible on the others.
 
-- Endpoints, request and response bodies, status codes, sorting and pagination
-  are the same on all three.
-- MongoDB and Neo4j get their data from MySQL with the migrator. It is a one-time
-  copy: after that each database has its own data, so what you create through the
-  API on MongoDB is not in MySQL or Neo4j.
-- All backends use port 8080, so run one at a time.
-
-### Before the first run
-
-Create `.env` as described at the top of this README. For Neo4j, also set
-`NEO4J_PASSWORD` (at least 8 characters). Neo4j saves the password the first time
-it starts, so if you change it later you have to reset the Neo4j data (see
-[Import again](#import-again)).
-
-### Start on MongoDB
-
-Step 1: Build and start MySQL, MongoDB, the MySQL backend and Swagger
+Swagger UI at http://localhost:8081 has a dropdown for MySQL, MongoDB, and Neo4j. Login cookies stay on the prefix you selected.
 
 ```sh
-docker compose up -d --build
+curl http://localhost:8080/mysql/health
+curl http://localhost:8080/mongodb/health
+curl http://localhost:8080/neo4j/health
 ```
 
-Step 2: Copy the MySQL data into MongoDB (first time only). It prints `OK` for each of the 23 tables.
+Copy MySQL into the other two databases once:
 
 ```sh
-docker compose run --rm --build migrator-mongo
+docker compose --profile migration run --rm --build migrator-mongo
+docker compose --profile migration-neo4j run --rm --build migrator-neo4j
 ```
 
-Step 3: Stop the MySQL backend and MySQL to free port 8080
-
-```sh
-docker compose stop backend mysql
-```
-
-Step 4: Build and start the API on MongoDB
-
-```sh
-docker compose --profile mongodb up -d --build --wait backend-mongodb
-```
-
-Step 5: Check the API. It prints `{"status":"ok","db":1}`.
-
-```sh
-curl http://localhost:8080/health
-```
-
-### Start on Neo4j
-
-Step 1: Build and start MySQL, MongoDB, the MySQL backend and Swagger
-
-```sh
-docker compose up -d --build
-```
-
-Step 2: Start Neo4j and copy the MySQL data into it (first time only). It ends with `Neo4j verified ... nodes and ... relationships`.
-
-```sh
-docker compose run --rm --build migrator-neo4j
-```
-
-Step 3: Stop the MySQL backend and MySQL to free port 8080
-
-```sh
-docker compose stop backend mysql
-```
-
-Step 4: Build and start the API on Neo4j
-
-```sh
-docker compose --profile neo4j up -d --build --wait backend-neo4j
-```
-
-Step 5: Check the API. It prints `{"status":"ok","db":1}`.
-
-```sh
-curl http://localhost:8080/health
-```
-
-### Check that it works
-
-- `docker compose ps` shows `backend-mongodb` or `backend-neo4j` as healthy.
-- `curl http://localhost:8080/movies/1` returns Blade Runner.
-- Swagger UI at http://localhost:8081 talks to whichever backend runs on port
-  8080. Register and log in there to try the endpoints that need a user.
+`curl http://localhost:8080/mysql/movies/1` returns Blade Runner. The same path under `/mongodb` and `/neo4j` does too, after those migrators have run.
 - To look at the data itself, use MongoDB Compass or Neo4j Browser as described in
   [Migrator setup](#migrator-setup).
 
 `POST /generate` (OpenRouter) is only available on MySQL. On MongoDB and Neo4j, the
 daily job that removes rated movies from their owner's watchlists runs inside the
 backend instead of as a MySQL event.
-
-### Switch database
-
-Step 1: Stop the MongoDB or Neo4j backend and Neo4j. Stopping a service that is not running does nothing.
-
-```sh
-docker compose stop backend-mongodb backend-neo4j neo4j
-```
-
-Step 2: Start the database you want to use.
-
-- MySQL: start MySQL and the MySQL backend again, then check `/health` as above.
-
-  ```sh
-  docker compose up -d --wait
-  ```
-
-- MongoDB or Neo4j: follow [Start on MongoDB](#start-on-mongodb) or
-  [Start on Neo4j](#start-on-neo4j). Skip step 2 if the data was already imported.
 
 ### Import again
 
@@ -218,15 +130,15 @@ MongoDB:
 docker compose rm -sf mongo backend-mongodb
 docker volume rm mandatory_db_mongo_data
 docker compose up -d
-docker compose run --rm migrator-mongo
+docker compose --profile migration run --rm migrator-mongo
 ```
 
 Neo4j:
 
 ```sh
-docker compose --profile neo4j rm -sf neo4j backend-neo4j
+docker compose rm -sf neo4j backend-neo4j
 docker volume rm mandatory_db_neo4j_data
-docker compose run --rm migrator-neo4j
+docker compose --profile migration-neo4j run --rm migrator-neo4j
 ```
 
 ## starting the backups
