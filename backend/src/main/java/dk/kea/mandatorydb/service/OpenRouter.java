@@ -2,8 +2,13 @@ package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dk.kea.mandatorydb.mongodb.model.AwardDocument;
+import dk.kea.mandatorydb.mongodb.model.MovieDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
+import dk.kea.mandatorydb.mongodb.model.UserDocument;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -57,53 +62,14 @@ public class OpenRouter {
                                 "schema", peopleSchema())));
     }
 
-    /** Response shape read by {@code GenerateService}. This is not a MongoDB document. */
     static Map<String, Object> movieDocumentsSchema() {
-        var movie = objectSchema(List.of("_id", "title", "description", "release_date", "runtime_minutes"), Map.of(
-                "_id", type("integer"),
-                "title", type("string"),
-                "description", nullable("string"),
-                "release_date", type("string"),
-                "runtime_minutes", type("integer")));
-        var watchlist = objectSchema(List.of("name", "description", "is_public"), Map.of(
-                "name", type("string"),
-                "description", nullable("string"),
-                "is_public", type("boolean")));
-        var user = objectSchema(List.of("username", "email", "password_hash", "is_active", "watchlists"), Map.of(
-                "username", type("string"),
-                "email", type("string"),
-                "password_hash", type("string"),
-                "is_active", type("boolean"),
-                "watchlists", arrayOf(watchlist)));
-        var credit = objectSchema(List.of("movie_id", "role_type"), Map.of(
-                "movie_id", type("integer"),
-                "role_type", Map.of("type", "string", "enum", List.of(
-                        "DIRECTOR", "WRITER", "PRODUCER", "COMPOSER", "CINEMATOGRAPHER"))));
-        var person = objectSchema(List.of("_id", "first_name", "last_name", "biography", "credits"), Map.of(
-                "_id", type("integer"),
-                "first_name", type("string"),
-                "last_name", type("string"),
-                "biography", type("string"),
-                "credits", arrayOf(credit)));
-        var nomination = objectSchema(
-                List.of("movie_id", "person_id", "category", "award_year", "is_winner"), Map.of(
-                        "movie_id", nullable("integer"),
-                        "person_id", nullable("integer"),
-                        "category", type("string"),
-                        "award_year", type("integer"),
-                        "is_winner", type("boolean")));
-        var award = objectSchema(List.of("name", "organization", "nominations"), Map.of(
-                "name", type("string"),
-                "organization", type("string"),
-                "nominations", arrayOf(nomination)));
         return objectSchema(List.of("movies", "users", "awards", "people"), Map.of(
-                "movies", arrayOf(movie),
-                "users", arrayOf(user),
-                "awards", award,
-                "people", arrayOf(person)));
+                "movies", arrayOf(documentSchema(MovieDocument.class)),
+                "users", arrayOf(documentSchema(UserDocument.class)),
+                "awards", documentSchema(AwardDocument.class),
+                "people", arrayOf(documentSchema(PersonDocument.class))));
     }
 
-/** Built from {@link PersonDocument}, so a new field on that record is part of the schema. */
     static Map<String, Object> peopleSchema() {
         return objectSchema(List.of("people"), Map.of("people", arrayOf(documentSchema(PersonDocument.class))));
     }
@@ -115,7 +81,7 @@ public class OpenRouter {
             boolean id = id(type, component);
             String name = id ? "_id" : component.getName();
             required.add(name);
-            properties.put(name, propertyType(component.getType(), id));
+            properties.put(name, propertySchema(component, id));
         }
         return objectSchema(required, properties);
     }
@@ -128,14 +94,37 @@ public class OpenRouter {
         }
     }
 
-    private static Map<String, Object> propertyType(Class<?> type, boolean id) {
+    private static Map<String, Object> propertySchema(RecordComponent component, boolean id) {
+        Class<?> type = component.getType();
         if (type == Integer.class || type == int.class || type == Long.class || type == long.class) {
             return id || type.isPrimitive() ? type("integer") : nullable("integer");
         }
         if (type == String.class) {
             return nullable("string");
         }
+        if (type == Boolean.class || type == boolean.class) {
+            return type.isPrimitive() ? type("boolean") : nullable("boolean");
+        }
+        if (type == BigDecimal.class) {
+            return nullable("number");
+        }
+        if (type.isRecord()) {
+            var schema = new LinkedHashMap<>(documentSchema(type));
+            schema.put("type", List.of("object", "null"));
+            return schema;
+        }
+        if (List.class.isAssignableFrom(type)) {
+            return arrayOf(itemSchema(component));
+        }
         throw new IllegalStateException(type.getName());
+    }
+
+    private static Map<String, Object> itemSchema(RecordComponent component) {
+        if (component.getGenericType() instanceof ParameterizedType parameterized
+                && parameterized.getActualTypeArguments()[0] instanceof Class<?> item && item.isRecord()) {
+            return documentSchema(item);
+        }
+        throw new IllegalStateException(component.getName());
     }
 
     private static Map<String, Object> objectSchema(List<String> required, Map<String, Object> properties) {

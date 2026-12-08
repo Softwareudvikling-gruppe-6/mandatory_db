@@ -37,19 +37,19 @@ public class GenerateService {
         Map<Integer, Movie> movies = new HashMap<>();
         for (JsonNode node : doc.path("movies")) {
             Movie movie = new Movie(text(node, "title"), text(node, "description"),
-                    LocalDate.parse(text(node, "release_date")), node.path("runtime_minutes").asInt());
+                    LocalDate.parse(text(node, "releaseDate")), node.path("runtimeMinutes").asInt());
             entityManager.persist(movie);
             movies.put(node.path("_id").asInt(), movie);
         }
         AppUser user = null;
         for (JsonNode node : doc.path("users")) {
             user = new AppUser(text(node, "username"), text(node, "email"),
-                    text(node, "password_hash"), node.path("is_active").asBoolean());
+                    text(node, "passwordHash"), node.path("isActive").asBoolean());
             entityManager.persist(user);
         }
         Map<Integer, Person> people = new HashMap<>();
         for (JsonNode node : doc.path("people")) {
-            Person person = new Person(text(node, "first_name"), text(node, "last_name"), text(node, "biography"));
+            Person person = new Person(text(node, "firstName"), text(node, "lastName"), text(node, "biography"));
             entityManager.persist(person);
             people.put(node.path("_id").asInt(), person);
         }
@@ -60,22 +60,22 @@ public class GenerateService {
         entityManager.flush();
         JsonNode list = doc.path("users").get(doc.path("users").size() - 1).path("watchlists").get(0);
         Watchlist watchlist = new Watchlist(
-                user, text(list, "name"), text(list, "description"), list.path("is_public").asBoolean());
+                user, text(list, "name"), text(list, "description"), list.path("isPublic").asBoolean());
         entityManager.persist(watchlist);
         entityManager.flush();
         entityManager.persist(new WatchlistMovie(watchlist, movies.get(doc.path("movies").get(doc.path("movies").size() - 1).path("_id").asInt())));
         for (JsonNode nomination : doc.path("awards").path("nominations")) {
-            Movie film = linked(movies, nomination, "movie_id");
-            Person nominee = linked(people, nomination, "person_id");
+            Movie film = linked(movies, nomination, "movieId");
+            Person nominee = linked(people, nomination, "personId");
             if (film == null && nominee == null) throw new IllegalStateException("A nomination needs a movie or a person");
             entityManager.persist(new AwardNomination(award, film, nominee, text(nomination, "category"),
-                    nomination.path("award_year").asInt(), nomination.path("is_winner").asBoolean()));
+                    nomination.path("awardYear").asInt(), nomination.path("isWinner").asBoolean()));
         }
-        for (JsonNode node : doc.path("people")) {
-            Person person = people.get(node.path("_id").asInt());
-            for (JsonNode credit : node.path("credits")) {
-                entityManager.persist(new MoviePerson(linked(movies, credit, "movie_id"), person,
-                        MoviePersonRole.valueOf(text(credit, "role_type"))));
+        for (JsonNode movieNode : doc.path("movies")) {
+            Movie movie = movies.get(movieNode.path("_id").asInt());
+            for (JsonNode credit : movieNode.path("crew")) {
+                entityManager.persist(new MoviePerson(movie, linked(people, credit.path("person"), "personId"),
+                        MoviePersonRole.valueOf(text(credit, "roleType"))));
             }
         }
     }

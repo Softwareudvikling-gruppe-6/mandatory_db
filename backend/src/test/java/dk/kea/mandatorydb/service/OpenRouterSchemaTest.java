@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dk.kea.mandatorydb.mongodb.model.AwardDocument;
+import dk.kea.mandatorydb.mongodb.model.MovieDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
+import dk.kea.mandatorydb.mongodb.model.UserDocument;
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
@@ -33,5 +36,27 @@ class OpenRouterSchemaTest {
         }
         assertThat(items.get("required")).extracting(JsonNode::asText).containsExactlyElementsOf(names);
         assertThat(items.get("properties").size()).isEqualTo(names.size());
+    }
+
+    @Test
+    void movieDocumentsSchemaMatchesTheDocumentRecords() throws Exception {
+        JsonNode schema = new ObjectMapper().valueToTree(OpenRouter.movieDocumentsSchema());
+        assertFields(schema.at("/properties/movies/items"), MovieDocument.class);
+        assertFields(schema.at("/properties/users/items"), UserDocument.class);
+        assertFields(schema.at("/properties/people/items"), PersonDocument.class);
+        assertFields(schema.at("/properties/awards"), AwardDocument.class);
+        assertThat(schema.at("/properties/movies/items/properties/release_date").isMissingNode()).isTrue();
+        assertThat(schema.at("/properties/movies/items/properties/crew/items/properties/person/properties/firstName/type")
+                .get(0).asText()).isEqualTo("string");
+    }
+
+    private static void assertFields(JsonNode schema, Class<?> type) throws Exception {
+        var names = new ArrayList<String>();
+        for (RecordComponent component : type.getRecordComponents()) {
+            boolean id = type.getDeclaredField(component.getName()).getAnnotation(Id.class) != null;
+            names.add(id ? "_id" : component.getName());
+        }
+        assertThat(schema.get("required")).extracting(JsonNode::asText).containsExactlyElementsOf(names);
+        assertThat(schema.get("properties").size()).isEqualTo(names.size());
     }
 }
