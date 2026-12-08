@@ -2,6 +2,8 @@
 
 Java backend, Swagger UI, and MySQL via Docker Compose.
 
+For the exam: three APIs (MySQL / MongoDB / Neo4j) can run **at the same time** on ports 8080, 8082, and 8083 — see [docs/exam-three-apis.md](docs/exam-three-apis.md).
+
 Copy `.env.example` to `.env` and replace all password placeholders with distinct random hexadecimal strings of at least 32 characters before starting. On Windows, the verification script can generate these automatically and start the development environment in a separate Compose project:
 
 ```powershell
