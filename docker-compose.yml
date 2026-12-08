@@ -34,7 +34,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10
       SPRING_DATASOURCE_USERNAME: app
-      SPRING_PROFILES_ACTIVE: ${APP_SPRING_PROFILES_ACTIVE:-demo-auth,mysql}
+      SPRING_PROFILES_ACTIVE: demo-auth,mysql
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
       NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
@@ -66,7 +66,6 @@ services:
 
   neo4j:
     image: neo4j:5.26.34-community
-    profiles: ["neo4j", "migration-neo4j"]
     ports:
       - "127.0.0.1:${NEO4J_HTTP_HOST_PORT:-7474}:7474"
       - "127.0.0.1:${NEO4J_BOLT_HOST_PORT:-7687}:7687"
@@ -111,9 +110,9 @@ services:
 
   backend-mongodb:
     build: ./backend
-    profiles: ["mongodb"]
+    env_file: .env
     ports:
-      - "${BACKEND_HOST_PORT:-8080}:8080"
+      - "127.0.0.1:${BACKEND_MONGODB_HOST_PORT:-8082}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: demo-auth,mongodb
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
@@ -124,9 +123,9 @@ services:
 
   backend-neo4j:
     build: ./backend
-    profiles: ["neo4j"]
+    env_file: .env
     ports:
-      - "${BACKEND_HOST_PORT:-8080}:8080"
+      - "127.0.0.1:${BACKEND_NEO4J_HOST_PORT:-8083}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: demo-auth,neo4j
       NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}

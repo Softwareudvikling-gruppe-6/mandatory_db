@@ -41,9 +41,13 @@ data "aws_ami" "al2023" {
   }
 }
 
+locals {
+  docdb_mongodb_uri = "mongodb://mandatory:${urlencode(var.db_password)}@${aws_docdb_cluster.mongo.endpoint}:27017/mandatory_db?tls=true&retryWrites=false"
+}
+
 resource "aws_instance" "app" {
   ami                         = data.aws_ami.al2023.id
-  instance_type               = "t3.micro"
+  instance_type               = "t3.small"
   subnet_id                   = sort(module.vpc.subnet_ids)[0]
   vpc_security_group_ids      = [module.access.security_group_id]
   associate_public_ip_address = false
@@ -52,7 +56,7 @@ resource "aws_instance" "app" {
     #!/bin/bash
     dnf install -y docker
     systemctl enable --now docker
-    docker run -d --restart unless-stopped -p 8080:8080 \
+  docker run -d --restart unless-stopped --name mandatory-backend-mysql -p 8080:8080 \
       -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10" \
       -e SPRING_DATASOURCE_USERNAME=mandatory \
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
@@ -64,6 +68,16 @@ resource "aws_instance" "app" {
       -e RESTRICTED_DB_PASSWORD="${var.restricted_db_password}" \
       -e SPRING_PROFILES_ACTIVE=demo-auth,mysql \
       -e OPENROUTER_API_KEY="${var.openrouter_api_key}" \
+      emilnorsker/mandatory-backend:${var.image_tag}
+  docker run -d --restart unless-stopped --name mandatory-backend-mongodb -p 8082:8080 \
+      -e SPRING_PROFILES_ACTIVE=demo-auth,mongodb \
+      -e MONGODB_URI="${local.docdb_mongodb_uri}" \
+      emilnorsker/mandatory-backend:${var.image_tag}
+  docker run -d --restart unless-stopped --name mandatory-backend-neo4j -p 8083:8080 \
+      -e SPRING_PROFILES_ACTIVE=demo-auth,neo4j \
+      -e NEO4J_URI="${neo4jaura_instance.neo4j.connection_url}" \
+      -e NEO4J_USER="${neo4jaura_instance.neo4j.username}" \
+      -e NEO4J_PASSWORD="${neo4jaura_instance.neo4j.password}" \
       emilnorsker/mandatory-backend:${var.image_tag}
     docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:${var.image_tag}
     EOF
@@ -80,6 +94,18 @@ module "vpc_address" {
 
 output "address" {
   value = module.vpc_address.public_ip
+}
+
+output "api_mysql_url" {
+  value = "http://${module.vpc_address.public_ip}:8080"
+}
+
+output "api_mongodb_url" {
+  value = "http://${module.vpc_address.public_ip}:8082"
+}
+
+output "api_neo4j_url" {
+  value = "http://${module.vpc_address.public_ip}:8083"
 }
 
 module "mysql" {
