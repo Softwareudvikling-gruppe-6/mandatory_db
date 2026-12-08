@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
+/** Tests that the schema stays up to date with the documents. */
 class OpenRouterSchemaTest {
     @Test
     void peopleSchemaUsesTheFieldsOnTheDocuments() throws Exception {
