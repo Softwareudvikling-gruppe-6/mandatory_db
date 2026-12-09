@@ -6,20 +6,29 @@ import dk.kea.mandatorydb.repository.UserRepository;
 import dk.kea.mandatorydb.user.UserData;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import javax.crypto.spec.SecretKeySpec;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -28,17 +37,18 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthService {
 
     private final UserRepository userRepository;
-    private final HttpSessionSecurityContextRepository securityContextRepository;
+    private final JwtEncoder jwtEncoder;
     private final PasswordEncoder passwordEncoder;
 
     public AuthService(
             final UserRepository userRepository,
-            final HttpSessionSecurityContextRepository securityContextRepository,
-            final PasswordEncoder passwordEncoder) {
+            final PasswordEncoder passwordEncoder,
+            @Value("${jwt.secret}") final String secret) {
 
         this.userRepository = userRepository;
-        this.securityContextRepository = securityContextRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtEncoder = new NimbusJwtEncoder(new ImmutableSecret<>(new SecretKeySpec(
+                secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256")));
     }
 
     public void register(final RegisterRequest body) {
@@ -90,34 +100,25 @@ public class AuthService {
         }
 
         UserResponse user = toUserResponse(account);
-
-        if (request.getSession(false) != null) {
-            request.changeSessionId();
-        }
-
-        var authentication =
-                UsernamePasswordAuthenticationToken.authenticated(
-                        user,
-                        null,
-                        List.of(new SimpleGrantedAuthority(
-                                "ROLE_" + user.role()
-                        ))
-                );
-
-        var context = SecurityContextHolder.createEmptyContext();
-
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-
-        securityContextRepository.saveContext(
-                context, request, response
-        );
-
+        String token = jwtEncoder.encode(JwtEncoderParameters.from(
+                JwsHeader.with(MacAlgorithm.HS256).build(),
+                JwtClaimsSet.builder()
+                .subject(Integer.toString(user.userId()))
+                .claim("username", user.username())
+                .claim("email", user.email())
+                .claim("role", user.role())
+                .id(UUID.randomUUID().toString())
+                .expiresAt(Instant.now().plus(Duration.ofHours(8)))
+                .build())).getTokenValue();
+        response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("jwt", token)
+                .httpOnly(true).path("/").maxAge(Duration.ofHours(8)).build().toString());
         return user;
     }
 
     public UserResponse me(final Authentication authentication) {
-        return (UserResponse) authentication.getPrincipal();
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        return new UserResponse(Integer.parseInt(jwt.getSubject()),
+                jwt.getClaim("username"), jwt.getClaim("email"), jwt.getClaim("role"));
     }
 
     public void ban(
@@ -126,8 +127,7 @@ public class AuthService {
 
         String email = validateEmail(body.email());
 
-        UserResponse admin =
-                (UserResponse) authentication.getPrincipal();
+        UserResponse admin = me(authentication);
 
         boolean updated = userRepository.deactivateByEmail(email, admin.userId());
 
@@ -144,13 +144,8 @@ public class AuthService {
             final HttpServletResponse response,
             final Authentication authentication) {
 
-        var logoutHandler = new SecurityContextLogoutHandler();
-
-        logoutHandler.setSecurityContextRepository(
-                securityContextRepository
-        );
-
-        logoutHandler.logout(request, response, authentication);
+        response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("jwt", "")
+                .httpOnly(true).path("/").maxAge(0).build().toString());
     }
 
     private static String validateEmail(String value) {

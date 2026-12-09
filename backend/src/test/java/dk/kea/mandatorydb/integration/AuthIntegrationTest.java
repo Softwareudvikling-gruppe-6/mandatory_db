@@ -16,6 +16,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -202,9 +205,15 @@ class AuthIntegrationTest {
                 .orElseThrow()
                 .userId();
 
-        assertThat(repository.deactivateByEmail(email, id)).isFalse();
-
-        assertThat(repository.deactivateByEmail(email, -1)).isTrue();
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(
+                        "admin", null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+        try {
+            assertThat(repository.deactivateByEmail(email, id)).isFalse();
+            assertThat(repository.deactivateByEmail(email, -1)).isTrue();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
 
         assertThat(repository.findActiveByEmail(email))
                 .isEmpty();
@@ -548,7 +557,7 @@ class AuthIntegrationTest {
                 .getCookies()
                 .stream()
                 .filter(cookie ->
-                        "JSESSIONID".equals(cookie.getName())
+                        "jwt".equals(cookie.getName())
                 )
                 .map(java.net.HttpCookie::getValue)
                 .findFirst()

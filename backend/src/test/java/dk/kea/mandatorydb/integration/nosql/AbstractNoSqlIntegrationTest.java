@@ -48,6 +48,9 @@ abstract class AbstractNoSqlIntegrationTest {
     /** The action types of the movie's audit entries, oldest first, read directly from the database. */
     abstract List<String> auditActions(int movieId);
 
+    /** Stores ADMIN on the named account. The next login puts that role in the JWT. */
+    abstract void makeAdmin(String username);
+
     @AfterEach
     void closeClient() {
         client.close();
@@ -92,6 +95,11 @@ abstract class AbstractNoSqlIntegrationTest {
         assertThat(json(send("GET", "/movies/" + movieId, null)).path("title").asText())
                 .isEqualTo(name + " Updated");
 
+        assertThat(send("DELETE", "/movies/" + movieId, null).statusCode()).isEqualTo(403);
+        makeAdmin(name);
+        assertThat(send("POST", "/api/auth/login",
+                Map.of("email", name + "@example.test", "password", "IntegrationPassword123"))
+                .statusCode()).isEqualTo(200);
         assertThat(send("DELETE", "/movies/" + movieId, null).statusCode()).isEqualTo(204);
         assertThat(send("GET", "/movies/" + movieId, null).statusCode()).isEqualTo(404);
 
