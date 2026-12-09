@@ -135,10 +135,6 @@ module "mysql" {
   vpc_security_group_ids = [module.access.security_group_id]
 }
 
-module "mongo" {
-  source = "./mongo"
-}
-
 resource "aws_docdb_subnet_group" "mongo" {
   name       = "mandatory-db"
   subnet_ids = module.vpc.subnet_ids
