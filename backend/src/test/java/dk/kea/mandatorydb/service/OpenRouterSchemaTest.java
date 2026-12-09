@@ -24,8 +24,6 @@ class OpenRouterSchemaTest {
         assertFields(schema.at("/properties/users/items"), UserDocument.class);
         assertFields(schema.at("/properties/people/items"), PersonDocument.class);
         assertFields(schema.at("/properties/awards"), AwardDocument.class);
-        assertFields(new ObjectMapper().valueToTree(OpenRouter.peopleSchema())
-                .at("/properties/people/items"), PersonDocument.class);
         assertThat(schema.at("/properties/movies/items/properties/title/minLength").asInt()).isEqualTo(1);
         assertThat(schema.at("/properties/movies/items/properties/title/maxLength").asInt()).isEqualTo(200);
         assertThat(schema.at("/properties/movies/items/properties/title/minimum").isMissingNode())
@@ -47,9 +45,7 @@ class OpenRouterSchemaTest {
 
     @Test
     void listsAreObjectsWithAtLeastOneItem() {
-        var mapper = new ObjectMapper();
-        assertLists(mapper.valueToTree(OpenRouter.movieDocumentsSchema()));
-        assertLists(mapper.valueToTree(OpenRouter.peopleSchema()));
+        assertLists(new ObjectMapper().valueToTree(OpenRouter.movieDocumentsSchema()));
     }
 
     @Test

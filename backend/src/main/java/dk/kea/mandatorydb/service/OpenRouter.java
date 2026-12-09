@@ -39,11 +39,7 @@ public class OpenRouter {
     }
 
     static Map<String, Object> movieDocumentsSchema() {
-        return schema(Batch.class);
-    }
-
-    static Map<String, Object> peopleSchema() {
-        return schema(People.class);
+        return JSON.readValue(SCHEMAS.generateSchema(Batch.class).toString(), MAP);
     }
 
     private String complete(String name, Object schema, List<Message> messages) throws Exception {
@@ -60,10 +56,6 @@ public class OpenRouter {
                 HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) throw new IllegalStateException(response.body());
         return mapper.readTree(response.body()).at("/choices/0/message/content").asText();
-    }
-
-    private static Map<String, Object> schema(Class<?> type) {
-        return JSON.readValue(SCHEMAS.generateSchema(type).toString(), MAP);
     }
 
     private static SchemaGenerator schemas() {
@@ -103,9 +95,6 @@ public class OpenRouter {
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
                         List<PersonDocument> people) {
-    }
-
-    record People(List<PersonDocument> people) {
     }
 
     record Message(String role, String content) {
