@@ -26,7 +26,11 @@ public class GenerateService {
     }
 
     public String generate() throws Exception {
-        Batch batch = new ObjectMapper().readValue(openRouter.movieDocuments(), Batch.class);
+        return generate(openRouter.movieDocuments());
+    }
+
+    public String generate(String documents) throws Exception {
+        Batch batch = new ObjectMapper().readValue(documents, Batch.class);
         var movieIds = new HashMap<Integer, Integer>();
         for (var movie : batch.movies()) {
             var request = new MovieRequest(
