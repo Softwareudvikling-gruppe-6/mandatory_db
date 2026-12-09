@@ -24,10 +24,15 @@ services:
       timeout: 5s
       retries: 30
 
-  # CI starts this briefly so Flyway runs; readiness is checked via flyway_schema_history, not HTTP.
+  # CI starts this briefly so Flyway runs. The port opens only after migrations finish.
   backend:
     build: ./backend
     profiles: ['migrate']
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'echo > /dev/tcp/127.0.0.1/8080']
+      interval: 5s
+      timeout: 5s
+      retries: 36
     environment:
       <<: *integration_secrets
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10

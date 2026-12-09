@@ -39,20 +39,12 @@ jobs:
         run: |
           docker compose -f docker-compose.integration.yml up \
             -d --wait --wait-timeout 120 mysql
-          docker compose -f docker-compose.integration.yml --profile migrate up \
-            -d --build backend
-          for attempt in $(seq 1 90); do
-            if docker compose -f docker-compose.integration.yml exec -T mysql \
-              mysql -uroot -p123456 -N -e \
-              "SELECT 1 FROM mandatory_db.flyway_schema_history WHERE version='12' AND success=1" \
-              | grep -q 1; then
-              docker compose -f docker-compose.integration.yml --profile migrate stop backend
-              exit 0
-            fi
-            sleep 2
-          done
-          docker compose -f docker-compose.integration.yml --profile migrate logs --no-color backend
-          exit 1
+          if ! docker compose -f docker-compose.integration.yml --profile migrate up \
+            -d --build --wait backend; then
+            docker compose -f docker-compose.integration.yml --profile migrate logs --no-color backend
+            exit 1
+          fi
+          docker compose -f docker-compose.integration.yml --profile migrate stop backend
 
       - name: Start MongoDB and Neo4j
         run: |
