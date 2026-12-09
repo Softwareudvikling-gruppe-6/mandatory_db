@@ -25,16 +25,15 @@ public class Neo4jPersonRepository implements PersonRepository {
     }
 
     @Override
-    public Optional<PersonDocument> randomPerson(String excludedBiography) {
+    public Optional<PersonDocument> randomPerson() {
         return neo4j.read(tx -> tx.run("""
                 MATCH (p:Person)
-                WHERE p.biography IS NULL OR p.biography <> $biography
                 RETURN p.personId AS personId, p.firstName AS firstName,
                        p.lastName AS lastName, p.birthDate AS birthDate,
                        p.deathDate AS deathDate, p.biography AS biography
                 ORDER BY rand()
                 LIMIT 1
-                """, params("biography", excludedBiography)).list(row -> new PersonDocument(
+                """).list(row -> new PersonDocument(
                 row.get("personId").asInt(),
                 text(row.get("firstName")),
                 text(row.get("lastName")),

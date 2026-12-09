@@ -23,14 +23,13 @@ public class MySqlPersonRepository implements PersonRepository {
     }
 
     @Override
-    public Optional<PersonDocument> randomPerson(String excludedBiography) {
+    public Optional<PersonDocument> randomPerson() {
         return jdbc.query("""
                 SELECT person_id, first_name, last_name, birth_date, death_date, biography
                 FROM Person
-                WHERE biography IS NULL OR biography <> ?
                 ORDER BY RAND()
                 LIMIT 1
-                """, (rs, rowNum) -> person(rs), excludedBiography).stream().findFirst();
+                """, (rs, rowNum) -> person(rs)).stream().findFirst();
     }
 
     @Override

@@ -1,9 +1,7 @@
 package dk.kea.mandatorydb.mongodb.repository;
 
-import static com.mongodb.client.model.Aggregates.match;
 import static com.mongodb.client.model.Aggregates.sample;
 import static com.mongodb.client.model.Filters.eq;
-import static com.mongodb.client.model.Filters.ne;
 import static com.mongodb.client.model.Updates.combine;
 import static com.mongodb.client.model.Updates.set;
 
@@ -29,10 +27,8 @@ public class MongoPersonRepository implements PersonRepository {
     }
 
     @Override
-    public Optional<PersonDocument> randomPerson(String excludedBiography) {
-        Document stored = mongo.collection("people").aggregate(List.of(
-                match(ne("biography", excludedBiography)),
-                sample(1))).first();
+    public Optional<PersonDocument> randomPerson() {
+        Document stored = mongo.collection("people").aggregate(List.of(sample(1))).first();
         if (stored == null) {
             return Optional.empty();
         }

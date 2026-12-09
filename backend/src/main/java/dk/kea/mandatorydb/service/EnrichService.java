@@ -8,8 +8,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class EnrichService {
-    private static final String PLACEHOLDER_BIOGRAPHY = "Fictional film industry professional.";
-
     private final OpenRouter openRouter;
     private final PersonRepository people;
 
@@ -19,7 +17,7 @@ public class EnrichService {
     }
 
     public void enrich() throws Exception {
-        PersonDocument stored = people.randomPerson(PLACEHOLDER_BIOGRAPHY).orElse(null);
+        PersonDocument stored = people.randomPerson().orElse(null);
         if (stored == null) {
             return;
         }

@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public interface PersonRepository {
 
-    Optional<PersonDocument> randomPerson(String excludedBiography);
+    Optional<PersonDocument> randomPerson();
 
     void fillEmpty(PersonDocument fields);
 }
