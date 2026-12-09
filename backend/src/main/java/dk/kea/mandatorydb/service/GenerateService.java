@@ -25,7 +25,7 @@ public class GenerateService {
         this.watchlists = watchlists;
     }
 
-    public void generate() throws Exception {
+    public String generate() throws Exception {
         Batch batch = new ObjectMapper().readValue(openRouter.movieDocuments(), Batch.class);
         var movieIds = new HashMap<Integer, Integer>();
         for (var movie : batch.movies()) {
@@ -45,5 +45,6 @@ public class GenerateService {
         int watchlistId = watchlists.createWatchlist(userId, watchlist).watchlistId();
         int movieId = movieIds.get(batch.movies().getLast().movieId());
         watchlists.addMovie(watchlistId, movieId, userId);
+        return user.email();
     }
 }
