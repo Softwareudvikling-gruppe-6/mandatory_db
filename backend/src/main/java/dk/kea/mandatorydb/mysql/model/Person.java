@@ -38,4 +38,11 @@ public class Person {
     public Integer getPersonId() { return personId; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }
+    public LocalDate getBirthDate() { return birthDate; }
+    public LocalDate getDeathDate() { return deathDate; }
+    public String getBiography() { return biography; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
+    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
+    public void setDeathDate(LocalDate deathDate) { this.deathDate = deathDate; }
+    public void setBiography(String biography) { this.biography = biography; }
 }
