@@ -109,7 +109,7 @@ docker compose --profile migration-neo4j run --rm --build migrator-neo4j
 - To look at the data itself, use MongoDB Compass or Neo4j Browser as described in
   [Migrator setup](#migrator-setup).
 
-`POST /generate` (OpenRouter) is only available on MySQL. On MongoDB and Neo4j, the
+`POST /generate` (OpenRouter) runs on MySQL, MongoDB, and Neo4j. On MongoDB and Neo4j, the
 daily job that removes rated movies from their owner's watchlists runs inside the
 backend instead of as a MySQL event.
 
