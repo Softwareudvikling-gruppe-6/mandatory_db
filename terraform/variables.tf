@@ -8,6 +8,16 @@ variable "app_db_password" {
   sensitive = true
 }
 
+variable "app_admin_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "jwt_secret" {
+  type      = string
+  sensitive = true
+}
+
 variable "backup_db_password" {
   type      = string
   sensitive = true
