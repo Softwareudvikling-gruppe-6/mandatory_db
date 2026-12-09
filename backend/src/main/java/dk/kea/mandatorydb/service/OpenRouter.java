@@ -1,7 +1,6 @@
 package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.victools.jsonschema.generator.FieldScope;
 import com.github.victools.jsonschema.generator.Option;
 import com.github.victools.jsonschema.generator.OptionPreset;
 import com.github.victools.jsonschema.generator.SchemaGenerator;
@@ -18,7 +17,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
-import org.springframework.data.annotation.Id;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
@@ -65,32 +63,7 @@ public class OpenRouter {
                 .without(Option.SCHEMA_VERSION_INDICATOR)
                 .with(Option.FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT)
                 .with(Option.INLINE_ALL_SCHEMAS);
-        // Member collection already follows bytecode order, which matches these records.
-        builder.forTypesInGeneral().withPropertySorter((first, second) -> 0);
-        builder.forFields()
-                .withRequiredCheck(field -> true)
-                .withNullableCheck(OpenRouter::nullable)
-                .withArrayMinItemsResolver(OpenRouter::minItems);
         return new SchemaGenerator(builder.build());
-    }
-
-    // @Id stays a plain integer. Lists stay arrays. Other values may be null.
-    private static Boolean nullable(FieldScope field) {
-        if (field.isFakeContainerItemScope() || field.getType().isInstanceOf(List.class)) {
-            return false;
-        }
-        if (field.getAnnotationConsideringFieldAndGetter(Id.class) != null) {
-            return false;
-        }
-        return !field.getType().getErasedType().isPrimitive();
-    }
-
-    // Every list, including the top-level document arrays, has at least one item.
-    private static Integer minItems(FieldScope field) {
-        if (field.isFakeContainerItemScope() || !field.getType().isInstanceOf(List.class)) {
-            return null;
-        }
-        return 1;
     }
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
