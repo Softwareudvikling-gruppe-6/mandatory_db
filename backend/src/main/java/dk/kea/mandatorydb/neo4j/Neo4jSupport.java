@@ -27,8 +27,6 @@ public class Neo4jSupport {
     public enum Sequence {
         MOVIE("(x:Movie)", "movieId"),
         USER("(x:AppUser)", "userId"),
-        PERSON("(x:Person)", "personId"),
-        AWARD("(x:Award)", "awardId"),
         RATING("()-[x:RATED]->()", "ratingId"),
         REVIEW("(x:Review)", "reviewId"),
         WATCHLIST("(x:Watchlist)", "watchlistId"),
