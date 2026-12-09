@@ -13,17 +13,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.annotation.Id;
 
 /** Tests that the schema stays up to date with the document records. */
 class OpenRouterSchemaTest {
     @Test
-    void schemaMatchesTheDocumentRecords() throws Exception {
+    void schemaMatchesTheDocumentRecords() {
         JsonNode schema = new ObjectMapper().valueToTree(OpenRouter.movieDocumentsSchema());
+        assertFields(schema, OpenRouter.Batch.class);
         assertFields(schema.at("/properties/movies/items"), MovieDocument.class);
         assertFields(schema.at("/properties/users/items"), UserDocument.class);
         assertFields(schema.at("/properties/people/items"), PersonDocument.class);
         assertFields(schema.at("/properties/awards"), AwardDocument.class);
+        assertObjects(schema);
+        assertThat(schema.get("$schema")).isNull();
+        assertThat(schema.findValue("$ref")).isNull();
+        assertThat(schema.findValue("$defs")).isNull();
+
         JsonNode movie = schema.at("/properties/movies/items/properties");
         assertThat(movie.at("/title/minLength").asInt()).isEqualTo(1);
         assertThat(movie.at("/title/maxLength").asInt()).isEqualTo(200);
@@ -38,23 +43,22 @@ class OpenRouterSchemaTest {
         assertThat(movieNomination.at("/category/maxLength").asInt()).isEqualTo(150);
         assertThat(movieNomination.at("/awardYear/minimum").asInt()).isEqualTo(1900);
         assertThat(movieNomination.at("/awardYear/maximum").asInt()).isEqualTo(2100);
+
         JsonNode awardNomination = schema.at(
                 "/properties/awards/properties/nominations/items/properties");
         assertThat(awardNomination.at("/category/minLength").asInt()).isEqualTo(1);
         assertThat(awardNomination.at("/category/maxLength").asInt()).isEqualTo(150);
         assertThat(awardNomination.at("/awardYear/minimum").asInt()).isEqualTo(1900);
         assertThat(awardNomination.at("/awardYear/maximum").asInt()).isEqualTo(2100);
+
         JsonNode userScore = schema.at(
                 "/properties/users/items/properties/ratings/items/properties/score");
         assertThat(userScore.at("/minimum").decimalValue()).isEqualByComparingTo("1.0");
         assertThat(userScore.at("/maximum").decimalValue()).isEqualByComparingTo("10.0");
-        JsonNode firstName = schema.at("/properties/movies/items/properties/crew"
-                + "/items/properties/person/properties/firstName/type");
-        assertThat(firstName.get(0).asText()).isEqualTo("string");
     }
 
     @Test
-    void listsAreObjectsWithAtLeastOneItem() {
+    void listsAreArraysOfObjects() {
         assertLists(new ObjectMapper().valueToTree(OpenRouter.movieDocumentsSchema()));
     }
 
@@ -74,18 +78,30 @@ class OpenRouterSchemaTest {
                 .isEqualTo("object");
     }
 
-    private static void assertFields(JsonNode schema, Class<?> type) throws Exception {
+    private static void assertFields(JsonNode schema, Class<?> type) {
         var names = new ArrayList<String>();
         for (RecordComponent component : type.getRecordComponents()) {
             names.add(component.getName());
-            if (type.getDeclaredField(component.getName()).getAnnotation(Id.class) != null) {
-                JsonNode idType = schema.at("/properties/" + component.getName() + "/type");
-                assertThat(idType.asText()).isEqualTo("integer");
-            }
         }
-        assertThat(schema.get("required")).extracting(JsonNode::asText)
-                .containsExactlyElementsOf(names);
-        assertThat(schema.get("properties").size()).isEqualTo(names.size());
+        var actual = new ArrayList<String>();
+        schema.get("properties").fieldNames().forEachRemaining(actual::add);
+        assertThat(actual).containsExactlyInAnyOrderElementsOf(names);
+        assertThat(schema.get("required")).isNull();
+    }
+
+    private static void assertObjects(JsonNode node) {
+        if (node.isArray()) {
+            node.forEach(OpenRouterSchemaTest::assertObjects);
+            return;
+        }
+        if (!node.isObject()) {
+            return;
+        }
+        if ("object".equals(node.path("type").asText())) {
+            assertThat(node.get("additionalProperties").asBoolean()).isFalse();
+            assertThat(node.get("required")).isNull();
+        }
+        node.forEach(OpenRouterSchemaTest::assertObjects);
     }
 
     private static void assertLists(JsonNode node) {
@@ -101,8 +117,6 @@ class OpenRouterSchemaTest {
             assertThat(items.isObject()).isTrue();
             assertThat(items.path("type").asText()).isEqualTo("object");
             assertThat(items.path("properties").isObject()).isTrue();
-            assertThat(node.path("minItems").isIntegralNumber()).isTrue();
-            assertThat(node.path("minItems").intValue()).isEqualTo(1);
         }
         node.forEach(OpenRouterSchemaTest::assertLists);
     }
