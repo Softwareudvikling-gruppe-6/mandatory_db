@@ -1,36 +1,34 @@
 package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.victools.jsonschema.generator.FieldScope;
+import com.github.victools.jsonschema.generator.Option;
+import com.github.victools.jsonschema.generator.OptionPreset;
+import com.github.victools.jsonschema.generator.SchemaGenerator;
+import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder;
+import com.github.victools.jsonschema.generator.SchemaVersion;
+import com.github.victools.jsonschema.module.swagger2.Swagger2Module;
 import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.mongodb.model.MovieDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.mongodb.model.UserDocument;
-import io.swagger.v3.oas.annotations.media.Schema;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.RecordComponent;
-import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.annotation.Id;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 @Component
 public class OpenRouter {
-    private static final Map<Class<?>, String> JSON_TYPES = Map.of(
-            String.class, "string",
-            Boolean.class, "boolean",
-            boolean.class, "boolean",
-            BigDecimal.class, "number",
-            Integer.class, "integer",
-            int.class, "integer",
-            Long.class, "integer",
-            long.class, "integer");
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {
+    };
+    private static final SchemaGenerator SCHEMAS = schemas();
 
     public String movieDocuments() throws Exception {
         String content = "Several real films, viewers, and people. Reuse the same ids and titles "
@@ -41,30 +39,11 @@ public class OpenRouter {
     }
 
     static Map<String, Object> movieDocumentsSchema() {
-        var properties = new LinkedHashMap<String, Object>();
-        properties.put("movies", array(MovieDocument.class));
-        properties.put("users", array(UserDocument.class));
-        properties.put("awards", schema(AwardDocument.class));
-        properties.put("people", array(PersonDocument.class));
-        var required = List.of("movies", "users", "awards", "people");
-        var schema = new LinkedHashMap<String, Object>();
-        schema.put("type", "object");
-        schema.put("additionalProperties", false);
-        schema.put("required", required);
-        schema.put("properties", properties);
-        return schema;
+        return schema(Batch.class);
     }
 
     static Map<String, Object> peopleSchema() {
-        var properties = new LinkedHashMap<String, Object>();
-        properties.put("people", array(PersonDocument.class));
-        var required = List.of("people");
-        var schema = new LinkedHashMap<String, Object>();
-        schema.put("type", "object");
-        schema.put("additionalProperties", false);
-        schema.put("required", required);
-        schema.put("properties", properties);
-        return schema;
+        return schema(People.class);
     }
 
     private String complete(String name, Object schema, List<Message> messages) throws Exception {
@@ -76,88 +55,57 @@ public class OpenRouter {
                 URI.create("https://openrouter.ai/api/v1/chat/completions"))
                 .header("Authorization", "Bearer " + System.getenv("OPENROUTER_API_KEY"))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body))).build(),
+                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
+                .build(),
                 HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) throw new IllegalStateException(response.body());
         return mapper.readTree(response.body()).at("/choices/0/message/content").asText();
     }
 
     private static Map<String, Object> schema(Class<?> type) {
-        var properties = new LinkedHashMap<String, Object>();
-        for (RecordComponent component : type.getRecordComponents()) {
-            properties.put(component.getName(), property(component));
-        }
-        var required = new ArrayList<>(properties.keySet());
-        var schema = new LinkedHashMap<String, Object>();
-        schema.put("type", "object");
-        schema.put("additionalProperties", false);
-        schema.put("required", required);
-        schema.put("properties", properties);
-        return schema;
+        return JSON.readValue(SCHEMAS.generateSchema(type).toString(), MAP);
     }
 
-    private static Map<String, Object> property(RecordComponent component) {
-        if (component.getType().isRecord()) {
-            var schema = new LinkedHashMap<String, Object>(schema(component.getType()));
-            schema.put("type", List.of("object", "null"));
-            return schema;
-        }
-        if (List.class.isAssignableFrom(component.getType())) {
-            var items = schema(item(component));
-            var schema = new LinkedHashMap<String, Object>();
-            schema.put("type", "array");
-            schema.put("items", items);
-            schema.put("minItems", 1);
-            return schema;
-        }
-        Class<?> type = component.getType();
-        String name = JSON_TYPES.get(type);
-        if (name == null) {
-            throw new IllegalStateException(type.getName());
-        }
-        boolean identifier = component.getAccessor().isAnnotationPresent(Id.class);
-        var schema = new LinkedHashMap<String, Object>();
-        if (type.isPrimitive() || identifier) {
-            schema.put("type", name);
-        } else {
-            schema.put("type", List.of(name, "null"));
-        }
-        Schema spec = component.getAccessor().getAnnotation(Schema.class);
-        if (spec != null && !spec.minimum().isEmpty()) {
-            schema.put("minimum", new BigDecimal(spec.minimum()));
-        }
-        if (spec != null && !spec.maximum().isEmpty()) {
-            schema.put("maximum", new BigDecimal(spec.maximum()));
-        }
-        if (spec != null && spec.minLength() > 0) {
-            schema.put("minLength", spec.minLength());
-        }
-        if (spec != null && spec.maxLength() < Integer.MAX_VALUE) {
-            schema.put("maxLength", spec.maxLength());
-        }
-        return schema;
+    private static SchemaGenerator schemas() {
+        var builder = new SchemaGeneratorConfigBuilder(
+                SchemaVersion.DRAFT_2020_12, OptionPreset.PLAIN_JSON)
+                .with(new Swagger2Module())
+                .without(Option.SCHEMA_VERSION_INDICATOR)
+                .with(Option.FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT)
+                .with(Option.INLINE_ALL_SCHEMAS);
+        // Member collection already follows bytecode order, which matches these records.
+        builder.forTypesInGeneral().withPropertySorter((first, second) -> 0);
+        builder.forFields()
+                .withRequiredCheck(field -> true)
+                .withNullableCheck(OpenRouter::nullable)
+                .withArrayMinItemsResolver(OpenRouter::minItems);
+        return new SchemaGenerator(builder.build());
     }
 
-    private static Class<?> item(RecordComponent component) {
-        if (component.getGenericType() instanceof ParameterizedType parameterized
-                && parameterized.getActualTypeArguments()[0] instanceof Class<?> item
-                && item.isRecord()) {
-            return item;
+    // @Id stays a plain integer. Lists stay arrays. Other values may be null.
+    private static Boolean nullable(FieldScope field) {
+        if (field.isFakeContainerItemScope() || field.getType().isInstanceOf(List.class)) {
+            return false;
         }
-        throw new IllegalStateException(component.getName());
+        if (field.getAnnotationConsideringFieldAndGetter(Id.class) != null) {
+            return false;
+        }
+        return !field.getType().getErasedType().isPrimitive();
     }
 
-    private static Map<String, Object> array(Class<?> type) {
-        var items = schema(type);
-        var schema = new LinkedHashMap<String, Object>();
-        schema.put("type", "array");
-        schema.put("items", items);
-        schema.put("minItems", 1);
-        return schema;
+    // Every list, including the top-level document arrays, has at least one item.
+    private static Integer minItems(FieldScope field) {
+        if (field.isFakeContainerItemScope() || !field.getType().isInstanceOf(List.class)) {
+            return null;
+        }
+        return 1;
     }
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
                         List<PersonDocument> people) {
+    }
+
+    record People(List<PersonDocument> people) {
     }
 
     record Message(String role, String content) {
