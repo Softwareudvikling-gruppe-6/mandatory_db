@@ -1,44 +1,47 @@
-package dk.kea.mandatorydb.mongodb.repository;
+package dk.kea.mandatorydb.service;
 
 import static com.mongodb.client.model.Filters.eq;
 import static com.mongodb.client.model.Updates.set;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dk.kea.mandatorydb.mongodb.MongoSupport;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
-import dk.kea.mandatorydb.repository.DataGenerateRepository;
+import dk.kea.mandatorydb.service.OpenRouter.Batch;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Repository
+@RestController
 @Profile("mongodb")
-public class MongoDataGenerateRepository implements DataGenerateRepository {
+public class MongoGenerateService {
+    private final OpenRouter openRouter;
     private final MongoSupport mongo;
 
-    public MongoDataGenerateRepository(MongoSupport mongo) {
+    public MongoGenerateService(OpenRouter openRouter, MongoSupport mongo) {
+        this.openRouter = openRouter;
         this.mongo = mongo;
     }
 
-    @Override
-    public void save(Batch batch) {
+    @PostMapping("/generate")
+    public void generate() throws Exception {
+        Batch batch = new ObjectMapper().readValue(openRouter.movieDocuments(), Batch.class);
         insert("movies", batch.movies());
         insert("users", batch.users());
         insert("people", batch.people());
         mongo.collection("awards").insertOne(mongo.document(batch.awards()));
     }
 
-    @Override
-    public List<PersonDocument> peopleWithPlaceholderBiography() {
+    @PostMapping("/enrich")
+    public void enrich() throws Exception {
         var people = new ArrayList<PersonDocument>();
-        mongo.collection("people").find(eq("biography", PLACEHOLDER_BIOGRAPHY)).limit(8)
+        mongo.collection("people").find(eq("biography", OpenRouter.PLACEHOLDER_BIOGRAPHY)).limit(8)
                 .forEach(document -> people.add(mongo.read(PersonDocument.class, document)));
-        return people;
-    }
-
-    @Override
-    public void saveBiographies(List<PersonDocument> people) {
-        for (PersonDocument person : people) {
+        if (people.isEmpty()) {
+            return;
+        }
+        for (PersonDocument person : openRouter.biographies(people)) {
             if (person.biography() == null) {
                 throw new IllegalStateException("A biography is missing");
             }

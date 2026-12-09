@@ -1,77 +1,45 @@
 package dk.kea.mandatorydb.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.*;
 import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.mongodb.model.MovieDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.mongodb.model.UserDocument;
-import dk.kea.mandatorydb.repository.DataGenerateRepository;
-import dk.kea.mandatorydb.repository.DataGenerateRepository.Batch;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.math.BigDecimal;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.net.http.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.annotation.Id;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-/** Asks OpenRouter for the document records and stores them through the active database. */
-@Service
-public class DataGenerateService {
-    private static final Map<Class<?>, String> JSON_TYPES = Map.of(
-            String.class, "string", Boolean.class, "boolean", boolean.class, "boolean",
-            BigDecimal.class, "number", Integer.class, "integer", int.class, "integer",
-            Long.class, "integer", long.class, "integer");
-
-    private final DataGenerateRepository repository;
-    private final ObjectMapper mapper = new ObjectMapper();
-
-    public DataGenerateService(DataGenerateRepository repository) {
-        this.repository = repository;
-    }
-
-    /** One batch of movies, users, people, and an award, parsed into the document records. */
-    public void generate() throws Exception {
-        repository.save(mapper.readValue(complete("movie_documents", movieDocumentsSchema(), List.of(Map.of(
+@Component
+public class OpenRouter {
+    public String movieDocuments() throws Exception {
+        return complete("movie_documents", movieDocumentsSchema(), List.of(Map.of(
                 "role", "user",
                 "content", "Several real films, viewers, and people. Reuse the same ids and titles "
-                        + "wherever they refer to each other. Some people have a nomination and some do not."))),
-                Batch.class));
+                        + "wherever they refer to each other. Some people have a nomination and some do not.")));
     }
 
-    /** Replaces placeholder biographies on up to eight people. */
-    public void enrich() throws Exception {
-        List<PersonDocument> people = repository.peopleWithPlaceholderBiography();
-        if (people.isEmpty()) {
-            return;
-        }
-        repository.saveBiographies(mapper.readValue(complete("people", peopleSchema(), List.of(
+    public List<PersonDocument> biographies(List<PersonDocument> people) throws Exception {
+        return new ObjectMapper().readValue(complete("people", peopleSchema(), List.of(
                 Map.of("role", "system", "content",
                         "Write a short biography for each person. Keep every field, and replace biography."),
-                Map.of("role", "user", "content", people))), People.class).people());
-    }
-
-    static Map<String, Object> movieDocumentsSchema() {
-        return object(List.of("movies", "users", "awards", "people"), Map.of(
-                "movies", array(MovieDocument.class), "users", array(UserDocument.class),
-                "awards", schema(AwardDocument.class), "people", array(PersonDocument.class)));
-    }
-
-    static Map<String, Object> peopleSchema() {
-        return object(List.of("people"), Map.of("people", array(PersonDocument.class)));
+                Map.of("role", "user", "content", people))), People.class).people();
     }
 
     private String complete(String name, Map<String, Object> schema, List<?> messages) throws Exception {
+        var mapper = new ObjectMapper();
         var body = Map.of("model", "openai/gpt-4o-mini", "messages", messages, "response_format", Map.of(
-                "type", "json_schema", "json_schema", Map.of("name", name, "strict", true, "schema", schema)));
+                "type", "json_schema", "json_schema", Map.of(
+                        "name", name, "strict", true, "schema", schema)));
         var response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
                 URI.create("https://openrouter.ai/api/v1/chat/completions"))
                 .header("Authorization", "Bearer " + System.getenv("OPENROUTER_API_KEY"))
@@ -82,6 +50,23 @@ public class DataGenerateService {
             throw new IllegalStateException(response.body());
         }
         return mapper.readTree(response.body()).at("/choices/0/message/content").asText();
+    }
+
+    public static final String PLACEHOLDER_BIOGRAPHY = "Fictional film industry professional.";
+
+    private static final Map<Class<?>, String> JSON_TYPES = Map.of(
+            String.class, "string", Boolean.class, "boolean", boolean.class, "boolean",
+            BigDecimal.class, "number", Integer.class, "integer", int.class, "integer",
+            Long.class, "integer", long.class, "integer");
+
+    static Map<String, Object> movieDocumentsSchema() {
+        return object(List.of("movies", "users", "awards", "people"), Map.of(
+                "movies", array(MovieDocument.class), "users", array(UserDocument.class),
+                "awards", schema(AwardDocument.class), "people", array(PersonDocument.class)));
+    }
+
+    static Map<String, Object> peopleSchema() {
+        return object(List.of("people"), Map.of("people", array(PersonDocument.class)));
     }
 
     private static Map<String, Object> schema(Class<?> type) {
@@ -105,27 +90,22 @@ public class DataGenerateService {
             schema.put("items", schema(item(component)));
         } else {
             String name = JSON_TYPES.get(type);
-            if (name == null) {
-                throw new IllegalStateException(type.getName());
+            Field declared = field(component);
+            schema.put("type", type.isPrimitive() || declared.isAnnotationPresent(Id.class)
+                    ? name : List.of(name, "null"));
+            Schema spec = declared.getAnnotation(Schema.class);
+            if (spec != null && !spec.minimum().isEmpty()) {
+                schema.put("minimum", new BigDecimal(spec.minimum()));
             }
-            boolean plain = type.isPrimitive() || field(component).getAnnotation(Id.class) != null;
-            schema.put("type", plain ? name : List.of(name, "null"));
-        }
-        Schema spec = field(component).getAnnotation(Schema.class);
-        if (spec == null) {
-            return schema;
-        }
-        if (!spec.minimum().isEmpty()) {
-            schema.put("minimum", new BigDecimal(spec.minimum()));
-        }
-        if (!spec.maximum().isEmpty()) {
-            schema.put("maximum", new BigDecimal(spec.maximum()));
-        }
-        if (spec.minLength() > 0) {
-            schema.put("minLength", spec.minLength());
-        }
-        if (spec.maxLength() < Integer.MAX_VALUE) {
-            schema.put("maxLength", spec.maxLength());
+            if (spec != null && !spec.maximum().isEmpty()) {
+                schema.put("maximum", new BigDecimal(spec.maximum()));
+            }
+            if (spec != null && spec.minLength() > 0) {
+                schema.put("minLength", spec.minLength());
+            }
+            if (spec != null && spec.maxLength() < Integer.MAX_VALUE) {
+                schema.put("maxLength", spec.maxLength());
+            }
         }
         return schema;
     }
@@ -147,7 +127,8 @@ public class DataGenerateService {
     }
 
     private static Map<String, Object> object(List<String> required, Map<String, Object> properties) {
-        return Map.of("type", "object", "additionalProperties", false, "required", required, "properties", properties);
+        return Map.of("type", "object", "additionalProperties", false,
+                "required", required, "properties", properties);
     }
 
     private static Map<String, Object> array(Class<?> type) {
@@ -155,5 +136,9 @@ public class DataGenerateService {
     }
 
     public record People(List<PersonDocument> people) {
+    }
+
+    public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
+                        List<PersonDocument> people) {
     }
 }

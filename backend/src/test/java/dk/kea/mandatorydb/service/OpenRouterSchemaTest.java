@@ -17,12 +17,12 @@ import org.springframework.data.annotation.Id;
 class OpenRouterSchemaTest {
     @Test
     void schemaMatchesTheDocumentRecords() throws Exception {
-        JsonNode schema = new ObjectMapper().valueToTree(DataGenerateService.movieDocumentsSchema());
+        JsonNode schema = new ObjectMapper().valueToTree(OpenRouter.movieDocumentsSchema());
         assertFields(schema.at("/properties/movies/items"), MovieDocument.class);
         assertFields(schema.at("/properties/users/items"), UserDocument.class);
         assertFields(schema.at("/properties/people/items"), PersonDocument.class);
         assertFields(schema.at("/properties/awards"), AwardDocument.class);
-        assertFields(new ObjectMapper().valueToTree(DataGenerateService.peopleSchema())
+        assertFields(new ObjectMapper().valueToTree(OpenRouter.peopleSchema())
                 .at("/properties/people/items"), PersonDocument.class);
         assertThat(schema.at("/properties/movies/items/properties/title/minLength").asInt()).isEqualTo(1);
         assertThat(schema.at("/properties/movies/items/properties/title/maxLength").asInt()).isEqualTo(200);
