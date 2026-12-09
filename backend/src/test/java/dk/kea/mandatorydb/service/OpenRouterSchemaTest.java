@@ -28,6 +28,10 @@ class OpenRouterSchemaTest {
                 .at("/properties/people/items"), PersonDocument.class);
         assertThat(schema.at("/properties/movies/items/properties/title/minLength").asInt()).isEqualTo(1);
         assertThat(schema.at("/properties/movies/items/properties/title/maxLength").asInt()).isEqualTo(200);
+        assertThat(schema.at("/properties/movies/items/properties/title/minimum").isMissingNode())
+                .isTrue();
+        assertThat(schema.at("/properties/movies/items/properties/description/minLength")
+                .isMissingNode()).isTrue();
         assertThat(schema.at("/properties/movies/items/properties/runtimeMinutes/minimum").asInt()).isEqualTo(1);
         assertThat(schema.at("/properties/movies/items/properties/ratings/items/properties/score/minimum")
                 .decimalValue()).isEqualByComparingTo("1.0");
