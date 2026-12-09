@@ -11,6 +11,7 @@ import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.mongodb.model.MovieDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.mongodb.model.UserDocument;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -62,12 +63,19 @@ public class OpenRouter {
                 .with(new Swagger2Module())
                 .without(Option.SCHEMA_VERSION_INDICATOR)
                 .with(Option.FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT)
-                .with(Option.INLINE_ALL_SCHEMAS);
+                .with(Option.INLINE_ALL_SCHEMAS)
+                .with(Option.NULLABLE_FIELDS_BY_DEFAULT);
+        // Member collection already follows bytecode order, which matches these records.
+        builder.forTypesInGeneral().withPropertySorter((first, second) -> 0);
+        builder.forFields().withRequiredCheck(field -> true);
         return new SchemaGenerator(builder.build());
     }
 
-    public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
-                        List<PersonDocument> people) {
+    public record Batch(
+            @ArraySchema(minItems = 1) List<MovieDocument> movies,
+            @ArraySchema(minItems = 1) List<UserDocument> users,
+            AwardDocument awards,
+            @ArraySchema(minItems = 1) List<PersonDocument> people) {
     }
 
     record Message(String role, String content) {

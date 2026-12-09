@@ -1,5 +1,6 @@
 package dk.kea.mandatorydb.mongodb.model;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import org.springframework.data.annotation.Id;
@@ -11,15 +12,20 @@ import org.springframework.data.mongodb.core.mapping.Document;
  */
 @Document(collection = "awards")
 public record AwardDocument(
-        @Id Integer awardId,
+        @Id @Schema(nullable = false) Integer awardId,
         String name,
         String organization,
         Integer countryId,
         MovieDocument.Country country,
-        List<Nomination> nominations) {
+        @ArraySchema(minItems = 1) List<Nomination> nominations) {
 
-    public record Nomination(Integer nominationId, Integer awardId, Integer movieId, Integer personId,
-                             @Schema(minLength = 1, maxLength = 150) String category,
-                             @Schema(minimum = "1900", maximum = "2100") Integer awardYear, Boolean isWinner) {
+    public record Nomination(
+            Integer nominationId,
+            Integer awardId,
+            Integer movieId,
+            Integer personId,
+            @Schema(minLength = 1, maxLength = 150, nullable = true) String category,
+            @Schema(minimum = "1900", maximum = "2100", nullable = true) Integer awardYear,
+            Boolean isWinner) {
     }
 }

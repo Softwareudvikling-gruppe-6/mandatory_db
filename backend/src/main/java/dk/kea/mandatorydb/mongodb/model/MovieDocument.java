@@ -1,5 +1,6 @@
 package dk.kea.mandatorydb.mongodb.model;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,26 +19,26 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
  */
 @Document(collection = "movies", collation = "{ 'locale': 'en', 'strength': 2 }")
 public record MovieDocument(
-        @Id Integer movieId,
-        @Schema(minLength = 1, maxLength = 200) String title,
+        @Id @Schema(nullable = false) Integer movieId,
+        @Schema(minLength = 1, maxLength = 200, nullable = true) String title,
         String originalTitle,
         String description,
         String releaseDate,
-        @Schema(minimum = "1") Integer runtimeMinutes,
+        @Schema(minimum = "1", nullable = true) Integer runtimeMinutes,
         String ageRating,
         @Field(targetType = FieldType.DECIMAL128) BigDecimal budget,
         @Field(targetType = FieldType.DECIMAL128) BigDecimal revenue,
         Franchise franchise,
-        List<Genre> genres,
-        List<Country> countries,
-        List<Language> languages,
-        List<ProductionCompany> productionCompanies,
-        List<CastCredit> cast,
-        List<CrewCredit> crew,
-        List<Relation> relations,
-        List<Nomination> awards,
-        List<Rating> ratings,
-        List<Review> reviews,
+        @ArraySchema(minItems = 1) List<Genre> genres,
+        @ArraySchema(minItems = 1) List<Country> countries,
+        @ArraySchema(minItems = 1) List<Language> languages,
+        @ArraySchema(minItems = 1) List<ProductionCompany> productionCompanies,
+        @ArraySchema(minItems = 1) List<CastCredit> cast,
+        @ArraySchema(minItems = 1) List<CrewCredit> crew,
+        @ArraySchema(minItems = 1) List<Relation> relations,
+        @ArraySchema(minItems = 1) List<Nomination> awards,
+        @ArraySchema(minItems = 1) List<Rating> ratings,
+        @ArraySchema(minItems = 1) List<Review> reviews,
         RatingSummary ratingSummary) {
 
     public record Franchise(Integer franchiseId, String name, String description) {
@@ -74,16 +75,24 @@ public record MovieDocument(
     }
 
     /** Copy of a nomination in awards, with the award name so the movie page needs no extra read. */
-    public record Nomination(Integer nominationId, Integer awardId, Integer movieId, Integer personId,
-                             @Schema(minLength = 1, maxLength = 150) String category,
-                             @Schema(minimum = "1900", maximum = "2100") Integer awardYear, Boolean isWinner,
-                             String awardName) {
+    public record Nomination(
+            Integer nominationId,
+            Integer awardId,
+            Integer movieId,
+            Integer personId,
+            @Schema(minLength = 1, maxLength = 150, nullable = true) String category,
+            @Schema(minimum = "1900", maximum = "2100", nullable = true) Integer awardYear,
+            Boolean isWinner,
+            String awardName) {
     }
 
     /** The movie's copy of a rating. It references the user. */
-    public record Rating(Integer ratingId, Integer userId,
-                         @Schema(minimum = "1.0", maximum = "10.0") @Field(targetType = FieldType.DECIMAL128)
-                         BigDecimal score, String createdAt) {
+    public record Rating(
+            Integer ratingId,
+            Integer userId,
+            @Schema(minimum = "1.0", maximum = "10.0", nullable = true)
+            @Field(targetType = FieldType.DECIMAL128) BigDecimal score,
+            String createdAt) {
     }
 
     /** The movie's copy of a review. It references the user. */
