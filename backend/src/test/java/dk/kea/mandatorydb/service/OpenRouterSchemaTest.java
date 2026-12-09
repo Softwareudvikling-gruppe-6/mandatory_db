@@ -10,6 +10,8 @@ import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.mongodb.model.UserDocument;
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.annotation.Id;
 
@@ -37,6 +39,21 @@ class OpenRouterSchemaTest {
                 .isEqualTo(2100);
         assertThat(schema.at("/properties/movies/items/properties/crew/items/properties/person/properties/firstName/type")
                 .get(0).asText()).isEqualTo("string");
+    }
+
+    @Test
+    void completionRequestUsesStrictJsonSchema() throws Exception {
+        var schema = Map.<String, Object>of("type", "object");
+        var responseFormat = new OpenRouter.ResponseFormat("json_schema",
+                new OpenRouter.JsonSchema("movie_documents", true, schema));
+        var body = new OpenRouter.Completion("openai/gpt-4o-mini",
+                List.of(new OpenRouter.Message("user", "Several real films")), responseFormat);
+        JsonNode json = new ObjectMapper().valueToTree(body);
+        assertThat(json.get("model").asText()).isEqualTo("openai/gpt-4o-mini");
+        assertThat(json.at("/messages/0/role").asText()).isEqualTo("user");
+        assertThat(json.at("/response_format/type").asText()).isEqualTo("json_schema");
+        assertThat(json.at("/response_format/json_schema/strict").asBoolean()).isTrue();
+        assertThat(json.at("/response_format/json_schema/schema/type").asText()).isEqualTo("object");
     }
 
     private static void assertFields(JsonNode schema, Class<?> type) throws Exception {

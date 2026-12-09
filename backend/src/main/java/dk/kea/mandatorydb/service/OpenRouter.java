@@ -19,9 +19,8 @@ public class OpenRouter {
             Long.class, "integer", long.class, "integer");
 
     public String movieDocuments() throws Exception {
-        return complete("movie_documents", movieDocumentsSchema(), List.of(Map.of(
-                "role", "user",
-                "content", "Several real films, viewers, and people. Reuse the same ids and titles "
+        return complete("movie_documents", movieDocumentsSchema(), List.of(new Message("user",
+                "Several real films, viewers, and people. Reuse the same ids and titles "
                         + "wherever they refer to each other. Some people have a nomination and some do not.")));
     }
 
@@ -37,10 +36,10 @@ public class OpenRouter {
                 "properties", Map.of("people", array(PersonDocument.class)));
     }
 
-    private String complete(String name, Map<String, Object> schema, List<?> messages) throws Exception {
+    private String complete(String name, Map<String, Object> schema, List<Message> messages) throws Exception {
         var mapper = new ObjectMapper();
-        var body = Map.of("model", "openai/gpt-4o-mini", "messages", messages, "response_format", Map.of(
-                "type", "json_schema", "json_schema", Map.of("name", name, "strict", true, "schema", schema)));
+        var responseFormat = new ResponseFormat("json_schema", new JsonSchema(name, true, schema));
+        var body = new Completion("openai/gpt-4o-mini", messages, responseFormat);
         var response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
                 URI.create("https://openrouter.ai/api/v1/chat/completions"))
                 .header("Authorization", "Bearer " + System.getenv("OPENROUTER_API_KEY"))
@@ -99,5 +98,17 @@ public class OpenRouter {
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
                         List<PersonDocument> people) {
+    }
+
+    record Message(String role, String content) {
+    }
+
+    record Completion(String model, List<Message> messages, ResponseFormat response_format) {
+    }
+
+    record ResponseFormat(String type, JsonSchema json_schema) {
+    }
+
+    record JsonSchema(String name, boolean strict, Map<String, Object> schema) {
     }
 }
