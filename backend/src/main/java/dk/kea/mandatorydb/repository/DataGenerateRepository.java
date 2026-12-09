@@ -1,16 +1,22 @@
 package dk.kea.mandatorydb.repository;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import dk.kea.mandatorydb.mongodb.model.AwardDocument;
+import dk.kea.mandatorydb.mongodb.model.MovieDocument;
+import dk.kea.mandatorydb.mongodb.model.PersonDocument;
+import dk.kea.mandatorydb.mongodb.model.UserDocument;
 import java.util.List;
-import java.util.Map;
 
-/** Stores a generated document and fills in placeholder biographies. Each database profile has one implementation. */
+/** Stores generated document records. Each database profile has one implementation. */
 public interface DataGenerateRepository {
     String PLACEHOLDER_BIOGRAPHY = "Fictional film industry professional.";
 
-    void save(JsonNode document);
+    record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
+                 List<PersonDocument> people) {
+    }
 
-    List<Map<String, Object>> peopleWithPlaceholderBiography();
+    void save(Batch batch);
 
-    void saveBiographies(JsonNode document);
+    List<PersonDocument> peopleWithPlaceholderBiography();
+
+    void saveBiographies(List<PersonDocument> people);
 }

@@ -2,7 +2,10 @@ package dk.kea.mandatorydb.neo4j.repository;
 
 import static dk.kea.mandatorydb.neo4j.Neo4jSupport.params;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import dk.kea.mandatorydb.mongodb.model.AwardDocument;
+import dk.kea.mandatorydb.mongodb.model.MovieDocument;
+import dk.kea.mandatorydb.mongodb.model.PersonDocument;
+import dk.kea.mandatorydb.mongodb.model.UserDocument;
 import dk.kea.mandatorydb.neo4j.Neo4jSupport;
 import dk.kea.mandatorydb.neo4j.Neo4jSupport.Sequence;
 import dk.kea.mandatorydb.repository.DataGenerateRepository;
@@ -10,6 +13,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.neo4j.driver.Record;
+import org.neo4j.driver.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
@@ -27,54 +32,54 @@ public class Neo4jDataGenerateRepository implements DataGenerateRepository {
     }
 
     @Override
-    public void save(JsonNode document) {
+    public void save(Batch batch) {
         neo4j.write(tx -> {
             Map<Integer, Long> movies = new HashMap<>();
-            for (JsonNode node : document.path("movies")) {
+            for (MovieDocument node : batch.movies()) {
                 long id = neo4j.nextId(tx, Sequence.MOVIE);
                 tx.run("""
                         CREATE (:Movie {movieId: $id, title: $title, description: $description,
                         releaseDate: $releaseDate, runtimeMinutes: $runtimeMinutes})
-                        """, params("id", id, "title", text(node, "title"), "description", text(node, "description"),
-                        "releaseDate", text(node, "releaseDate"), "runtimeMinutes", node.path("runtimeMinutes").asInt()));
-                movies.put(node.path("_id").asInt(), id);
+                        """, params("id", id, "title", node.title(), "description", node.description(),
+                        "releaseDate", node.releaseDate(), "runtimeMinutes", node.runtimeMinutes()));
+                movies.put(node.movieId(), id);
             }
             Long userId = null;
-            for (JsonNode node : document.path("users")) {
+            for (UserDocument node : batch.users()) {
                 userId = neo4j.nextId(tx, Sequence.USER);
                 tx.run("""
                         CREATE (:AppUser {userId: $id, username: $username, email: $email,
                         passwordHash: $passwordHash, isActive: $isActive})
-                        """, params("id", userId, "username", text(node, "username"), "email", text(node, "email"),
-                        "passwordHash", text(node, "passwordHash"), "isActive", node.path("isActive").asBoolean()));
+                        """, params("id", userId, "username", node.username(), "email", node.email(),
+                        "passwordHash", node.passwordHash(), "isActive", Boolean.TRUE.equals(node.isActive())));
             }
             Map<Integer, Long> people = new HashMap<>();
-            for (JsonNode node : document.path("people")) {
+            for (PersonDocument node : batch.people()) {
                 long id = neo4j.nextId(tx, Sequence.PERSON);
-                tx.run("CREATE (:Person {personId: $id, firstName: $firstName, lastName: $lastName, biography: $biography})",
-                        params("id", id, "firstName", text(node, "firstName"), "lastName", text(node, "lastName"),
-                                "biography", text(node, "biography")));
-                people.put(node.path("_id").asInt(), id);
+                tx.run("""
+                        CREATE (:Person {personId: $id, firstName: $firstName, lastName: $lastName, biography: $biography})
+                        """, params("id", id, "firstName", node.firstName(), "lastName", node.lastName(),
+                        "biography", node.biography()));
+                people.put(node.personId(), id);
             }
             long awardId = neo4j.nextId(tx, Sequence.AWARD);
             tx.run("CREATE (:Award {awardId: $id, name: $name, organization: $organization})",
-                    params("id", awardId, "name", text(document.path("awards"), "name"),
-                            "organization", text(document.path("awards"), "organization")));
-            JsonNode list = document.path("users").get(document.path("users").size() - 1).path("watchlists").get(0);
+                    params("id", awardId, "name", batch.awards().name(), "organization", batch.awards().organization()));
+            UserDocument.Watchlist list = batch.users().get(batch.users().size() - 1).watchlists().get(0);
             long watchlistId = neo4j.nextId(tx, Sequence.WATCHLIST);
             tx.run("""
                     MATCH (u:AppUser {userId: $user})
                     CREATE (u)-[:OWNS]->(:Watchlist {watchlistId: $id, name: $name, description: $description, isPublic: $isPublic})
-                    """, params("user", userId, "id", watchlistId, "name", text(list, "name"),
-                    "description", text(list, "description"), "isPublic", list.path("isPublic").asBoolean()));
-            int lastMovie = document.path("movies").get(document.path("movies").size() - 1).path("_id").asInt();
+                    """, params("user", userId, "id", watchlistId, "name", list.name(),
+                    "description", list.description(), "isPublic", Boolean.TRUE.equals(list.isPublic())));
+            long lastMovie = movies.get(batch.movies().get(batch.movies().size() - 1).movieId());
             tx.run("""
                     MATCH (w:Watchlist {watchlistId: $watchlist}), (m:Movie {movieId: $movie})
                     CREATE (w)-[:CONTAINS]->(m)
-                    """, params("watchlist", watchlistId, "movie", movies.get(lastMovie)));
-            for (JsonNode nomination : document.path("awards").path("nominations")) {
-                Long film = linked(movies, nomination, "movieId");
-                Long nominee = linked(people, nomination, "personId");
+                    """, params("watchlist", watchlistId, "movie", lastMovie));
+            for (AwardDocument.Nomination nomination : batch.awards().nominations()) {
+                Long film = linked(movies, nomination.movieId(), "movieId");
+                Long nominee = linked(people, nomination.personId(), "personId");
                 if (film == null && nominee == null) {
                     throw new IllegalStateException("A nomination needs a movie or a person");
                 }
@@ -83,8 +88,8 @@ public class Neo4jDataGenerateRepository implements DataGenerateRepository {
                         MATCH (a:Award {awardId: $award})
                         CREATE (n:AwardNomination {nominationId: $id, category: $category, awardYear: $year, isWinner: $winner})
                         CREATE (n)-[:FOR_AWARD]->(a)
-                        """, params("award", awardId, "id", nominationId, "category", text(nomination, "category"),
-                        "year", nomination.path("awardYear").asInt(), "winner", nomination.path("isWinner").asBoolean()));
+                        """, params("award", awardId, "id", nominationId, "category", nomination.category(),
+                        "year", nomination.awardYear(), "winner", Boolean.TRUE.equals(nomination.isWinner())));
                 if (film != null) {
                     tx.run("""
                             MATCH (n:AwardNomination {nominationId: $id}), (m:Movie {movieId: $movie})
@@ -98,16 +103,17 @@ public class Neo4jDataGenerateRepository implements DataGenerateRepository {
                             """, params("id", nominationId, "person", nominee));
                 }
             }
-            for (JsonNode movieNode : document.path("movies")) {
-                long movieId = movies.get(movieNode.path("_id").asInt());
-                for (JsonNode credit : movieNode.path("crew")) {
-                    String relationship = CREW.get(text(credit, "roleType"));
+            for (MovieDocument movieNode : batch.movies()) {
+                long movieId = movies.get(movieNode.movieId());
+                for (MovieDocument.CrewCredit credit : movieNode.crew()) {
+                    String relationship = CREW.get(credit.roleType());
                     if (relationship == null) {
-                        throw new IllegalStateException(text(credit, "roleType"));
+                        throw new IllegalStateException(credit.roleType());
                     }
+                    Integer personId = credit.person() == null ? null : credit.person().personId();
                     tx.run("MATCH (p:Person {personId: $person}), (m:Movie {movieId: $movie}) CREATE (p)-[:"
                                     + relationship + "]->(m)",
-                            params("person", linked(people, credit.path("person"), "personId"), "movie", movieId));
+                            params("person", linked(people, personId, "personId"), "movie", movieId));
                 }
             }
             return null;
@@ -115,58 +121,52 @@ public class Neo4jDataGenerateRepository implements DataGenerateRepository {
     }
 
     @Override
-    public List<Map<String, Object>> peopleWithPlaceholderBiography() {
+    public List<PersonDocument> peopleWithPlaceholderBiography() {
         return neo4j.read(tx -> {
-            var rows = new ArrayList<Map<String, Object>>();
+            var people = new ArrayList<PersonDocument>();
             tx.run("""
-                    MATCH (p:Person)
-                    WHERE p.biography = $biography
-                    RETURN p.personId AS id, p.firstName AS firstName, p.lastName AS lastName
-                    LIMIT 8
-                    """, Map.of("biography", PLACEHOLDER_BIOGRAPHY)).forEachRemaining(row -> rows.add(Map.of(
-                    "_id", row.get("id").asInt(),
-                    "firstName", row.get("firstName").asString(),
-                    "lastName", row.get("lastName").asString())));
-            return rows;
+                    MATCH (p:Person) WHERE p.biography = $biography
+                    RETURN p.personId AS personId, p.firstName AS firstName, p.lastName AS lastName,
+                    p.birthDate AS birthDate, p.deathDate AS deathDate, p.biography AS biography LIMIT 8
+                    """, Map.of("biography", PLACEHOLDER_BIOGRAPHY)).forEachRemaining(row -> people.add(
+                    new PersonDocument(row.get("personId").asInt(), text(row, "firstName"), text(row, "lastName"),
+                            text(row, "birthDate"), text(row, "deathDate"), text(row, "biography"))));
+            return people;
         });
     }
 
     @Override
-    public void saveBiographies(JsonNode document) {
+    public void saveBiographies(List<PersonDocument> people) {
         neo4j.write(tx -> {
-            for (JsonNode person : document.path("people")) {
-                String biography = text(person, "biography");
-                if (biography == null) {
+            for (PersonDocument person : people) {
+                if (person.biography() == null) {
                     throw new IllegalStateException("A biography is missing");
                 }
-                int id = person.path("_id").asInt();
                 long matched = tx.run("""
-                        MATCH (p:Person {personId: $id})
-                        SET p.biography = $biography
-                        RETURN count(p) AS matched
-                        """, params("id", id, "biography", biography)).single().get("matched").asLong();
+                        MATCH (p:Person {personId: $id}) SET p.biography = $biography RETURN count(p) AS matched
+                        """, params("id", person.personId(), "biography", person.biography()))
+                        .single().get("matched").asLong();
                 if (matched != 1) {
-                    throw new IllegalStateException("_id " + id + " is not in this set");
+                    throw new IllegalStateException("personId " + person.personId() + " is not in this set");
                 }
             }
             return null;
         });
     }
 
-    private static Long linked(Map<Integer, Long> rows, JsonNode node, String field) {
-        JsonNode value = node.path(field);
-        if (value.isNull() || value.isMissingNode()) {
+    private static Long linked(Map<Integer, Long> rows, Integer id, String field) {
+        if (id == null) {
             return null;
         }
-        Long found = rows.get(value.asInt());
+        Long found = rows.get(id);
         if (found == null) {
-            throw new IllegalStateException(field + " " + value.asInt() + " is not in this set");
+            throw new IllegalStateException(field + " " + id + " is not in this set");
         }
         return found;
     }
 
-    private static String text(JsonNode node, String field) {
-        JsonNode value = node.path(field);
-        return value.isMissingNode() || value.isNull() ? null : value.asText();
+    private static String text(Record row, String key) {
+        Value value = row.get(key);
+        return value.isNull() ? null : String.valueOf(value.asObject());
     }
 }

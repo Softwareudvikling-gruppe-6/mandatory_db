@@ -1,65 +1,58 @@
 package dk.kea.mandatorydb.mongodb.repository;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import static com.mongodb.client.model.Filters.eq;
+import static com.mongodb.client.model.Updates.set;
+
+import dk.kea.mandatorydb.mongodb.MongoSupport;
+import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.repository.DataGenerateRepository;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import org.bson.Document;
 import org.springframework.context.annotation.Profile;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
 @Profile("mongodb")
 public class MongoDataGenerateRepository implements DataGenerateRepository {
-    private final MongoTemplate mongo;
+    private final MongoSupport mongo;
 
-    public MongoDataGenerateRepository(MongoTemplate mongo) {
+    public MongoDataGenerateRepository(MongoSupport mongo) {
         this.mongo = mongo;
     }
 
     @Override
-    public void save(JsonNode document) {
-        insert("movies", document.path("movies"));
-        insert("users", document.path("users"));
-        insert("people", document.path("people"));
-        mongo.insert(Document.parse(document.path("awards").toString()), "awards");
+    public void save(Batch batch) {
+        insert("movies", batch.movies());
+        insert("users", batch.users());
+        insert("people", batch.people());
+        mongo.collection("awards").insertOne(mongo.document(batch.awards()));
     }
 
     @Override
-    public List<Map<String, Object>> peopleWithPlaceholderBiography() {
-        Query placeholder = Query.query(Criteria.where("biography").is(PLACEHOLDER_BIOGRAPHY)).limit(8);
-        var rows = new ArrayList<Map<String, Object>>();
-        rows.addAll(mongo.find(placeholder, Document.class, "people"));
-        return rows;
+    public List<PersonDocument> peopleWithPlaceholderBiography() {
+        var people = new ArrayList<PersonDocument>();
+        mongo.collection("people").find(eq("biography", PLACEHOLDER_BIOGRAPHY)).limit(8)
+                .forEach(document -> people.add(mongo.read(PersonDocument.class, document)));
+        return people;
     }
 
     @Override
-    public void saveBiographies(JsonNode document) {
-        for (JsonNode person : document.path("people")) {
-            JsonNode biography = person.path("biography");
-            JsonNode id = person.path("_id");
-            if (biography.isMissingNode() || biography.isNull()) {
+    public void saveBiographies(List<PersonDocument> people) {
+        for (PersonDocument person : people) {
+            if (person.biography() == null) {
                 throw new IllegalStateException("A biography is missing");
             }
-            if (!id.isNumber()) {
-                throw new IllegalStateException("A person id is missing");
-            }
-            long matched = mongo.getCollection("people").updateOne(
-                    new Document("_id", id.asInt()),
-                    new Document("$set", new Document("biography", biography.asText()))).getMatchedCount();
+            long matched = mongo.collection("people").updateOne(
+                    eq("_id", person.personId()), set("biography", person.biography())).getMatchedCount();
             if (matched != 1) {
-                throw new IllegalStateException("_id " + id.asInt() + " is not in this set");
+                throw new IllegalStateException("personId " + person.personId() + " is not in this set");
             }
         }
     }
 
-    private void insert(String collection, JsonNode nodes) {
-        for (JsonNode node : nodes) {
-            mongo.insert(Document.parse(node.toString()), collection);
+    private void insert(String collection, List<?> records) {
+        for (Object record : records) {
+            mongo.collection(collection).insertOne(mongo.document(record));
         }
     }
 }
