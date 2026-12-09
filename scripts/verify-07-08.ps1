@@ -2,7 +2,7 @@
 param([string]$ProjectName = "mandatory_db_final", [switch]$Start)
 # Uses local development credentials only. Only uniquely named verification data is created and removed.
 $ErrorActionPreference = 'Stop'
-$baseUrl = 'http://localhost:8080'
+$baseUrl = 'http://localhost:8080/mysql'
 
 # Do not replace existing credentials. Generate only missing or example values.
 if ($Start) {

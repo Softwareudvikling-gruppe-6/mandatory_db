@@ -29,12 +29,10 @@ services:
   backend:
     build: ./backend
     env_file: .env
-    ports:
-      - "${BACKEND_HOST_PORT:-8080}:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10
       SPRING_DATASOURCE_USERNAME: app
-      SPRING_PROFILES_ACTIVE: ${APP_SPRING_PROFILES_ACTIVE:-demo-auth,mysql}
+      SPRING_PROFILES_ACTIVE: demo-auth,mysql
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
       NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
@@ -66,7 +64,6 @@ services:
 
   neo4j:
     image: neo4j:5.26.34-community
-    profiles: ["neo4j", "migration-neo4j"]
     ports:
       - "127.0.0.1:${NEO4J_HTTP_HOST_PORT:-7474}:7474"
       - "127.0.0.1:${NEO4J_BOLT_HOST_PORT:-7687}:7687"
@@ -111,9 +108,7 @@ services:
 
   backend-mongodb:
     build: ./backend
-    profiles: ["mongodb"]
-    ports:
-      - "${BACKEND_HOST_PORT:-8080}:8080"
+    env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: demo-auth,mongodb
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mandatory_db}
@@ -124,9 +119,7 @@ services:
 
   backend-neo4j:
     build: ./backend
-    profiles: ["neo4j"]
-    ports:
-      - "${BACKEND_HOST_PORT:-8080}:8080"
+    env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: demo-auth,neo4j
       NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
@@ -137,14 +130,27 @@ services:
         condition: service_healthy
     healthcheck: *backend_health
 
+  api:
+    image: nginx:1.30.8-alpine
+    ports:
+      - "${BACKEND_HOST_PORT:-8080}:80"
+    volumes:
+      - ./docker/proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      backend-mongodb:
+        condition: service_healthy
+      backend-neo4j:
+        condition: service_healthy
+
   swagger:
     image: swaggerapi/swagger-ui:v5.32.15
     container_name: mandatory_db_swagger
     ports:
       - "8081:8080"
-    configs:
-      - source: swagger_initializer
-        target: /tmp/mandatory-db-swagger.js
+    volumes:
+      - ./docker/swagger/swagger-initializer.js:/tmp/mandatory-db-swagger.js:ro
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -198,43 +204,3 @@ volumes:
     driver: local
   neo4j_data:
     driver: local
-
-configs:
-  swagger_initializer:
-    content: |
-      window.onload = function () {
-        const apiOrigin = "http://localhost:8080";
-
-        window.ui = SwaggerUIBundle({
-          url: apiOrigin + "/v3/api-docs",
-          dom_id: "#swagger-ui",
-          deepLinking: true,
-          presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
-          layout: "StandaloneLayout",
-          requestInterceptor: async function (request) {
-            if (!request.url.startsWith(apiOrigin + "/")) {
-              return request;
-            }
-
-            request.credentials = "include";
-
-            if (!["POST", "PUT", "PATCH", "DELETE"].includes(request.method?.toUpperCase())) {
-              return request;
-            }
-
-            const response = await fetch(apiOrigin + "/api/auth/csrf", {
-              credentials: "include",
-              cache: "no-store"
-            });
-
-            if (!response.ok) {
-              throw new Error("Kunne ikke hente CSRF-token: HTTP " + response.status);
-            }
-
-            const { headerName, token } = await response.json();
-            request.headers ??= {};
-            request.headers[headerName] = token;
-            return request;
-          }
-        });
-      };
