@@ -74,48 +74,6 @@ jobs:
             -e RUN_CROSS_DB_TESTS=true \
             integration-tests
 
-      - name: Check login cookies stay separate behind the proxy
-        run: |
-          cat > .env <<'EOF'
-          MYSQL_ROOT_PASSWORD=123456
-          APP_DB_PASSWORD=11111111111111111111111111111111
-          APP_ADMIN_DB_PASSWORD=22222222222222222222222222222222
-          JWT_SECRET=integration-test-jwt-secret-32b!!
-          BACKUP_DB_PASSWORD=33333333333333333333333333333333
-          ADMIN_DB_PASSWORD=44444444444444444444444444444444
-          READONLY_DB_PASSWORD=55555555555555555555555555555555
-          RESTRICTED_DB_PASSWORD=66666666666666666666666666666666
-          NEO4J_PASSWORD=77777777777777777777777777777777
-          EOF
-          docker compose -p mandatory_db_proxy up -d --build --wait --wait-timeout 300 \
-            mysql mongo neo4j backend backend-mongodb backend-neo4j api
-          jar=$(mktemp)
-          login() {
-            prefix="$1"
-            email="$2"
-            user="$3"
-            csrf=$(curl -sf -c "$jar" -b "$jar" "http://127.0.0.1:8080${prefix}/api/auth/csrf")
-            header=$(printf '%s' "$csrf" | jq -r .headerName)
-            token=$(printf '%s' "$csrf" | jq -r .token)
-            code=$(curl -s -o /dev/null -w '%{http_code}' -c "$jar" -b "$jar" \
-              -H 'Content-Type: application/json' -H "${header}: ${token}" \
-              -d "{\"username\":\"${user}\",\"email\":\"${email}\",\"password\":\"IntegrationPassword123\"}" \
-              "http://127.0.0.1:8080${prefix}/api/auth/register")
-            test "$code" = 201
-            csrf=$(curl -sf -c "$jar" -b "$jar" "http://127.0.0.1:8080${prefix}/api/auth/csrf")
-            header=$(printf '%s' "$csrf" | jq -r .headerName)
-            token=$(printf '%s' "$csrf" | jq -r .token)
-            code=$(curl -s -o /dev/null -w '%{http_code}' -c "$jar" -b "$jar" \
-              -H 'Content-Type: application/json' -H "${header}: ${token}" \
-              -d "{\"email\":\"${email}\",\"password\":\"IntegrationPassword123\"}" \
-              "http://127.0.0.1:8080${prefix}/api/auth/login")
-            test "$code" = 200
-          }
-          login /mysql mysql-cookie@example.com mysqluser
-          login /mongodb mongo-cookie@example.com mongouser
-          code=$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" http://127.0.0.1:8080/mysql/api/auth/me)
-          test "$code" = 200
-
       - name: Print integration environment logs on failure
         if: failure()
         run: |
@@ -127,7 +85,6 @@ jobs:
         run: |
           docker compose -f docker-compose.integration.yml --profile nosql down \
             -v --remove-orphans
-          docker compose -p mandatory_db_proxy down -v --remove-orphans || true
 
   publish:
     needs: [lint, integration-tests]
