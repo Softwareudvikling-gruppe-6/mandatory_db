@@ -1,6 +1,5 @@
 package dk.kea.mandatorydb.service;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.mongodb.model.MovieDocument;
@@ -41,20 +40,31 @@ public class OpenRouter {
         return complete("movie_documents", movieDocumentsSchema(), messages);
     }
 
-    static ObjectSchema movieDocumentsSchema() {
+    static Map<String, Object> movieDocumentsSchema() {
         var properties = new LinkedHashMap<String, Object>();
         properties.put("movies", array(MovieDocument.class));
         properties.put("users", array(UserDocument.class));
         properties.put("awards", schema(AwardDocument.class));
         properties.put("people", array(PersonDocument.class));
         var required = List.of("movies", "users", "awards", "people");
-        return new ObjectSchema("object", false, required, properties);
+        var schema = new LinkedHashMap<String, Object>();
+        schema.put("type", "object");
+        schema.put("additionalProperties", false);
+        schema.put("required", required);
+        schema.put("properties", properties);
+        return schema;
     }
 
-    static ObjectSchema peopleSchema() {
+    static Map<String, Object> peopleSchema() {
         var properties = new LinkedHashMap<String, Object>();
         properties.put("people", array(PersonDocument.class));
-        return new ObjectSchema("object", false, List.of("people"), properties);
+        var required = List.of("people");
+        var schema = new LinkedHashMap<String, Object>();
+        schema.put("type", "object");
+        schema.put("additionalProperties", false);
+        schema.put("required", required);
+        schema.put("properties", properties);
+        return schema;
     }
 
     private String complete(String name, Object schema, List<Message> messages) throws Exception {
@@ -72,72 +82,60 @@ public class OpenRouter {
         return mapper.readTree(response.body()).at("/choices/0/message/content").asText();
     }
 
-    private static ObjectSchema schema(Class<?> type) {
+    private static Map<String, Object> schema(Class<?> type) {
         var properties = new LinkedHashMap<String, Object>();
         for (RecordComponent component : type.getRecordComponents()) {
             properties.put(component.getName(), property(component));
         }
         var required = new ArrayList<>(properties.keySet());
-        return new ObjectSchema("object", false, required, properties);
+        var schema = new LinkedHashMap<String, Object>();
+        schema.put("type", "object");
+        schema.put("additionalProperties", false);
+        schema.put("required", required);
+        schema.put("properties", properties);
+        return schema;
     }
 
-    private static Object property(RecordComponent component) {
+    private static Map<String, Object> property(RecordComponent component) {
         if (component.getType().isRecord()) {
-            return nullable(schema(component.getType()));
+            var schema = new LinkedHashMap<String, Object>(schema(component.getType()));
+            schema.put("type", List.of("object", "null"));
+            return schema;
         }
         if (List.class.isAssignableFrom(component.getType())) {
-            return arrayOf(schema(item(component)));
+            var items = schema(item(component));
+            var schema = new LinkedHashMap<String, Object>();
+            schema.put("type", "array");
+            schema.put("items", items);
+            schema.put("minItems", 1);
+            return schema;
         }
-        return value(component);
-    }
-
-    private static ObjectSchema nullable(ObjectSchema schema) {
-        return new ObjectSchema(
-                List.of("object", "null"),
-                schema.additionalProperties(),
-                schema.required(),
-                schema.properties());
-    }
-
-    private static ArraySchema arrayOf(ObjectSchema items) {
-        return new ArraySchema("array", items, 1);
-    }
-
-    private static ValueSchema value(RecordComponent component) {
         Class<?> type = component.getType();
         String name = JSON_TYPES.get(type);
         if (name == null) {
             throw new IllegalStateException(type.getName());
         }
         boolean identifier = component.getAccessor().isAnnotationPresent(Id.class);
-        Object jsonType = List.of(name, "null");
+        var schema = new LinkedHashMap<String, Object>();
         if (type.isPrimitive() || identifier) {
-            jsonType = name;
+            schema.put("type", name);
+        } else {
+            schema.put("type", List.of(name, "null"));
         }
         Schema spec = component.getAccessor().getAnnotation(Schema.class);
-        return constraints(jsonType, spec);
-    }
-
-    private static ValueSchema constraints(Object type, Schema spec) {
-        BigDecimal minimum = null;
-        BigDecimal maximum = null;
-        Integer minLength = null;
-        Integer maxLength = null;
-        if (spec != null) {
-            if (!spec.minimum().isEmpty()) {
-                minimum = new BigDecimal(spec.minimum());
-            }
-            if (!spec.maximum().isEmpty()) {
-                maximum = new BigDecimal(spec.maximum());
-            }
-            if (spec.minLength() > 0) {
-                minLength = spec.minLength();
-            }
-            if (spec.maxLength() < Integer.MAX_VALUE) {
-                maxLength = spec.maxLength();
-            }
+        if (spec != null && !spec.minimum().isEmpty()) {
+            schema.put("minimum", new BigDecimal(spec.minimum()));
         }
-        return new ValueSchema(type, minimum, maximum, minLength, maxLength);
+        if (spec != null && !spec.maximum().isEmpty()) {
+            schema.put("maximum", new BigDecimal(spec.maximum()));
+        }
+        if (spec != null && spec.minLength() > 0) {
+            schema.put("minLength", spec.minLength());
+        }
+        if (spec != null && spec.maxLength() < Integer.MAX_VALUE) {
+            schema.put("maxLength", spec.maxLength());
+        }
+        return schema;
     }
 
     private static Class<?> item(RecordComponent component) {
@@ -149,8 +147,13 @@ public class OpenRouter {
         throw new IllegalStateException(component.getName());
     }
 
-    private static ArraySchema array(Class<?> type) {
-        return arrayOf(schema(type));
+    private static Map<String, Object> array(Class<?> type) {
+        var items = schema(type);
+        var schema = new LinkedHashMap<String, Object>();
+        schema.put("type", "array");
+        schema.put("items", items);
+        schema.put("minItems", 1);
+        return schema;
     }
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
@@ -167,17 +170,5 @@ public class OpenRouter {
     }
 
     record JsonSchema(String name, boolean strict, Object schema) {
-    }
-
-    record ObjectSchema(Object type, boolean additionalProperties, List<String> required,
-                        Map<String, Object> properties) {
-    }
-
-    record ArraySchema(String type, Object items, int minItems) {
-    }
-
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    record ValueSchema(Object type, BigDecimal minimum, BigDecimal maximum, Integer minLength,
-                       Integer maxLength) {
     }
 }
