@@ -29,15 +29,21 @@ public class GenerateService {
         Batch batch = new ObjectMapper().readValue(openRouter.movieDocuments(), Batch.class);
         var movieIds = new HashMap<Integer, Integer>();
         for (var movie : batch.movies()) {
-            movieIds.put(movie.movieId(), movies.createMovie(new MovieRequest(movie.title(), movie.description(),
-                    LocalDate.parse(movie.releaseDate()), movie.runtimeMinutes())).movieId());
+            var request = new MovieRequest(
+                    movie.title(),
+                    movie.description(),
+                    LocalDate.parse(movie.releaseDate()),
+                    movie.runtimeMinutes());
+            int storedId = movies.createMovie(request).movieId();
+            movieIds.put(movie.movieId(), storedId);
         }
-        UserDocument user = batch.users().get(batch.users().size() - 1);
+        UserDocument user = batch.users().getLast();
         users.register(user.username(), user.email(), user.passwordHash());
         int userId = users.findActiveByEmail(user.email()).orElseThrow().userId();
-        UserDocument.Watchlist list = user.watchlists().get(0);
-        int watchlistId = watchlists.createWatchlist(userId,
-                new WatchlistRequest(list.name(), list.description(), list.isPublic())).watchlistId();
-        watchlists.addMovie(watchlistId, movieIds.get(batch.movies().getLast().movieId()), userId);
+        UserDocument.Watchlist list = user.watchlists().getFirst();
+        var watchlist = new WatchlistRequest(list.name(), list.description(), list.isPublic());
+        int watchlistId = watchlists.createWatchlist(userId, watchlist).watchlistId();
+        int movieId = movieIds.get(batch.movies().getLast().movieId());
+        watchlists.addMovie(watchlistId, movieId, userId);
     }
 }
