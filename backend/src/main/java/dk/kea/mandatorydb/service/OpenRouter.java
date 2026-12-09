@@ -1,44 +1,66 @@
 package dk.kea.mandatorydb.service;
 
-import com.fasterxml.jackson.databind.*;
-import dk.kea.mandatorydb.mongodb.model.*;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import dk.kea.mandatorydb.mongodb.model.AwardDocument;
+import dk.kea.mandatorydb.mongodb.model.MovieDocument;
+import dk.kea.mandatorydb.mongodb.model.PersonDocument;
+import dk.kea.mandatorydb.mongodb.model.UserDocument;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.lang.reflect.*;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.RecordComponent;
 import java.math.BigDecimal;
 import java.net.URI;
-import java.net.http.*;
-import java.util.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.springframework.data.annotation.Id;
 import org.springframework.stereotype.Component;
 
 @Component
 public class OpenRouter {
     private static final Map<Class<?>, String> JSON_TYPES = Map.of(
-            String.class, "string", Boolean.class, "boolean", boolean.class, "boolean",
-            BigDecimal.class, "number", Integer.class, "integer", int.class, "integer",
-            Long.class, "integer", long.class, "integer");
+            String.class, "string",
+            Boolean.class, "boolean",
+            boolean.class, "boolean",
+            BigDecimal.class, "number",
+            Integer.class, "integer",
+            int.class, "integer",
+            Long.class, "integer",
+            long.class, "integer");
 
     public String movieDocuments() throws Exception {
-        return complete("movie_documents", movieDocumentsSchema(), List.of(new Message("user",
-                "Several real films, viewers, and people. Reuse the same ids and titles "
-                        + "wherever they refer to each other. Some people have a nomination and some do not.")));
+        String content = "Several real films, viewers, and people. Reuse the same ids and titles "
+                + "wherever they refer to each other. "
+                + "Some people have a nomination and some do not.";
+        var messages = List.of(new Message("user", content));
+        return complete("movie_documents", movieDocumentsSchema(), messages);
     }
 
-    static Map<String, Object> movieDocumentsSchema() {
-        return Map.of("type", "object", "additionalProperties", false,
-                "required", List.of("movies", "users", "awards", "people"), "properties", Map.of(
-                        "movies", array(MovieDocument.class), "users", array(UserDocument.class),
-                        "awards", schema(AwardDocument.class), "people", array(PersonDocument.class)));
+    static ObjectSchema movieDocumentsSchema() {
+        var properties = new LinkedHashMap<String, Object>();
+        properties.put("movies", array(MovieDocument.class));
+        properties.put("users", array(UserDocument.class));
+        properties.put("awards", schema(AwardDocument.class));
+        properties.put("people", array(PersonDocument.class));
+        var required = List.of("movies", "users", "awards", "people");
+        return new ObjectSchema("object", false, required, properties);
     }
 
-    static Map<String, Object> peopleSchema() {
-        return Map.of("type", "object", "additionalProperties", false, "required", List.of("people"),
-                "properties", Map.of("people", array(PersonDocument.class)));
+    static ObjectSchema peopleSchema() {
+        var properties = new LinkedHashMap<String, Object>();
+        properties.put("people", array(PersonDocument.class));
+        return new ObjectSchema("object", false, List.of("people"), properties);
     }
 
-    private String complete(String name, Map<String, Object> schema, List<Message> messages) throws Exception {
+    private String complete(String name, Object schema, List<Message> messages) throws Exception {
         var mapper = new ObjectMapper();
-        var responseFormat = new ResponseFormat("json_schema", new JsonSchema(name, true, schema));
+        var jsonSchema = new JsonSchema(name, true, schema);
+        var responseFormat = new ResponseFormat("json_schema", jsonSchema);
         var body = new Completion("openai/gpt-4o-mini", messages, responseFormat);
         var response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
                 URI.create("https://openrouter.ai/api/v1/chat/completions"))
@@ -50,50 +72,85 @@ public class OpenRouter {
         return mapper.readTree(response.body()).at("/choices/0/message/content").asText();
     }
 
-    private static Map<String, Object> schema(Class<?> type) {
+    private static ObjectSchema schema(Class<?> type) {
         var properties = new LinkedHashMap<String, Object>();
         for (RecordComponent component : type.getRecordComponents()) {
             properties.put(component.getName(), property(component));
         }
-        return Map.of("type", "object", "additionalProperties", false,
-                "required", new ArrayList<>(properties.keySet()), "properties", properties);
+        var required = new ArrayList<>(properties.keySet());
+        return new ObjectSchema("object", false, required, properties);
     }
 
-    private static Map<String, Object> property(RecordComponent component) {
+    private static Object property(RecordComponent component) {
+        if (component.getType().isRecord()) {
+            return nullable(schema(component.getType()));
+        }
+        if (List.class.isAssignableFrom(component.getType())) {
+            return arrayOf(schema(item(component)));
+        }
+        return value(component);
+    }
+
+    private static ObjectSchema nullable(ObjectSchema schema) {
+        return new ObjectSchema(
+                List.of("object", "null"),
+                schema.additionalProperties(),
+                schema.required(),
+                schema.properties());
+    }
+
+    private static ArraySchema arrayOf(ObjectSchema items) {
+        return new ArraySchema("array", items, 1);
+    }
+
+    private static ValueSchema value(RecordComponent component) {
         Class<?> type = component.getType();
-        if (type.isRecord()) {
-            var nested = new LinkedHashMap<String, Object>(schema(type));
-            nested.put("type", List.of("object", "null"));
-            return nested;
-        }
-        if (List.class.isAssignableFrom(type)) {
-            return array(item(component));
-        }
-        var schema = new LinkedHashMap<String, Object>();
         String name = JSON_TYPES.get(type);
-        if (name == null) throw new IllegalStateException(type.getName());
-        boolean identifier = component.getAccessor().isAnnotationPresent(Id.class);
-        schema.put("type", type.isPrimitive() || identifier ? name : List.of(name, "null"));
-        Schema spec = component.getAccessor().getAnnotation(Schema.class);
-        if (spec != null) {
-            if (!spec.minimum().isEmpty()) schema.put("minimum", new BigDecimal(spec.minimum()));
-            if (!spec.maximum().isEmpty()) schema.put("maximum", new BigDecimal(spec.maximum()));
-            if (spec.minLength() > 0) schema.put("minLength", spec.minLength());
-            if (spec.maxLength() < Integer.MAX_VALUE) schema.put("maxLength", spec.maxLength());
+        if (name == null) {
+            throw new IllegalStateException(type.getName());
         }
-        return schema;
+        boolean identifier = component.getAccessor().isAnnotationPresent(Id.class);
+        Object jsonType = List.of(name, "null");
+        if (type.isPrimitive() || identifier) {
+            jsonType = name;
+        }
+        Schema spec = component.getAccessor().getAnnotation(Schema.class);
+        return constraints(jsonType, spec);
+    }
+
+    private static ValueSchema constraints(Object type, Schema spec) {
+        BigDecimal minimum = null;
+        BigDecimal maximum = null;
+        Integer minLength = null;
+        Integer maxLength = null;
+        if (spec != null) {
+            if (!spec.minimum().isEmpty()) {
+                minimum = new BigDecimal(spec.minimum());
+            }
+            if (!spec.maximum().isEmpty()) {
+                maximum = new BigDecimal(spec.maximum());
+            }
+            if (spec.minLength() > 0) {
+                minLength = spec.minLength();
+            }
+            if (spec.maxLength() < Integer.MAX_VALUE) {
+                maxLength = spec.maxLength();
+            }
+        }
+        return new ValueSchema(type, minimum, maximum, minLength, maxLength);
     }
 
     private static Class<?> item(RecordComponent component) {
         if (component.getGenericType() instanceof ParameterizedType parameterized
-                && parameterized.getActualTypeArguments()[0] instanceof Class<?> item && item.isRecord()) {
+                && parameterized.getActualTypeArguments()[0] instanceof Class<?> item
+                && item.isRecord()) {
             return item;
         }
         throw new IllegalStateException(component.getName());
     }
 
-    private static Map<String, Object> array(Class<?> type) {
-        return Map.of("type", "array", "items", schema(type), "minItems", 1);
+    private static ArraySchema array(Class<?> type) {
+        return arrayOf(schema(type));
     }
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
@@ -109,6 +166,18 @@ public class OpenRouter {
     record ResponseFormat(String type, JsonSchema json_schema) {
     }
 
-    record JsonSchema(String name, boolean strict, Map<String, Object> schema) {
+    record JsonSchema(String name, boolean strict, Object schema) {
+    }
+
+    record ObjectSchema(Object type, boolean additionalProperties, List<String> required,
+                        Map<String, Object> properties) {
+    }
+
+    record ArraySchema(String type, Object items, int minItems) {
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record ValueSchema(Object type, BigDecimal minimum, BigDecimal maximum, Integer minLength,
+                       Integer maxLength) {
     }
 }
