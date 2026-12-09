@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The main API flows, tested over HTTP so the same tests run on MongoDB and on Neo4j.
  * The databases hold the data from the migrator and are not rolled back, so every test
- * uses its own user and titles. Run through docker-compose.integration.yml with the nosql profile.
+ * uses its own user and titles. Run through docker compose with the migration profile.
  * JUnit does not inherit the switch on RUN_NOSQL_INTEGRATION_TESTS, so each subclass declares it.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
