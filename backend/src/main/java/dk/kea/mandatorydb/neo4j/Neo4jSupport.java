@@ -31,7 +31,9 @@ public class Neo4jSupport {
         REVIEW("(x:Review)", "reviewId"),
         WATCHLIST("(x:Watchlist)", "watchlistId"),
         NOMINATION("(x:AwardNomination)", "nominationId"),
-        MOVIE_AUDIT("(x:MovieAudit)", "auditId");
+        MOVIE_AUDIT("(x:MovieAudit)", "auditId"),
+        PERSON("(x:Person)", "personId"),
+        AWARD("(x:Award)", "awardId");
 
         private final String pattern;
         private final String property;
