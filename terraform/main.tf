@@ -88,9 +88,9 @@ events { worker_connections 128; }
 http {
   server {
     listen 80;
-    location /mysql/ { proxy_pass http://mandatory-backend-mysql:8080/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Prefix /mysql; proxy_cookie_path /mysql /mysql; proxy_cookie_path / /mysql; }
-    location /mongodb/ { proxy_pass http://mandatory-backend-mongodb:8080/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Prefix /mongodb; proxy_cookie_path /mongodb /mongodb; proxy_cookie_path / /mongodb; }
-    location /neo4j/ { proxy_pass http://mandatory-backend-neo4j:8080/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Prefix /neo4j; proxy_cookie_path /neo4j /neo4j; proxy_cookie_path / /neo4j; }
+    location /mysql/ { proxy_pass http://mandatory-backend-mysql:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /mysql; proxy_cookie_path /mysql /mysql; proxy_cookie_path / /mysql; }
+    location /mongodb/ { proxy_pass http://mandatory-backend-mongodb:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /mongodb; proxy_cookie_path /mongodb /mongodb; proxy_cookie_path / /mongodb; }
+    location /neo4j/ { proxy_pass http://mandatory-backend-neo4j:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /neo4j; proxy_cookie_path /neo4j /neo4j; proxy_cookie_path / /neo4j; }
   }
 }
 NGINX
