@@ -13,8 +13,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class OpenRouter {
-    public static final String PLACEHOLDER_BIOGRAPHY = "Fictional film industry professional.";
-
     private static final Map<Class<?>, String> JSON_TYPES = Map.of(
             String.class, "string", Boolean.class, "boolean", boolean.class, "boolean",
             BigDecimal.class, "number", Integer.class, "integer", int.class, "integer",
@@ -25,14 +23,6 @@ public class OpenRouter {
                 "role", "user",
                 "content", "Several real films, viewers, and people. Reuse the same ids and titles "
                         + "wherever they refer to each other. Some people have a nomination and some do not.")));
-    }
-
-    public List<PersonDocument> biographies(List<PersonDocument> people) throws Exception {
-        String json = complete("people", peopleSchema(), List.of(
-                Map.of("role", "system", "content",
-                        "Write a short biography for each person. Keep every field, and replace biography."),
-                Map.of("role", "user", "content", people)));
-        return new ObjectMapper().readValue(json, People.class).people();
     }
 
     static Map<String, Object> movieDocumentsSchema() {
@@ -105,9 +95,6 @@ public class OpenRouter {
 
     private static Map<String, Object> array(Class<?> type) {
         return Map.of("type", "array", "items", schema(type));
-    }
-
-    public record People(List<PersonDocument> people) {
     }
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,
