@@ -2,6 +2,7 @@ package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.media.Schema;
 import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.mongodb.model.MovieDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
@@ -96,27 +97,49 @@ public class OpenRouter {
 
     private static Map<String, Object> propertySchema(RecordComponent component, boolean id) {
         Class<?> type = component.getType();
+        Map<String, Object> schema;
         if (type == Integer.class || type == int.class || type == Long.class || type == long.class) {
-            return id || type.isPrimitive() ? type("integer") : nullable("integer");
-        }
-        if (type == String.class) {
-            return nullable("string");
-        }
-        if (type == Boolean.class || type == boolean.class) {
-            return type.isPrimitive() ? type("boolean") : nullable("boolean");
-        }
-        if (type == BigDecimal.class) {
-            return nullable("number");
-        }
-        if (type.isRecord()) {
-            var schema = new LinkedHashMap<>(documentSchema(type));
+            schema = new LinkedHashMap<>(id || type.isPrimitive() ? type("integer") : nullable("integer"));
+        } else if (type == String.class) {
+            schema = new LinkedHashMap<>(nullable("string"));
+        } else if (type == Boolean.class || type == boolean.class) {
+            schema = new LinkedHashMap<>(type.isPrimitive() ? type("boolean") : nullable("boolean"));
+        } else if (type == BigDecimal.class) {
+            schema = new LinkedHashMap<>(nullable("number"));
+        } else if (type.isRecord()) {
+            schema = new LinkedHashMap<>(documentSchema(type));
             schema.put("type", List.of("object", "null"));
-            return schema;
+        } else if (List.class.isAssignableFrom(type)) {
+            schema = new LinkedHashMap<>(arrayOf(itemSchema(component)));
+        } else {
+            throw new IllegalStateException(type.getName());
         }
-        if (List.class.isAssignableFrom(type)) {
-            return arrayOf(itemSchema(component));
+        bounds(schema, component);
+        return schema;
+    }
+
+    private static void bounds(Map<String, Object> schema, RecordComponent component) {
+        Schema spec;
+        try {
+            spec = component.getDeclaringRecord().getDeclaredField(component.getName()).getAnnotation(Schema.class);
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException(component.getName(), e);
         }
-        throw new IllegalStateException(type.getName());
+        if (spec == null) {
+            return;
+        }
+        if (!spec.minimum().isEmpty()) {
+            schema.put("minimum", new BigDecimal(spec.minimum()));
+        }
+        if (!spec.maximum().isEmpty()) {
+            schema.put("maximum", new BigDecimal(spec.maximum()));
+        }
+        if (spec.minLength() > 0) {
+            schema.put("minLength", spec.minLength());
+        }
+        if (spec.maxLength() < Integer.MAX_VALUE) {
+            schema.put("maxLength", spec.maxLength());
+        }
     }
 
     private static Map<String, Object> itemSchema(RecordComponent component) {

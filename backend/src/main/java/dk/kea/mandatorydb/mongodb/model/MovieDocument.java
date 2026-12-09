@@ -1,5 +1,6 @@
 package dk.kea.mandatorydb.mongodb.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.data.annotation.Id;
@@ -18,14 +19,14 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 @Document(collection = "movies", collation = "{ 'locale': 'en', 'strength': 2 }")
 public record MovieDocument(
         @Id Integer movieId,
-        String title,
+        @Schema(minLength = 1, maxLength = 200) String title,
         String originalTitle,
         String description,
         String releaseDate,
-        Integer runtimeMinutes,
+        @Schema(minimum = "1") Integer runtimeMinutes,
         String ageRating,
-        @Field(targetType = FieldType.DECIMAL128) BigDecimal budget,
-        @Field(targetType = FieldType.DECIMAL128) BigDecimal revenue,
+        @Schema(minimum = "0") @Field(targetType = FieldType.DECIMAL128) BigDecimal budget,
+        @Schema(minimum = "0") @Field(targetType = FieldType.DECIMAL128) BigDecimal revenue,
         Franchise franchise,
         List<Genre> genres,
         List<Country> countries,
@@ -73,13 +74,16 @@ public record MovieDocument(
     }
 
     /** Copy of a nomination in awards, with the award name so the movie page needs no extra read. */
-    public record Nomination(Integer nominationId, Integer awardId, Integer movieId, Integer personId, String category,
-                             Integer awardYear, Boolean isWinner, String awardName) {
+    public record Nomination(Integer nominationId, Integer awardId, Integer movieId, Integer personId,
+                             @Schema(minLength = 1, maxLength = 150) String category,
+                             @Schema(minimum = "1900", maximum = "2100") Integer awardYear, Boolean isWinner,
+                             String awardName) {
     }
 
     /** The movie's copy of a rating. It references the user. */
-    public record Rating(Integer ratingId, Integer userId, @Field(targetType = FieldType.DECIMAL128) BigDecimal score,
-                         String createdAt) {
+    public record Rating(Integer ratingId, Integer userId,
+                         @Schema(minimum = "1.0", maximum = "10.0") @Field(targetType = FieldType.DECIMAL128)
+                         BigDecimal score, String createdAt) {
     }
 
     /** The movie's copy of a review. It references the user. */

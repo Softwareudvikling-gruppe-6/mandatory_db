@@ -48,6 +48,17 @@ class OpenRouterSchemaTest {
         assertThat(schema.at("/properties/movies/items/properties/release_date").isMissingNode()).isTrue();
         assertThat(schema.at("/properties/movies/items/properties/crew/items/properties/person/properties/firstName/type")
                 .get(0).asText()).isEqualTo("string");
+        assertThat(schema.at("/properties/movies/items/properties/title/minLength").asInt()).isEqualTo(1);
+        assertThat(schema.at("/properties/movies/items/properties/title/maxLength").asInt()).isEqualTo(200);
+        assertThat(schema.at("/properties/movies/items/properties/runtimeMinutes/minimum").asInt()).isEqualTo(1);
+        assertThat(schema.at("/properties/movies/items/properties/ratings/items/properties/score/minimum")
+                .decimalValue()).isEqualByComparingTo("1.0");
+        assertThat(schema.at("/properties/movies/items/properties/ratings/items/properties/score/maximum")
+                .decimalValue()).isEqualByComparingTo("10.0");
+        assertThat(schema.at("/properties/awards/properties/nominations/items/properties/awardYear/minimum").asInt())
+                .isEqualTo(1900);
+        assertThat(schema.at("/properties/awards/properties/nominations/items/properties/awardYear/maximum").asInt())
+                .isEqualTo(2100);
     }
 
     private static void assertFields(JsonNode schema, Class<?> type) throws Exception {

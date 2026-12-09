@@ -1,5 +1,6 @@
 package dk.kea.mandatorydb.mongodb.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.data.annotation.Id;
@@ -34,8 +35,9 @@ public record UserDocument(
     }
 
     /** The user's copy of a rating. It references the movie. */
-    public record Rating(Integer ratingId, Integer movieId, @Field(targetType = FieldType.DECIMAL128) BigDecimal score,
-                         String createdAt) {
+    public record Rating(Integer ratingId, Integer movieId,
+                         @Schema(minimum = "1.0", maximum = "10.0") @Field(targetType = FieldType.DECIMAL128)
+                         BigDecimal score, String createdAt) {
     }
 
     /** The user's copy of a review. It references the movie. */
