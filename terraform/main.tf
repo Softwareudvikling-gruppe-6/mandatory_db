@@ -63,6 +63,8 @@ resource "aws_instance" "app" {
       -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
       -e SPRING_FLYWAY_USER=mandatory \
       -e APP_DB_PASSWORD="${var.app_db_password}" \
+      -e APP_ADMIN_DB_PASSWORD="${var.app_admin_db_password}" \
+      -e JWT_SECRET="${var.jwt_secret}" \
       -e BACKUP_DB_PASSWORD="${var.backup_db_password}" \
       -e ADMIN_DB_PASSWORD="${var.admin_db_password}" \
       -e READONLY_DB_PASSWORD="${var.readonly_db_password}" \
@@ -73,9 +75,11 @@ resource "aws_instance" "app" {
     docker run -d --restart unless-stopped --name mandatory-backend-mongodb --network mandatory \
       -e SPRING_PROFILES_ACTIVE=demo-auth,mongodb \
       -e MONGODB_URI="${local.docdb_mongodb_uri}" \
+      -e JWT_SECRET="${var.jwt_secret}" \
       emilnorsker/mandatory-backend:${var.image_tag}
     docker run -d --restart unless-stopped --name mandatory-backend-neo4j --network mandatory \
       -e SPRING_PROFILES_ACTIVE=demo-auth,neo4j \
+      -e JWT_SECRET="${var.jwt_secret}" \
       -e NEO4J_URI="${neo4jaura_instance.neo4j.connection_url}" \
       -e NEO4J_USER="${neo4jaura_instance.neo4j.username}" \
       -e NEO4J_PASSWORD="${neo4jaura_instance.neo4j.password}" \
