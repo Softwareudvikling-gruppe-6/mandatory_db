@@ -36,8 +36,19 @@ public class OpenRouter {
         return complete("movie_documents", movieDocumentsSchema(), messages);
     }
 
+    public String person(PersonDocument person) throws Exception {
+        String content = "Keep every non-empty field and fill the empty ones. "
+                + "Dates are YYYY-MM-DD. "
+                + new ObjectMapper().writeValueAsString(person);
+        return complete("person", personSchema(), List.of(new Message("user", content)));
+    }
+
     static Map<String, Object> movieDocumentsSchema() {
         return JSON.readValue(SCHEMAS.generateSchema(Batch.class).toString(), MAP);
+    }
+
+    static Map<String, Object> personSchema() {
+        return JSON.readValue(SCHEMAS.generateSchema(PersonDocument.class).toString(), MAP);
     }
 
     private String complete(String name, Object schema, List<Message> messages) throws Exception {
