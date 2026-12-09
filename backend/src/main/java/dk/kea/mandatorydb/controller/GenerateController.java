@@ -1,21 +1,24 @@
 package dk.kea.mandatorydb.controller;
 
-import org.springframework.context.annotation.Profile;
-import dk.kea.mandatorydb.service.GenerateService;
+import dk.kea.mandatorydb.service.DataGenerateService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Profile("mysql")
-public class GenerateController {
-    private final GenerateService generateService;
+public final class GenerateController {
+    private final DataGenerateService dataGenerateService;
 
-    public GenerateController(GenerateService generateService) {
-        this.generateService = generateService;
+    public GenerateController(DataGenerateService dataGenerateService) {
+        this.dataGenerateService = dataGenerateService;
     }
 
     @PostMapping("/generate")
     public void generate() throws Exception {
-        generateService.generate();
+        dataGenerateService.generate();
+    }
+
+    @PostMapping("/enrich")
+    public void enrich() throws Exception {
+        dataGenerateService.enrich();
     }
 }
