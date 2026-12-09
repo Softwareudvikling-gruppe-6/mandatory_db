@@ -22,6 +22,15 @@ public class MongoGenerateService {
         this.mongo = mongo;
     }
 
+    @PostMapping("/generate")
+    public void generate() throws Exception {
+        JsonNode doc = new ObjectMapper().readTree(openRouter.movieDocuments());
+        insert("movies", doc.path("movies"));
+        insert("users", doc.path("users"));
+        insert("people", doc.path("people"));
+        mongo.insert(Document.parse(doc.path("awards").toString()), "awards");
+    }
+
     @PostMapping("/enrich")
     public void enrich() throws Exception {
         Query placeholderBiography = Query.query(Criteria.where("biography").is("Fictional film industry professional.")).limit(8);
@@ -39,6 +48,12 @@ public class MongoGenerateService {
                     new Document("_id", id.asInt()),
                     new Document("$set", new Document("biography", biography.asText()))).getMatchedCount();
             if (matched != 1) throw new IllegalStateException("_id " + id.asInt() + " is not in this set");
+        }
+    }
+
+    private void insert(String collection, JsonNode nodes) {
+        for (JsonNode node : nodes) {
+            mongo.insert(Document.parse(node.toString()), collection);
         }
     }
 
