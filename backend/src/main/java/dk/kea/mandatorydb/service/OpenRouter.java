@@ -67,7 +67,7 @@ public class OpenRouter {
             return nested;
         }
         if (List.class.isAssignableFrom(type)) {
-            return Map.of("type", "array", "items", schema(item(component)));
+            return array(item(component));
         }
         var schema = new LinkedHashMap<String, Object>();
         String name = JSON_TYPES.get(type);
@@ -93,7 +93,7 @@ public class OpenRouter {
     }
 
     private static Map<String, Object> array(Class<?> type) {
-        return Map.of("type", "array", "items", schema(type));
+        return Map.of("type", "array", "items", schema(type), "minItems", 1);
     }
 
     public record Batch(List<MovieDocument> movies, List<UserDocument> users, AwardDocument awards,

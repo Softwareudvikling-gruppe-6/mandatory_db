@@ -42,6 +42,13 @@ class OpenRouterSchemaTest {
     }
 
     @Test
+    void listsAreObjectsWithAtLeastOneItem() {
+        var mapper = new ObjectMapper();
+        assertLists(mapper.valueToTree(OpenRouter.movieDocumentsSchema()));
+        assertLists(mapper.valueToTree(OpenRouter.peopleSchema()));
+    }
+
+    @Test
     void completionRequestUsesStrictJsonSchema() throws Exception {
         var schema = Map.<String, Object>of("type", "object");
         var responseFormat = new OpenRouter.ResponseFormat("json_schema",
@@ -66,5 +73,24 @@ class OpenRouterSchemaTest {
         }
         assertThat(schema.get("required")).extracting(JsonNode::asText).containsExactlyElementsOf(names);
         assertThat(schema.get("properties").size()).isEqualTo(names.size());
+    }
+
+    private static void assertLists(JsonNode node) {
+        if (node.isArray()) {
+            node.forEach(OpenRouterSchemaTest::assertLists);
+            return;
+        }
+        if (!node.isObject()) {
+            return;
+        }
+        if ("array".equals(node.path("type").asText())) {
+            JsonNode items = node.path("items");
+            assertThat(items.isObject()).isTrue();
+            assertThat(items.path("type").asText()).isEqualTo("object");
+            assertThat(items.path("properties").isObject()).isTrue();
+            assertThat(node.path("minItems").isIntegralNumber()).isTrue();
+            assertThat(node.path("minItems").intValue()).isEqualTo(1);
+        }
+        node.forEach(OpenRouterSchemaTest::assertLists);
     }
 }
