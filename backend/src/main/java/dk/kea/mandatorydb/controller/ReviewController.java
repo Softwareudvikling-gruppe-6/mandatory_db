@@ -2,7 +2,6 @@ package dk.kea.mandatorydb.controller;
 
 import dk.kea.mandatorydb.dto.review.ReviewRequest;
 import dk.kea.mandatorydb.dto.review.ReviewResponse;
-import dk.kea.mandatorydb.dto.auth.UserResponse;
 import dk.kea.mandatorydb.service.ReviewService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -21,8 +20,7 @@ public class ReviewController {
     @PostMapping("/movies/{movieId}/reviews")
     @ResponseStatus(HttpStatus.CREATED)
     public ReviewResponse publishReview(@PathVariable int movieId, @RequestBody ReviewRequest request, Authentication authentication) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        return reviewService.publishReview(movieId, user.userId(), request);
+        return reviewService.publishReview(movieId, CurrentUser.id(authentication), request);
     }
 
     @GetMapping("/movies/{movieId}/reviews")
@@ -32,8 +30,7 @@ public class ReviewController {
 
     @GetMapping("/reviews")
     public List<ReviewResponse> getMyReviews(final Authentication authentication, @RequestParam(defaultValue = "0") final int page, @RequestParam(defaultValue = "10") final int size) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        return reviewService.getMyReviews(user.userId(), page, size);
+        return reviewService.getMyReviews(CurrentUser.id(authentication), page, size);
     }
 
     @GetMapping("/reviews/{reviewId}")
@@ -43,14 +40,12 @@ public class ReviewController {
 
     @PutMapping("/reviews/{reviewId}")
     public ReviewResponse updateReview(@PathVariable int reviewId, @RequestBody ReviewRequest request, Authentication authentication) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        return reviewService.updateReview(reviewId, user.userId(), request);
+        return reviewService.updateReview(reviewId, CurrentUser.id(authentication), request);
     }
 
     @DeleteMapping("/reviews/{reviewId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteReview(@PathVariable int reviewId, Authentication authentication) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        reviewService.deleteReview(reviewId, user.userId());
+        reviewService.deleteReview(reviewId, CurrentUser.id(authentication));
     }
 }

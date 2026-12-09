@@ -1,5 +1,8 @@
 package dk.kea.mandatorydb.integration.nosql;
 
+import static com.mongodb.client.model.Filters.eq;
+import static com.mongodb.client.model.Updates.set;
+
 import dk.kea.mandatorydb.mongodb.MongoSupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,5 +25,10 @@ class MongoIntegrationTest extends AbstractNoSqlIntegrationTest {
                 .sort(new Document("_id", 1))
                 .map(audit -> audit.getString("actionType"))
                 .into(new ArrayList<>());
+    }
+
+    @Override
+    void makeAdmin(String username) {
+        mongo.collection("users").updateOne(eq("username", username), set("appRole", "ADMIN"));
     }
 }

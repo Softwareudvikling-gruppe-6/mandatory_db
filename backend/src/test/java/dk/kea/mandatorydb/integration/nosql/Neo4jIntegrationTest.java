@@ -23,4 +23,12 @@ class Neo4jIntegrationTest extends AbstractNoSqlIntegrationTest {
                 """, Map.of("movieId", movieId))
                 .list(row -> row.get("action").asString()));
     }
+
+    @Override
+    void makeAdmin(String username) {
+        neo4j.write(tx -> tx.run("""
+                MATCH (u:AppUser {username: $username})
+                SET u.appRole = 'ADMIN'
+                """, Map.of("username", username)).consume());
+    }
 }

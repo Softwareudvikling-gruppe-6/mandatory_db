@@ -1,16 +1,23 @@
 package dk.kea.mandatorydb;
 
 import jakarta.servlet.DispatcherType;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
@@ -24,8 +31,9 @@ public class SecurityConfig {
     private static final String ADMIN_ROLE = "ADMIN";
 
     @Bean
-    public HttpSessionSecurityContextRepository securityContextRepository() {
-        return new HttpSessionSecurityContextRepository();
+    JwtDecoder jwtDecoder(@Value("${jwt.secret}") String secret) {
+        return NimbusJwtDecoder.withSecretKey(new SecretKeySpec(
+                secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256")).build();
     }
 
     @Bean
@@ -36,7 +44,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            HttpSessionSecurityContextRepository repository) {
+            JwtDecoder jwtDecoder) {
 
         var swaggerCors = new CorsConfiguration();
         swaggerCors.setAllowedOriginPatterns(List.of("http://*:8081"));
@@ -54,7 +62,14 @@ public class SecurityConfig {
         return http
                 .securityMatcher("/**")
                 .cors(cors -> cors.configurationSource(corsSource))
-                .securityContext(context -> context.securityContextRepository(repository))
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .oauth2ResourceServer(oauth -> oauth
+                        .bearerTokenResolver(request -> jwtCookie(request.getCookies()))
+                        .jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(
+                                token -> new JwtAuthenticationToken(token, List.of(
+                                        new SimpleGrantedAuthority(
+                                                "ROLE_" + token.getClaimAsString("role")))))))
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(new CookieCsrfTokenRepository())
                         .csrfTokenRequestHandler(csrfHandler))
@@ -82,6 +97,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/movies/*/cast").hasRole(ADMIN_ROLE)
                         .requestMatchers(HttpMethod.PUT, "/movies/*/cast/*/*").hasRole(ADMIN_ROLE)
                         .requestMatchers(HttpMethod.DELETE, "/movies/*/cast/*/*").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.DELETE, "/movies/*").hasRole(ADMIN_ROLE)
                         .requestMatchers(
                                 HttpMethod.POST, "/api/auth/register", "/api/auth/login")
                         .permitAll()
@@ -89,5 +105,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/admin/ban").hasRole(ADMIN_ROLE)
                         .anyRequest().authenticated())
                 .build();
+    }
+
+    private static String jwtCookie(jakarta.servlet.http.Cookie[] cookies) {
+        if (cookies == null) {
+            return null;
+        }
+        for (var cookie : cookies) {
+            if ("jwt".equals(cookie.getName())) {
+                return cookie.getValue();
+            }
+        }
+        return null;
     }
 }

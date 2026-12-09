@@ -2,7 +2,6 @@ package dk.kea.mandatorydb.controller;
 
 import dk.kea.mandatorydb.dto.rating.RatingRequest;
 import dk.kea.mandatorydb.dto.rating.RatingResponse;
-import dk.kea.mandatorydb.dto.auth.UserResponse;
 import dk.kea.mandatorydb.service.RatingService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -19,26 +18,22 @@ public class RatingController {
     @PostMapping("/movies/{movieId}/ratings")
     @ResponseStatus(HttpStatus.CREATED)
     public RatingResponse createRating(@PathVariable int movieId, @RequestBody RatingRequest request, Authentication authentication) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        return ratingService.createRating(movieId, user.userId(), request);
+        return ratingService.createRating(movieId, CurrentUser.id(authentication), request);
     }
 
     @GetMapping("/movies/{movieId}/my-rating")
     public RatingResponse getMyRating(@PathVariable int movieId, Authentication authentication) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        return ratingService.getMyRating(movieId, user.userId());
+        return ratingService.getMyRating(movieId, CurrentUser.id(authentication));
     }
 
     @PutMapping("/movies/{movieId}/my-rating")
     public RatingResponse updateMyRating(@PathVariable int movieId, @RequestBody RatingRequest request, Authentication authentication) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        return ratingService.updateMyRating(movieId, user.userId(), request);
+        return ratingService.updateMyRating(movieId, CurrentUser.id(authentication), request);
     }
 
     @DeleteMapping("/movies/{movieId}/my-rating")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMyRating(@PathVariable int movieId, Authentication authentication) {
-        UserResponse user = (UserResponse) authentication.getPrincipal();
-        ratingService.deleteMyRating(movieId, user.userId());
+        ratingService.deleteMyRating(movieId, CurrentUser.id(authentication));
     }
 }
