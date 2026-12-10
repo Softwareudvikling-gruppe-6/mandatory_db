@@ -41,6 +41,7 @@ public class Person {
     public LocalDate getBirthDate() { return birthDate; }
     public LocalDate getDeathDate() { return deathDate; }
     public String getBiography() { return biography; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
     public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
     public void setDeathDate(LocalDate deathDate) { this.deathDate = deathDate; }

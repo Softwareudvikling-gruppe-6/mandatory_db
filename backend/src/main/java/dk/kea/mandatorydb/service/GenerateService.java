@@ -5,12 +5,11 @@ import dk.kea.mandatorydb.dto.movie.MovieRequest;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistRequest;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.mongodb.model.UserDocument;
-import dk.kea.mandatorydb.mysql.repository.JpaPersonRepository;
+import dk.kea.mandatorydb.repository.PersonRepository;
 import dk.kea.mandatorydb.repository.UserRepository;
 import dk.kea.mandatorydb.service.OpenRouter.Batch;
 import java.time.LocalDate;
 import java.util.HashMap;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,11 +18,10 @@ public class GenerateService {
     private final MovieService movies;
     private final UserRepository users;
     private final WatchlistService watchlists;
-    private final ObjectProvider<JpaPersonRepository> people;
+    private final PersonRepository people;
 
     public GenerateService(OpenRouter openRouter, MovieService movies, UserRepository users,
-                           WatchlistService watchlists,
-                           ObjectProvider<JpaPersonRepository> people) {
+                           WatchlistService watchlists, PersonRepository people) {
         this.openRouter = openRouter;
         this.movies = movies;
         this.users = users;
@@ -59,26 +57,28 @@ public class GenerateService {
     }
 
     public void enrich() throws Exception {
-        var repository = people.getIfAvailable();
-        if (repository == null || repository.count() == 0) return;
-        var stored = repository.findAll().get((int) (Math.random() * repository.count()));
-        var model = new ObjectMapper().readValue(openRouter.person(new PersonDocument(
-                stored.getPersonId(), stored.getFirstName(), stored.getLastName(),
-                stored.getBirthDate() == null ? null : stored.getBirthDate().toString(),
-                stored.getDeathDate() == null ? null : stored.getDeathDate().toString(),
-                stored.getBiography())), PersonDocument.class);
-        stored.setLastName(keep(stored.getLastName(), model.lastName()));
-        if (stored.getBirthDate() == null) stored.setBirthDate(parsed(model.birthDate()));
-        if (stored.getDeathDate() == null) stored.setDeathDate(parsed(model.deathDate()));
-        stored.setBiography(keep(stored.getBiography(), model.biography()));
-        repository.save(stored);
+        var stored = people.randomPerson().orElse(null);
+        if (stored == null) return;
+        var model = new ObjectMapper().readValue(openRouter.person(stored), PersonDocument.class);
+        people.save(new PersonDocument(stored.personId(),
+                keep(stored.firstName(), model.firstName()),
+                keep(stored.lastName(), model.lastName()),
+                date(keep(stored.birthDate(), model.birthDate())),
+                date(keep(stored.deathDate(), model.deathDate())),
+                keep(stored.biography(), model.biography())));
     }
 
     private static String keep(String stored, String model) {
         if (stored != null && !stored.isBlank()) return stored;
         return model == null || model.isBlank() ? stored : model;
     }
+
     private static LocalDate parsed(String value) {
         return value == null || value.isBlank() ? null : LocalDate.parse(value);
+    }
+
+    private static String date(String value) {
+        var day = parsed(value);
+        return day == null ? null : day.toString();
     }
 }
