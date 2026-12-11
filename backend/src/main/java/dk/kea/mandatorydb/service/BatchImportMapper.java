@@ -8,7 +8,7 @@ public final class BatchImportMapper {
     private BatchImportMapper() {
     }
 
-    static MovieDocument remapMovie(MovieDocument movie, int storedMovieId, BatchImportIds ids) {
+    public static MovieDocument remapMovie(MovieDocument movie, int storedMovieId, BatchImportIds ids) {
         return new MovieDocument(storedMovieId, movie.title(), movie.originalTitle(), movie.description(),
                 movie.releaseDate(), movie.runtimeMinutes(), movie.ageRating(), movie.budget(), movie.revenue(),
                 movie.franchise(), movie.genres(), movie.countries(), movie.languages(), movie.productionCompanies(),

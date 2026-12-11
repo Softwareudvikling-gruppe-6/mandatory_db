@@ -108,7 +108,7 @@ class MySqlMovieImport {
                 continue;
             }
             jdbc.update("INSERT IGNORE INTO MovieRelation (movie_id, related_movie_id, relation_type) VALUES (?, ?, ?)",
-                    movieId, related, MovieRelationType.valueOf(relation.relationType()).name());
+                    movieId, related, MovieRelationType.valueOf(relation.relationType().trim().toUpperCase()).name());
         }
     }
 
