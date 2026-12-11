@@ -1,4 +1,4 @@
-resource "aws_neptune_cluster" "movies" {
+resource "aws_neptune_cluster" "movies" { # NOSONAR existing unencrypted cluster; encryption would replace it
   cluster_identifier                  = "movies"
   engine                              = "neptune"
   engine_version                      = "1.4.5.0"
