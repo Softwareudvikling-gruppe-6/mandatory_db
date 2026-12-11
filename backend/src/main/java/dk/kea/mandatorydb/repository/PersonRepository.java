@@ -7,5 +7,5 @@ public interface PersonRepository {
 
     Optional<PersonDocument> randomPerson();
 
-    void save(PersonDocument person);
+    int save(PersonDocument person);
 }

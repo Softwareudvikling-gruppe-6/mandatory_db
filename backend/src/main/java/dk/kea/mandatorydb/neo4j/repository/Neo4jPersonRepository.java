@@ -34,15 +34,25 @@ public class Neo4jPersonRepository implements PersonRepository {
     }
 
     @Override
-    public void save(PersonDocument person) {
-        neo4j.query("""
-                MATCH (p:Person {personId: $personId})
-                SET p.firstName = $firstName, p.lastName = $lastName,
-                    p.birthDate = date($birthDate), p.deathDate = date($deathDate),
-                    p.biography = $biography
-                """).bindAll(Neo4jSupport.params(
-                "personId", person.personId(), "firstName", person.firstName(),
-                "lastName", person.lastName(), "birthDate", person.birthDate(),
-                "deathDate", person.deathDate(), "biography", person.biography())).run();
+    public int save(PersonDocument person) {
+        if (person.personId() != null) {
+            neo4j.query("""
+                    MATCH (p:Person {personId: $personId})
+                    SET p.firstName = $firstName, p.lastName = $lastName,
+                        p.birthDate = date($birthDate), p.deathDate = date($deathDate),
+                        p.biography = $biography
+                    """).bindAll(Neo4jSupport.params(
+                    "personId", person.personId(), "firstName", person.firstName(),
+                    "lastName", person.lastName(), "birthDate", person.birthDate(),
+                    "deathDate", person.deathDate(), "biography", person.biography())).run();
+            return person.personId();
+        }
+        return neo4j.query("""
+                MATCH (p:Person) WITH coalesce(max(p.personId), 0) + 1 AS personId
+                CREATE (n:Person {personId: personId, firstName: $firstName, lastName: $lastName, biography: $biography})
+                RETURN personId
+                """).bindAll(Neo4jSupport.params("firstName", person.firstName(), "lastName", person.lastName(),
+                "biography", person.biography()))
+                .fetchAs(Integer.class).mappedBy((_, row) -> row.get("personId").asInt()).one().orElseThrow();
     }
 }
