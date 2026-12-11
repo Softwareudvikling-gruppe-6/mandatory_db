@@ -45,11 +45,37 @@ locals {
   docdb_mongodb_uri = "mongodb://mandatory:${urlencode(var.db_password)}@${aws_docdb_cluster.mongo.endpoint}:27017/mandatory_db?tls=true&retryWrites=false"
 }
 
+resource "aws_iam_role" "app_ssm" {
+  name = "mandatory-db-app-ssm"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action = "sts:AssumeRole"
+      Effect = "Allow"
+      Principal = {
+        Service = "ec2.amazonaws.com"
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "app_ssm" {
+  role       = aws_iam_role.app_ssm.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "app_ssm" {
+  name = "mandatory-db-app-ssm"
+  role = aws_iam_role.app_ssm.name
+}
+
 resource "aws_instance" "app" {
   ami                         = data.aws_ami.al2023.id
   instance_type               = "t3.small"
   subnet_id                   = sort(module.vpc.subnet_ids)[0]
   vpc_security_group_ids      = [module.access.security_group_id]
+  iam_instance_profile        = aws_iam_instance_profile.app_ssm.name
   associate_public_ip_address = false
   user_data_replace_on_change = true
   user_data                   = <<-EOF
