@@ -198,6 +198,7 @@ resource "neo4jaura_instance" "neo4j" {
   type           = "professional-db"
   version        = "5"
   project_id     = data.neo4jaura_projects.this.projects[0].id
+  status         = "running"
 }
 
 moved {
