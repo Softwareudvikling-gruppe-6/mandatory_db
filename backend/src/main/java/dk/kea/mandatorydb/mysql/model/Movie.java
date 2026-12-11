@@ -67,10 +67,6 @@ public class Movie {
         return originalTitle;
     }
 
-    public void setOriginalTitle(final String originalTitle) {
-        this.originalTitle = originalTitle;
-    }
-
     public String getDescription() {
         return description;
     }
@@ -99,31 +95,15 @@ public class Movie {
         return ageRating;
     }
 
-    public void setAgeRating(final String ageRating) {
-        this.ageRating = ageRating;
-    }
-
     public BigDecimal getBudget() {
         return budget;
-    }
-
-    public void setBudget(final BigDecimal budget) {
-        this.budget = budget;
     }
 
     public BigDecimal getRevenue() {
         return revenue;
     }
 
-    public void setRevenue(final BigDecimal revenue) {
-        this.revenue = revenue;
-    }
-
     public Franchise getFranchise() {
         return franchise;
-    }
-
-    public void setFranchise(final Franchise franchise) {
-        this.franchise = franchise;
     }
 }

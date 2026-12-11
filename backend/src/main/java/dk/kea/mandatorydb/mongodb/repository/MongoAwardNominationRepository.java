@@ -13,7 +13,6 @@ import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.mongodb.model.MovieDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.repository.AwardNominationRepository;
-import dk.kea.mandatorydb.repository.AwardRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,20 +30,12 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Repository
 @Profile("mongodb")
-public class MongoAwardNominationRepository implements AwardNominationRepository, AwardRepository {
+public class MongoAwardNominationRepository implements AwardNominationRepository {
 
     private final MongoSupport mongo;
 
     public MongoAwardNominationRepository(MongoSupport mongo) {
         this.mongo = mongo;
-    }
-
-    @Override
-    public int save(AwardDocument award) {
-        int awardId = (int) mongo.nextId("award", "awards", "_id");
-        mongo.collection("awards").insertOne(mongo.document(new AwardDocument(awardId, award.name(),
-                award.organization(), award.countryId(), award.country(), List.of())));
-        return awardId;
     }
 
     @Override

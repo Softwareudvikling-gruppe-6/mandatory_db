@@ -5,9 +5,7 @@ import dk.kea.mandatorydb.mysql.model.Award;
 import dk.kea.mandatorydb.mysql.model.AwardNomination;
 import dk.kea.mandatorydb.mysql.model.Movie;
 import dk.kea.mandatorydb.mysql.model.Person;
-import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.repository.AwardNominationRepository;
-import dk.kea.mandatorydb.repository.AwardRepository;
 import dk.kea.mandatorydb.service.Pagination;
 import java.util.List;
 import org.springframework.context.annotation.Profile;
@@ -18,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Repository
 @Profile("mysql")
-public class MySqlAwardNominationRepository implements AwardNominationRepository, AwardRepository {
+public class MySqlAwardNominationRepository implements AwardNominationRepository {
     private final JpaAwardNominationRepository nominationRepository;
     private final JpaAwardRepository awardRepository;
     private final JpaMovieRepository movieRepository;
@@ -30,12 +28,6 @@ public class MySqlAwardNominationRepository implements AwardNominationRepository
         this.awardRepository = awardRepository;
         this.movieRepository = movieRepository;
         this.personRepository = personRepository;
-    }
-
-    @Override
-    @Transactional
-    public int save(AwardDocument award) {
-        return awardRepository.saveAndFlush(new Award(award.name(), award.organization())).getAwardId();
     }
 
     @Override
