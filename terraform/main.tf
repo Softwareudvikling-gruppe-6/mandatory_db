@@ -59,9 +59,8 @@ resource "aws_instance" "app" {
     docker network create mandatory
     docker run -d --restart unless-stopped --name mandatory-backend-mysql --network mandatory \
       -e SPRING_DATASOURCE_URL="jdbc:mysql://${module.mysql.address}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false&noAccessToProcedureBodies=true&allowLoadLocalInfileInPath=/flyway/fixtures/v10" \
-      -e SPRING_DATASOURCE_USERNAME=mandatory \
-      -e SPRING_DATASOURCE_PASSWORD="${var.db_password}" \
       -e SPRING_FLYWAY_USER=mandatory \
+      -e SPRING_FLYWAY_PASSWORD="${var.db_password}" \
       -e APP_DB_PASSWORD="${var.app_db_password}" \
       -e APP_ADMIN_DB_PASSWORD="${var.app_admin_db_password}" \
       -e JWT_SECRET="${var.jwt_secret}" \
