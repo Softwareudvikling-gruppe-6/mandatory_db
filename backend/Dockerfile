@@ -18,7 +18,7 @@ COPY src/main/resources/db/fixtures /flyway/fixtures
 RUN chown -R appuser:appgroup /flyway/fixtures
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
-  && curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /tmp/global-bundle.pem \
+  && curl -fsSL --proto '=https' --tlsv1.2 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /tmp/global-bundle.pem \
   && csplit -s -z -f /tmp/rds- -b '%03d.pem' /tmp/global-bundle.pem '/-----BEGIN CERTIFICATE-----/' '{*}' \
   && for cert in /tmp/rds-*.pem; do \
        keytool -importcert -noprompt -trustcacerts \
