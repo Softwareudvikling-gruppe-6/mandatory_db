@@ -5,7 +5,9 @@ import static dk.kea.mandatorydb.neo4j.Neo4jSupport.params;
 import dk.kea.mandatorydb.dto.awardnomination.AwardNominationResponse;
 import dk.kea.mandatorydb.neo4j.Neo4jSupport;
 import dk.kea.mandatorydb.neo4j.Neo4jSupport.Sequence;
+import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.repository.AwardNominationRepository;
+import dk.kea.mandatorydb.repository.AwardRepository;
 import java.util.List;
 import java.util.Map;
 import org.neo4j.driver.Record;
@@ -21,7 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Repository
 @Profile("neo4j")
-public class Neo4jAwardNominationRepository implements AwardNominationRepository {
+public class Neo4jAwardNominationRepository implements AwardNominationRepository, AwardRepository {
 
     private static final String FIELDS = """
             MATCH (n)-[:FOR_AWARD]->(a:Award)
@@ -47,6 +49,16 @@ public class Neo4jAwardNominationRepository implements AwardNominationRepository
 
     public Neo4jAwardNominationRepository(Neo4jSupport neo4j) {
         this.neo4j = neo4j;
+    }
+
+    @Override
+    public int save(AwardDocument award) {
+        return neo4j.write(tx -> tx.run("""
+                        MATCH (a:Award) WITH coalesce(max(a.awardId), 0) + 1 AS awardId
+                        CREATE (n:Award {awardId: awardId, name: $name, organization: $organization})
+                        RETURN awardId
+                        """, params("name", award.name(), "organization", award.organization()))
+                .single().get("awardId").asInt());
     }
 
     @Override
