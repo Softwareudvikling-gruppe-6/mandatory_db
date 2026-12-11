@@ -84,19 +84,19 @@ resource "aws_instance" "app" {
       -e NEO4J_PASSWORD="${neo4jaura_instance.neo4j.password}" \
       emilnorsker/mandatory-backend:${var.image_tag}
     cat > /opt/mandatory-api.conf <<'NGINX'
-worker_processes 1;
-error_log /var/log/nginx/error.log warn;
-pid /var/run/nginx.pid;
-events { worker_connections 128; }
-http {
-  server {
-    listen 80;
-    location /mysql/ { proxy_pass http://mandatory-backend-mysql:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /mysql; proxy_cookie_path /mysql /mysql; proxy_cookie_path / /mysql; }
-    location /mongodb/ { proxy_pass http://mandatory-backend-mongodb:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /mongodb; proxy_cookie_path /mongodb /mongodb; proxy_cookie_path / /mongodb; }
-    location /neo4j/ { proxy_pass http://mandatory-backend-neo4j:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /neo4j; proxy_cookie_path /neo4j /neo4j; proxy_cookie_path / /neo4j; }
-  }
-}
-NGINX
+    worker_processes 1;
+    error_log /var/log/nginx/error.log warn;
+    pid /var/run/nginx.pid;
+    events { worker_connections 128; }
+    http {
+      server {
+        listen 80;
+        location /mysql/ { proxy_pass http://mandatory-backend-mysql:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /mysql; proxy_cookie_path /mysql /mysql; proxy_cookie_path / /mysql; }
+        location /mongodb/ { proxy_pass http://mandatory-backend-mongodb:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /mongodb; proxy_cookie_path /mongodb /mongodb; proxy_cookie_path / /mongodb; }
+        location /neo4j/ { proxy_pass http://mandatory-backend-neo4j:8080/; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Prefix /neo4j; proxy_cookie_path /neo4j /neo4j; proxy_cookie_path / /neo4j; }
+      }
+    }
+    NGINX
     docker run -d --restart unless-stopped --name mandatory-api --network mandatory -p 8080:80 \
       -v /opt/mandatory-api.conf:/etc/nginx/nginx.conf:ro nginx:1.30.8-alpine
     docker run -d --restart unless-stopped -p 8081:8080 emilnorsker/mandatory-swagger:${var.image_tag}
