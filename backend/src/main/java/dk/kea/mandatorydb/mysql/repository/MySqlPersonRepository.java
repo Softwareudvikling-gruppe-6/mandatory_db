@@ -25,14 +25,21 @@ public class MySqlPersonRepository implements PersonRepository {
 
     @Override
     @Transactional
-    public void save(PersonDocument person) {
-        Person stored = people.findById(person.personId()).orElseThrow();
-        stored.setFirstName(person.firstName());
-        stored.setLastName(person.lastName());
+    public int save(PersonDocument person) {
+        if (person.personId() != null) {
+            Person stored = people.findById(person.personId()).orElseThrow();
+            stored.setFirstName(person.firstName());
+            stored.setLastName(person.lastName());
+            stored.setBirthDate(date(person.birthDate()));
+            stored.setDeathDate(date(person.deathDate()));
+            stored.setBiography(person.biography());
+            people.save(stored);
+            return person.personId();
+        }
+        Person stored = new Person(person.firstName(), person.lastName(), person.biography());
         stored.setBirthDate(date(person.birthDate()));
         stored.setDeathDate(date(person.deathDate()));
-        stored.setBiography(person.biography());
-        people.save(stored);
+        return people.saveAndFlush(stored).getPersonId();
     }
 
     private static PersonDocument document(Person person) {

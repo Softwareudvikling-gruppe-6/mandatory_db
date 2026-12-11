@@ -1,8 +1,10 @@
 package dk.kea.mandatorydb.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dk.kea.mandatorydb.dto.awardnomination.AwardNominationRequest;
 import dk.kea.mandatorydb.dto.movie.MovieRequest;
 import dk.kea.mandatorydb.dto.watchlist.WatchlistRequest;
+import dk.kea.mandatorydb.mongodb.model.AwardDocument;
 import dk.kea.mandatorydb.mongodb.model.PersonDocument;
 import dk.kea.mandatorydb.mongodb.model.UserDocument;
 import dk.kea.mandatorydb.repository.PersonRepository;
@@ -19,14 +21,17 @@ public class GenerateService {
     private final UserRepository users;
     private final WatchlistService watchlists;
     private final PersonRepository people;
+    private final AwardNominationService nominations;
 
     public GenerateService(OpenRouter openRouter, MovieService movies, UserRepository users,
-                           WatchlistService watchlists, PersonRepository people) {
+                           WatchlistService watchlists, PersonRepository people,
+                           AwardNominationService nominations) {
         this.openRouter = openRouter;
         this.movies = movies;
         this.users = users;
         this.watchlists = watchlists;
         this.people = people;
+        this.nominations = nominations;
     }
 
     public String generate() throws Exception {
@@ -36,6 +41,7 @@ public class GenerateService {
     public String generate(String documents) throws Exception {
         Batch batch = new ObjectMapper().readValue(documents, Batch.class);
         var movieIds = new HashMap<Integer, Integer>();
+        var personIds = new HashMap<Integer, Integer>();
         for (var movie : batch.movies()) {
             var request = new MovieRequest(
                     movie.title(),
@@ -44,6 +50,22 @@ public class GenerateService {
                     movie.runtimeMinutes());
             int storedId = movies.createMovie(request).movieId();
             movieIds.put(movie.movieId(), storedId);
+        }
+        if (batch.people() != null) {
+            for (var person : batch.people()) {
+                int storedId = people.save(new PersonDocument(null, person.firstName(), person.lastName(),
+                        person.birthDate(), person.deathDate(), person.biography()));
+                personIds.put(person.personId(), storedId);
+            }
+        }
+        AwardDocument award = batch.awards();
+        if (award != null && award.nominations() != null) {
+            for (var nomination : award.nominations()) {
+                Integer movieId = nomination.movieId() == null ? null : movieIds.get(nomination.movieId());
+                Integer personId = nomination.personId() == null ? null : personIds.get(nomination.personId());
+                nominations.createNomination(new AwardNominationRequest(1, nomination.category(),
+                        nomination.awardYear(), movieId, personId, nomination.isWinner()));
+            }
         }
         UserDocument user = batch.users().getLast();
         users.register(user.username(), user.email(), user.passwordHash());
