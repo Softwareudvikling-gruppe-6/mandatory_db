@@ -44,12 +44,42 @@ jobs:
           neo4j_password=$(jq -er '.resources[] | select(.type=="neo4jaura_instance" and .name=="neo4j") | .instances[0].attributes.password' <<<"$state")
           echo "::add-mask::${neo4j_password}"
           encoded=$(jq -nr --arg p "$DB_PASSWORD" '$p|@uri')
-          docker run --rm \
+          mongo_uri="mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false"
+          network_args=()
+          if [ "$TARGET" = "mongo" ]; then
+            instance=$(jq -er '.resources[] | select(.type=="aws_instance" and .name=="app") | .instances[0].attributes.id' <<<"$state")
+            online=$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=${instance}" --query "InstanceInformationList[0].PingStatus" --output text)
+            if [ "$online" != "Online" ]; then
+              echo "The app instance is not online in Systems Manager."
+              exit 1
+            fi
+            if ! command -v session-manager-plugin >/dev/null; then
+              curl -fsSL --proto '=https' --proto-redir '=https' "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o /tmp/session-manager-plugin.deb
+              sudo dpkg -i /tmp/session-manager-plugin.deb
+            fi
+            aws ssm start-session \
+              --target "$instance" \
+              --document-name AWS-StartPortForwardingSessionToRemoteHost \
+              --parameters "{\"host\":[\"${mongo}\"],\"portNumber\":[\"27017\"],\"localPortNumber\":[\"27017\"]}" &
+            tunnel_pid=$!
+            trap 'kill "$tunnel_pid" 2>/dev/null || true' EXIT
+            for _ in $(seq 1 60); do
+              if (echo >/dev/tcp/127.0.0.1/27017) 2>/dev/null; then break; fi
+              sleep 1
+            done
+            if ! (echo >/dev/tcp/127.0.0.1/27017) 2>/dev/null; then
+              echo "Timed out waiting for the DocumentDB port forward."
+              exit 1
+            fi
+            mongo_uri="mongodb://mandatory:${encoded}@127.0.0.1:27017/mandatory_db?tls=true&tlsAllowInvalidHostnames=true&directConnection=true&retryWrites=false"
+            network_args=(--network host)
+          fi
+          docker run --rm "${network_args[@]}" \
             -e SPRING_DATASOURCE_URL="jdbc:mysql://${mysql}:3306/mandatory_db?allowPublicKeyRetrieval=true&allowMultiQueries=false" \
             -e SPRING_DATASOURCE_USERNAME=mandatory \
             -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
             -e NEO4J_URI="$neo4j_uri" \
             -e NEO4J_USER="$neo4j_user" \
             -e NEO4J_PASSWORD="$neo4j_password" \
-            -e SPRING_MONGODB_URI="mongodb://mandatory:${encoded}@${mongo}:27017/mandatory_db?tls=true&retryWrites=false" \
+            -e SPRING_MONGODB_URI="$mongo_uri" \
             migrator "$TARGET"
